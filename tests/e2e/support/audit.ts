@@ -16,10 +16,18 @@ export const PALETTE: Record<string, string> = {
 export interface AuditButton {
   label: string;
   testId: string | null;
+  /** The clickable element's own box: this is the HIT AREA (steering rule: at least 56 x 56). */
   w: number;
   h: number;
   top: number;
   bottom: number;
+  /** Union of the visible child boxes (what the player sees); equals the box when there are no children. */
+  visual: { w: number; h: number; top: number; bottom: number };
+  /** Of 4 probe points (box corners inset 12 px, clear of rounded corners) how many do NOT hit this element or a child (0 = the hit area is live). */
+  deadCorners: number;
+  /** The centre of the box hits something else (a sheet or scrim is on top, so the element is not reachable on this screen). */
+  occluded: boolean;
+  disabled: boolean;
 }
 export interface AuditText {
   text: string;
@@ -27,6 +35,11 @@ export interface AuditText {
   family: string;
   top: number;
   bottom: number;
+  /** Letter spacing in px (0 for 
+ormal). */
+  ls: number;
+  /** All letters upper case (as written or by text-transform). */
+  upper: boolean;
 }
 export interface AuditResult {
   viewport: { w: number; h: number };
@@ -63,7 +76,20 @@ export async function auditPage(page: Page): Promise<AuditResult> {
       const r = visible(el);
       if (!r) continue;
       const cs = getComputedStyle(el);
-      if (el.tagName === 'BUTTON') {
+      if (el.matches('button, [role="button"], a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')) {
+        const kids = Array.from(el.querySelectorAll('*'))
+          .filter((k) => !k.classList.contains('ibtn__label')) // the caption under an icon button is text, listed separately
+          .map((k) => (visible(k) ? k.getBoundingClientRect() : null))
+          .filter((k): k is DOMRect => k !== null);
+        const vTop = kids.length ? Math.min(...kids.map((k) => k.top)) : r.top;
+        const vBottom = kids.length ? Math.max(...kids.map((k) => k.bottom)) : r.bottom;
+        const vLeft = kids.length ? Math.min(...kids.map((k) => k.left)) : r.left;
+        const vRight = kids.length ? Math.max(...kids.map((k) => k.right)) : r.right;
+        const corners: [number, number][] = [[r.left + 12, r.top + 12], [r.right - 12, r.top + 12], [r.left + 12, r.bottom - 12], [r.right - 12, r.bottom - 12]];
+        const dead = corners.filter(([x, y]) => {
+          const hit = document.elementFromPoint(x, y);
+          return !(hit && (hit === el || el.contains(hit)));
+        }).length;
         buttons.push({
           label: (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30),
           testId: el.getAttribute('data-testid'),
@@ -71,16 +97,27 @@ export async function auditPage(page: Page): Promise<AuditResult> {
           h: r.height,
           top: r.top,
           bottom: r.bottom,
+          visual: { w: vRight - vLeft, h: vBottom - vTop, top: vTop, bottom: vBottom },
+          deadCorners: dead,
+          occluded: (() => {
+            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return !(hit && (hit === el || el.contains(hit)));
+          })(),
+          disabled: (el as HTMLButtonElement).disabled === true,
         });
       }
       const own = Array.from(el.childNodes).filter((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
       if (own.length > 0) {
+        const text = own.map((n) => n.textContent!.trim()).join(' ').slice(0, 40);
+        const shown = cs.textTransform === 'uppercase' ? text.toUpperCase() : text;
         texts.push({
-          text: own.map((n) => n.textContent!.trim()).join(' ').slice(0, 40),
+          text,
           px: Number.parseFloat(cs.fontSize),
           family: cs.fontFamily.split(',')[0]!.replace(/["']/g, '').trim(),
           top: r.top,
           bottom: r.bottom,
+          ls: cs.letterSpacing === 'normal' ? 0 : Number.parseFloat(cs.letterSpacing) || 0,
+          upper: /[A-Z]/.test(shown) && shown === shown.toUpperCase(),
         });
       }
       const props: [string, string][] = [['color', cs.color]];
@@ -105,4 +142,21 @@ export async function auditPage(page: Page): Promise<AuditResult> {
 /** De-duplicated summary of off-palette colours. */
 export function offPaletteSummary(a: AuditResult): string[] {
   return [...new Set(a.offPalette.map((o) => `${o.prop} ${o.value} on ${o.el}`))];
+}
+
+/** Mixed-case icon captions that the orchestrator ruled to be allowed 13 px labels (QA-5 decision). */
+export const ICON_CAPTIONS = ['Settings', 'Sound', 'How to play', 'Net'];
+
+/**
+ * Text-size rule from visual-design.md (relaxed after QA-5): sentence text is at least 15 px;
+ * a short UPPERCASE label with letter spacing >= 1, or a listed icon caption, may be 13 px.
+ * Returns a violation message, or null if the text is fine. Digits-only text (scores, timer) is exempt as before.
+ */
+export function textSizeViolation(t: AuditText): string | null {
+  if (t.px >= 15 || /^[0-9\s:.\/–-]+$/.test(t.text)) return null;
+  const caption = ICON_CAPTIONS.includes(t.text);
+  const upperLabel = t.upper && t.ls >= 1 && t.text.length <= 24;
+  if (t.px >= 13 && (caption || upperLabel)) return null;
+  const why = t.px < 13 ? 'below the 13 px label floor' : caption || t.upper ? 'label rule not met (needs UPPERCASE, letter-spacing >= 1, <= 24 chars)' : 'sentence/mixed-case text under 15 px';
+  return `"${t.text}" ${t.px}px ls=${t.ls} (${why})`;
 }

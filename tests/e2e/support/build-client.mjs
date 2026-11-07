@@ -1,6 +1,6 @@
 // Builds the web client for e2e into tests/e2e/.dist (git-ignored via tests/e2e/.gitignore).
-// NODE_ENV=development is required in addition to --mode development: Vite derives
-// import.meta.env.DEV from NODE_ENV, and the online debug hook (window.__mobop) is gated on DEV.
+// The online debug hook (window.__mobop) is installed only when the build sets VITE_DEBUG_HOOK=1;
+// NODE_ENV and --mode no longer matter, so this is a normal production build plus that flag.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -17,11 +17,13 @@ if (process.env.E2E_SKIP_BUILD === '1' && existsSync(path.join(outDir, 'index.ht
   process.exit(0);
 }
 
-const res = spawnSync(process.execPath, [vite, 'build', '--mode', 'development', '--outDir', outDir, '--emptyOutDir'], {
+const env = { ...process.env, VITE_DEBUG_HOOK: '1' };
+delete env.NODE_ENV;
+const res = spawnSync(process.execPath, [vite, 'build', '--outDir', outDir, '--emptyOutDir'], {
   cwd: client,
   stdio: ['ignore', 'pipe', 'pipe'],
   encoding: 'utf8',
-  env: { ...process.env, NODE_ENV: 'development' },
+  env,
 });
 if (res.status !== 0) {
   console.error('[e2e] client build failed\n', res.stdout, res.stderr);

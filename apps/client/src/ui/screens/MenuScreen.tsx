@@ -9,6 +9,8 @@ const W = SCREEN.width;
 
 export interface MenuScreenProps {
   onPlay: () => void;
+  /** A stored seat is being reclaimed at app start: PLAY is disabled and says so. */
+  rejoining?: boolean;
   onSettings: () => void;
   onHowTo: () => void;
   soundOn: boolean;
@@ -19,7 +21,7 @@ export interface MenuScreenProps {
 }
 
 /** Approved screen 01: wordmark, Slime Volley logo, Bloop with Pip and Splash, PLAY, three round buttons. */
-export function MenuScreen({ onPlay, onSettings, onHowTo, soundOn, onToggleSound, children, overlay }: MenuScreenProps) {
+export function MenuScreen({ onPlay, rejoining = false, onSettings, onHowTo, soundOn, onToggleSound, children, overlay }: MenuScreenProps) {
   const c = ASSETS.characters;
   return (
     <Stage background={ASSETS.ui.menuBackground.url} backdrop="var(--grape-900)" testId="screen-menu" overlay={overlay}>
@@ -39,8 +41,8 @@ export function MenuScreen({ onPlay, onSettings, onHowTo, soundOn, onToggleSound
         <img className="art" src={c.bloopMain.url} alt="Bloop" />
       </Box>
       <Box x={36} y={650} w={W - 72}>
-        <Button icon="play" height={72} fontSize={34} onClick={onPlay} testId="btn-play">
-          PLAY
+        <Button icon="play" height={72} fontSize={rejoining ? 28 : 34} onClick={onPlay} disabled={rejoining} testId="btn-play">
+          {rejoining ? 'REJOINING…' : 'PLAY'}
         </Button>
       </Box>
       <Box x={64 - 28} y={746}>

@@ -5,7 +5,7 @@
  * The client renders INTERP_DELAY_TICKS (100 ms) behind its estimate of the server tick, so there
  * is normally a snapshot on each side of the render tick to interpolate between.
  */
-import { GRAVITY, TICK_HZ, type Ball, type SimEvent } from '@mobop/sim';
+import { BALL_RADIUS_MM, GRAVITY, TICK_HZ, type Ball, type Court, type SimEvent } from '@mobop/sim';
 import type { GameSnap } from '@mobop/protocol';
 import type { RenderFrame, TimedEvent } from './contract.js';
 
@@ -43,16 +43,27 @@ export class SnapshotInterpolator {
   /** Ticks of recent 'serve' events (serve resets the ball). */
   private serveTicks: number[] = [];
   private lastRenderTick: number | null = null;
+  /** Recent point/matchEnd events by arrival (released or not), for latest(). */
+  private outcomes: TimedEvent[] = [];
+  /** Court bounds for clamping the drawn ball; null = no clamping. */
+  private court: Court | null = null;
 
   constructor(private readonly clock: ServerClock = noClock) {}
 
-  /** Drop everything, including undelivered events (new layout, back to lobby, left the room). */
+  /** Drop everything, including undelivered events and the court (new layout, back to lobby, left the room). */
   reset(): void {
     this.snaps = [];
     this.pending = [];
     this.flushed = [];
     this.serveTicks = [];
+    this.outcomes = [];
     this.lastRenderTick = null;
+    this.court = null;
+  }
+
+  /** Court used to keep the drawn ball above the floor and inside the outer walls. Call after reset() on game:layout. */
+  setCourt(court: Court | null): void {
+    this.court = court;
   }
 
   get size(): number {
@@ -68,6 +79,11 @@ export class SnapshotInterpolator {
     return this.snaps.at(-1)?.snap ?? null;
   }
 
+  /** Client time at which the newest snapshot arrived (diagnostics), or null. */
+  newestReceivedAt(): number | null {
+    return this.snaps.at(-1)?.receivedAt ?? null;
+  }
+
   pushSnapshot(snap: GameSnap, receivedAt: number): void {
     const last = this.snaps.at(-1);
     if (last && snap.tick < last.snap.tick) {
@@ -75,6 +91,7 @@ export class SnapshotInterpolator {
       this.flushPending();
       this.snaps = [];
       this.serveTicks = [];
+      this.outcomes = [];
       this.lastRenderTick = null;
     }
     const entry: Entry = { snap, receivedAt };
@@ -87,6 +104,7 @@ export class SnapshotInterpolator {
   pushEvents(tick: number, events: readonly SimEvent[]): void {
     for (const event of events) {
       if (event.type === 'serve') this.serveTicks.push(tick);
+      if (event.type === 'point' || event.type === 'matchEnd') this.outcomes.push({ tick, event });
       // Insert after every event with tick <= this one (keeps arrival order within a tick).
       let i = this.pending.length;
       while (i > 0 && (this.pending[i - 1]?.tick ?? 0) > tick) i--;
@@ -96,6 +114,29 @@ export class SnapshotInterpolator {
       this.flushed.push(...this.pending.splice(0, this.pending.length - MAX_PENDING_EVENTS));
     }
     if (this.serveTicks.length > 32) this.serveTicks.splice(0, this.serveTicks.length - 32);
+    if (this.outcomes.length > 32) this.outcomes.splice(0, this.outcomes.length - 32);
+  }
+
+  /**
+   * The newest snapshot with no delay, with every point/matchEnd event received for a later tick
+   * applied (the snapshot does not reflect those yet). Does not advance the render tick or drain events.
+   */
+  latest(): RenderFrame | null {
+    const newest = this.snaps.at(-1)?.snap;
+    if (!newest) return null;
+    const frame = this.toFrame(newest, newest.tick, newest.ball);
+    const later = this.outcomes.filter((o) => o.tick > newest.tick).sort((a, b) => a.tick - b.tick);
+    for (const { event } of later) {
+      if (event.type === 'point') {
+        frame.score = [event.score[0], event.score[1]];
+        if (frame.phase !== 'matchEnd') frame.phase = 'point';
+      } else if (event.type === 'matchEnd') {
+        frame.score = [event.score[0], event.score[1]];
+        frame.winner = event.winner;
+        frame.phase = 'matchEnd';
+      }
+    }
+    return frame;
   }
 
   /** Estimated current server tick (fractional), or null before the first snapshot. */
@@ -114,7 +155,7 @@ export class SnapshotInterpolator {
     const est = this.estimateServerTick(nowMs);
     const newest = this.snaps.at(-1);
     if (est === null || !newest) return null;
-    let t = Math.min(est - INTERP_DELAY_TICKS, newest.snap.tick + MAX_EXTRAPOLATE_TICKS);
+    let t = Math.min(est - INTERP_DELAY_TICKS, newest.snap.tick + extrapolationLimit(newest.snap));
     const prev = this.lastRenderTick;
     if (prev !== null) {
       if (Math.abs(t - prev) > EVENT_FLUSH_TICKS) this.flushPending();
@@ -155,10 +196,10 @@ export class SnapshotInterpolator {
         break;
       }
     }
-    if (ai < 0) return toFrame(first.snap, t, first.snap.ball); // before the buffer: hold the oldest
+    if (ai < 0) return this.toFrame(first.snap, t, first.snap.ball); // before the buffer: hold the oldest
     const a = (this.snaps[ai] as Entry).snap;
     const bEntry = this.snaps[ai + 1];
-    if (!bEntry) return toFrame(a, t, extrapolate(a, t));
+    if (!bEntry) return this.toFrame(a, t, extrapolate(a, t));
     const b = bEntry.snap;
 
     const serve = this.serveTicks.find((s) => s > a.tick && s <= b.tick);
@@ -176,7 +217,11 @@ export class SnapshotInterpolator {
         vy: lerp(a.ball.vy, b.ball.vy, k),
       };
     }
-    return toFrame(a, t, ball);
+    return this.toFrame(a, t, ball);
+  }
+
+  private toFrame(s: GameSnap, tick: number, ball: Ball): RenderFrame {
+    return snapToFrame(s, tick, clampBallToCourt(ball, this.court));
   }
 
   private flushPending(): void {
@@ -197,6 +242,29 @@ export class SnapshotInterpolator {
   }
 }
 
+/** Countdown and point pause: Bloop is parked and the phase length is known, so the state is predictable. */
+function isTimedRest(s: GameSnap): boolean {
+  return !s.paused && s.phaseTicks > 0 && (s.phase === 'countdown' || s.phase === 'point');
+}
+
+/**
+ * How far past snapshot `s` the render tick may run without newer data (QA-12).
+ * In a rally only MAX_EXTRAPOLATE_TICKS: past that the drawn ball would be a guess, and a flick's
+ * renderTick must match the ball the player sees. During a countdown or point pause nothing moves
+ * until the phase ends at s.tick + s.phaseTicks, so a phone whose snapshots arrive late (busy main
+ * thread) keeps following its clock up to the last tick of that phase and stays in step with the others.
+ */
+function extrapolationLimit(s: GameSnap): number {
+  return isTimedRest(s) ? Math.max(MAX_EXTRAPOLATE_TICKS, s.phaseTicks - 1) : MAX_EXTRAPOLATE_TICKS;
+}
+
+/** phaseTicks of `s` advanced to render tick `tick` (countdown / point pause only; never below 1 in that phase). */
+function phaseTicksAt(s: GameSnap, tick: number): number {
+  if (!isTimedRest(s)) return s.phaseTicks;
+  const elapsed = Math.max(0, Math.floor(tick - s.tick));
+  return Math.max(1, s.phaseTicks - elapsed);
+}
+
 function lerp(a: number, b: number, k: number): number {
   return a + (b - a) * k;
 }
@@ -214,12 +282,25 @@ function extrapolate(s: GameSnap, t: number): Ball {
   };
 }
 
-function toFrame(s: GameSnap, tick: number, ball: Ball): RenderFrame {
+/**
+ * Keep the drawn ball where the sim can put it: centre at most BALL_RADIUS_MM above the floor
+ * surface and inside the outer walls. No ceiling (the sky is open). Velocity is left as is.
+ */
+export function clampBallToCourt(ball: Ball, court: Court | null): Ball {
+  if (!court) return ball;
+  const r = BALL_RADIUS_MM;
+  const maxX = Math.max(r, court.width - r);
+  const x = Math.min(maxX, Math.max(r, ball.x));
+  const y = Math.min(court.floorY - r, ball.y);
+  return x === ball.x && y === ball.y ? ball : { ...ball, x, y };
+}
+
+function snapToFrame(s: GameSnap, tick: number, ball: Ball): RenderFrame {
   return {
     tick,
     ball: { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy },
     phase: s.phase,
-    phaseTicks: s.phaseTicks,
+    phaseTicks: phaseTicksAt(s, tick),
     paused: s.paused,
     score: [s.score[0], s.score[1]],
     serving: s.serving,

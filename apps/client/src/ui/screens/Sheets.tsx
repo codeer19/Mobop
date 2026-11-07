@@ -4,7 +4,7 @@ import { Button, IconButton } from '../components/Button.js';
 import { Box, Title, UiText } from '../components/Layout.js';
 import { Sheet } from '../components/Sheet.js';
 import { useStageLayout } from '../components/Stage.js';
-import { CARD_WIDTH_MM, PX_PER_MM_RANGE } from '../device-metrics.js';
+import { CARD_SHORT_MM, PX_PER_MM_RANGE } from '../device-metrics.js';
 import { SCREEN } from '../tokens.js';
 import { NAME_MAX } from '../use-room.js';
 
@@ -68,6 +68,8 @@ export interface SettingsSheetProps {
   serverPrompt?: boolean;
   onName: (name: string) => void;
   onPxPerMm: (v: number) => void;
+  /** Clears the manual calibration (shown only when a detected value exists and the slider was moved). */
+  onUseDetected?: () => void;
   /** Checks and saves a typed server address (empty = forget it). Resolves whether it worked. */
   onServer: (raw: string) => Promise<boolean>;
   onDismiss: () => void;
@@ -76,7 +78,7 @@ export interface SettingsSheetProps {
 type ServerStatus = 'idle' | 'checking' | 'ok' | 'bad';
 
 /** Settings: player name, game server address and the screen-size calibration (credit-card width). */
-export function SettingsSheet({ name, pxPerMm, detectedPxPerMm, manualPxPerMm, serverUrl, serverPrompt, onName, onPxPerMm, onServer, onDismiss }: SettingsSheetProps) {
+export function SettingsSheet({ name, pxPerMm, detectedPxPerMm, manualPxPerMm, serverUrl, serverPrompt, onName, onPxPerMm, onUseDetected, onServer, onDismiss }: SettingsSheetProps) {
   const [draft, setDraft] = useState(name);
   const [server, setServer] = useState(serverUrl ?? '');
   const [status, setStatus] = useState<ServerStatus>('idle');
@@ -85,8 +87,9 @@ export function SettingsSheet({ name, pxPerMm, detectedPxPerMm, manualPxPerMm, s
   useEffect(() => {
     if (serverPrompt) serverInput.current?.focus({ preventScroll: true });
   }, [serverPrompt]);
-  // The bar must be CARD_WIDTH_MM on the real screen, so undo the stage scale.
-  const barWidth = (CARD_WIDTH_MM * pxPerMm) / scale;
+  // The bar must be the card's short side (53.98 mm) on the real screen, so undo the stage scale.
+  // The long side (85.6 mm) is wider than most phones and ran off the screen.
+  const barWidth = (CARD_SHORT_MM * pxPerMm) / scale;
   const top = 176;
   const changed = server.trim() !== (serverUrl ?? '');
 
@@ -97,8 +100,8 @@ export function SettingsSheet({ name, pxPerMm, detectedPxPerMm, manualPxPerMm, s
     return ok;
   };
 
-  const detectedLabel =
-    detectedPxPerMm === null ? null : manualPxPerMm ? `Manual · detected ${detectedPxPerMm.toFixed(2)}` : `Detected ${detectedPxPerMm.toFixed(2)} px/mm`;
+  const useDetected = detectedPxPerMm !== null && manualPxPerMm && onUseDetected !== undefined;
+  const detectedLabel = detectedPxPerMm === null || useDetected ? null : manualPxPerMm ? `Manual · detected ${detectedPxPerMm.toFixed(2)}` : `Detected ${detectedPxPerMm.toFixed(2)} px/mm`;
 
   return (
     <Sheet top={top} onDismiss={onDismiss} testId="sheet-settings">
@@ -155,14 +158,19 @@ export function SettingsSheet({ name, pxPerMm, detectedPxPerMm, manualPxPerMm, s
           {detectedLabel}
         </UiText>
       ) : null}
+      {useDetected ? (
+        <button type="button" className="text-btn" style={{ right: 28 - 12, top: 342 }} onClick={onUseDetected} data-testid="btn-use-detected">
+          {`Use detected (${detectedPxPerMm.toFixed(2)})`}
+        </button>
+      ) : null}
       <UiText x={28} y={398} size={15} opacity={0.75}>
-        Hold a bank card on the screen and drag
+        Hold a bank card upright on the screen and
       </UiText>
       <UiText x={28} y={418} size={15} opacity={0.75}>
-        until the bar is exactly as wide as the card.
+        drag until the bar matches its short side.
       </UiText>
       <Box x={W / 2 - barWidth / 2} y={436} w={barWidth} h={44} className="calib-bar" testId="calib-bar" />
-      <Box x={28} y={500} w={W - 56}>
+      <Box x={28} y={492} w={W - 56}>
         <input
           className="calib-slider"
           type="range"

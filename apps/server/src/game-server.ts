@@ -26,7 +26,7 @@ import {
   type Timers,
 } from './deps.js';
 import { RoomRegistry } from './room-registry.js';
-import type { Room, RoomSink } from './room.js';
+import type { MatchOverrides, Room, RoomSink } from './room.js';
 import { TokenBucket } from './token-bucket.js';
 import { clientDistFromEnv, createStaticHandler } from './static-files.js';
 
@@ -37,6 +37,8 @@ export interface GameServerOptions {
   /** Allowed CORS origin(s). Default '*' (any origin; dev). */
   corsOrigin?: string | string[];
   holdMs?: number;
+  /** Points to win / match length overrides for every room (env POINTS_TO_WIN, MATCH_SECONDS). */
+  match?: MatchOverrides;
   emptyRoomMs?: number;
   gapMm?: number;
   sim?: SimApi;
@@ -160,6 +162,7 @@ export async function startGameServer(opts: GameServerOptions = {}): Promise<Gam
     log,
     holdMs: opts.holdMs ?? SEAT_HOLD_SECONDS * 1000,
     gapMm: opts.gapMm ?? DEFAULT_GAP_MM,
+    ...(opts.match ? { match: { ...opts.match } } : {}),
     emptyRoomMs: opts.emptyRoomMs ?? 60_000,
     sinkFor,
   });

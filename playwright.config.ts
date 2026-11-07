@@ -4,6 +4,8 @@ import { chromium, defineConfig } from '@playwright/test';
 
 export const E2E_PORT = 3917;
 export const E2E_BASE_URL = `http://127.0.0.1:${E2E_PORT}`;
+/** Second server with shortened rules (HOLD_MS, POINTS_TO_WIN) for the hold-expiry and results specs. */
+export const E2E_SHORT_PORT = 3918;
 
 /** Playwright's pinned chromium, or else the newest chromium / headless shell installed locally. */
 function chromiumExecutable(): string | undefined {
@@ -48,18 +50,27 @@ export default defineConfig({
     trace: 'off',
     launchOptions: { ...(executablePath ? { executablePath } : {}) },
   },
-  webServer: {
-    // Build the client in development mode (debug hook on), then run the real server entry point.
-    command: 'node tests/e2e/support/build-client.mjs && node node_modules/tsx/dist/cli.mjs apps/server/src/main.ts',
-    url: `${E2E_BASE_URL}/health`,
-    reuseExistingServer: false,
-    timeout: 240_000,
-    stdout: 'pipe',
-    stderr: 'pipe',
-    env: {
-      PORT: String(E2E_PORT),
-      HOST: '127.0.0.1',
-      CLIENT_DIST: 'tests/e2e/.dist',
+  webServer: [
+    {
+      // Production rules (30 s hold, first to 7). Builds the client first (VITE_DEBUG_HOOK=1, see build-client.mjs).
+      // Playwright starts the entries in order, so the short server below finds the finished build.
+      command: 'node tests/e2e/support/build-client.mjs && node node_modules/tsx/dist/cli.mjs apps/server/src/main.ts',
+      url: `${E2E_BASE_URL}/health`,
+      reuseExistingServer: false,
+      timeout: 240_000,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      env: { PORT: String(E2E_PORT), HOST: '127.0.0.1', CLIENT_DIST: 'tests/e2e/.dist' },
     },
-  },
+    {
+      // Shortened rules: 6 s seat hold, first to 3.
+      command: 'node node_modules/tsx/dist/cli.mjs apps/server/src/main.ts',
+      url: `http://127.0.0.1:${E2E_SHORT_PORT}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      env: { PORT: String(E2E_SHORT_PORT), HOST: '127.0.0.1', CLIENT_DIST: 'tests/e2e/.dist', HOLD_MS: '6000', POINTS_TO_WIN: '3' },
+    },
+  ],
 });

@@ -74,6 +74,25 @@ export function rosterChanges(prev: RoomState | null, next: RoomState): { joined
 
 export type Outcome = 'win' | 'lose';
 
+export interface FinalResult {
+  winner: Team | null;
+  score: [number, number];
+}
+
+/**
+ * Score and winner for the results screen (QA-2). The newest authoritative frame (`latest()`, no
+ * interpolation delay) wins when it already reports a winner; otherwise the matchEnd event result;
+ * otherwise whatever the latest frame says.
+ */
+export function finalResult(
+  latest: { winner: Team | null; score: readonly [number, number] } | null,
+  fromEvent: FinalResult | null,
+): FinalResult {
+  if (latest && latest.winner !== null) return { winner: latest.winner, score: [latest.score[0], latest.score[1]] };
+  if (fromEvent) return fromEvent;
+  return { winner: latest?.winner ?? null, score: latest ? [latest.score[0], latest.score[1]] : [0, 0] };
+}
+
 /** Win/lose from the final winner and the local player's team (null winner: compare the score). */
 export function outcomeFor(winner: Team | null, score: readonly [number, number], myTeam: Team): Outcome {
   const w: Team | null = winner ?? (score[0] === score[1] ? null : score[0] > score[1] ? 0 : 1);
@@ -97,4 +116,46 @@ export const MAX_VISIBLE_TOASTS = 2;
 
 export function visibleToasts<T>(items: readonly T[]): T[] {
   return items.slice(-MAX_VISIBLE_TOASTS);
+}
+
+/** Errors go to the top stack, everything else to the bottom stack; each keeps its newest 2. */
+export function splitToasts<T extends { error?: boolean | undefined }>(items: readonly T[]): { top: T[]; bottom: T[] } {
+  return { top: visibleToasts(items.filter((t) => t.error)), bottom: visibleToasts(items.filter((t) => !t.error)) };
+}
+
+/**
+ * Adds a toast to the queue (QA-15). If a queued toast already has the same text, no new toast is
+ * added: that toast moves to the newest position (so it is drawn) and keeps its id, so the caller
+ * restarts its timer instead of starting a second one. `refreshedId` is that id, or null if `item`
+ * was appended. The queue keeps its newest `max` items.
+ */
+export function pushToast<T extends { id: number; text: string }>(
+  list: readonly T[],
+  item: T,
+  max: number,
+): { list: T[]; refreshedId: number | null } {
+  const same = list.find((x) => x.text === item.text);
+  if (same) return { list: [...list.filter((x) => x !== same), same], refreshedId: same.id };
+  return { list: [...list, item].slice(-max), refreshedId: null };
+}
+
+/** Which screen the app shows, used to clear stale roster toasts on a screen change. */
+export type ScreenKey = 'menu' | RoomState['phase'];
+
+/**
+ * "X joined / left" toasts only during the match and on results. The lobby list and the arrange
+ * screen already show who is in the room, and the toast would cover those rows.
+ */
+export function rosterToastsAllowed(screen: ScreenKey): boolean {
+  return screen === 'playing' || screen === 'results';
+}
+
+/** Absolute deadline (performance.now() ms) for a `game:paused` message received at `nowMs`. */
+export function pauseDeadline(secondsLeft: number, nowMs: number): number {
+  return nowMs + Math.max(0, secondsLeft) * 1000;
+}
+
+/** Whole seconds shown in "Seat held for N s", rounded up, never negative. */
+export function secondsUntil(deadlineMs: number, nowMs: number): number {
+  return Math.max(0, Math.ceil((deadlineMs - nowMs) / 1000));
 }

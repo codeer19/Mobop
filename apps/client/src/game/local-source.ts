@@ -77,21 +77,19 @@ export class LocalGameSource implements GameStateSource {
     const s = this.state;
     const b = s.ball;
     const p = this.prevBall;
-    this.lastFrame = {
-      tick: Math.max(0, s.tick - 1 + alpha),
-      ball: { x: p.x + (b.x - p.x) * alpha, y: p.y + (b.y - p.y) * alpha, vx: b.vx, vy: b.vy },
-      phase: s.phase,
-      phaseTicks: s.phaseTicks,
-      paused: s.paused,
-      score: [s.score[0], s.score[1]],
-      serving: s.serving,
-      touches: { ...s.touches },
-      clockTicks: s.clockTicks,
-      goldenPoint: s.goldenPoint,
-      winner: s.winner,
-      mood: s.mood,
-    };
+    this.lastFrame = frameOf(s, Math.max(0, s.tick - 1 + alpha), {
+      x: p.x + (b.x - p.x) * alpha,
+      y: p.y + (b.y - p.y) * alpha,
+      vx: b.vx,
+      vy: b.vy,
+    });
     return this.lastFrame;
+  }
+
+  /** The current authoritative sim state as a frame (no interpolation, no clock advance). */
+  latest(): RenderFrame {
+    const s = this.state;
+    return frameOf(s, s.tick, { ...s.ball });
   }
 
   /** The last frame returned by sample() (debug hook). */
@@ -139,11 +137,31 @@ export class LocalGameSource implements GameStateSource {
   }
 
   private newMatch(): SimState {
-    const o = this.opts;
-    return createMatch(this.courtValue, {
-      seed: o.seed ?? 1,
-      ...(o.pointsToWin !== undefined ? { pointsToWin: o.pointsToWin } : {}),
-      ...(o.matchSeconds !== undefined ? { matchSeconds: o.matchSeconds } : {}),
-    });
+    return createLocalMatch(this.courtValue, this.opts);
   }
+}
+
+function createLocalMatch(court: Court, o: LocalGameOptions): SimState {
+  return createMatch(court, {
+    seed: o.seed ?? 1,
+    ...(o.pointsToWin !== undefined ? { pointsToWin: o.pointsToWin } : {}),
+    ...(o.matchSeconds !== undefined ? { matchSeconds: o.matchSeconds } : {}),
+  });
+}
+
+function frameOf(s: SimState, tick: number, ball: SimState['ball']): RenderFrame {
+  return {
+    tick,
+    ball,
+    phase: s.phase,
+    phaseTicks: s.phaseTicks,
+    paused: s.paused,
+    score: [s.score[0], s.score[1]],
+    serving: s.serving,
+    touches: { ...s.touches },
+    clockTicks: s.clockTicks,
+    goldenPoint: s.goldenPoint,
+    winner: s.winner,
+    mood: s.mood,
+  };
 }

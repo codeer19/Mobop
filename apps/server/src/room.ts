@@ -44,6 +44,8 @@ export interface RoomDeps {
   /** Seat hold after a disconnect (30 000 ms in production). */
   holdMs: number;
   gapMm: number;
+  /** Match length overrides passed to createMatch (test/dev env). Omitted = sim defaults. */
+  match?: MatchOverrides;
   /** Called whenever the last seat is removed. */
   onEmpty?: () => void;
 }
@@ -60,6 +62,11 @@ interface Seat {
   seatToken: string;
   heldUntil: number | null;
   holdTimer: TimerHandle | null;
+}
+
+export interface MatchOverrides {
+  pointsToWin?: number;
+  matchSeconds?: number;
 }
 
 export type JoinResult =
@@ -352,7 +359,12 @@ export class Room {
   private startMatch(): boolean {
     if (!this.court) return false;
     try {
-      this.sim = this.d.sim.createMatch(this.court, { seed: newSeed(this.d.random) });
+      const m = this.d.match;
+      this.sim = this.d.sim.createMatch(this.court, {
+        seed: newSeed(this.d.random),
+        ...(m?.pointsToWin !== undefined ? { pointsToWin: m.pointsToWin } : {}),
+        ...(m?.matchSeconds !== undefined ? { matchSeconds: m.matchSeconds } : {}),
+      });
     } catch (err) {
       return this.simFailure(null, 'createMatch', err);
     }

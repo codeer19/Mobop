@@ -1,11 +1,13 @@
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 export const BASE = 'http://127.0.0.1:3917';
+/** Second server: 6 s seat hold, first to 3 points (playwright.config.ts). */
+export const BASE_SHORT = 'http://127.0.0.1:3918';
 export const QA_DATE = '2026-11-07';
-export const QA_DIR = fileURLToPath(new URL(`../../../docs/qa/${QA_DATE}/`, import.meta.url));
+export const QA_DIR = fileURLToPath(new URL(`../../../docs/qa/${QA_DATE}/regression-1/`, import.meta.url));
 mkdirSync(QA_DIR, { recursive: true });
 
 export const PHONE_VIEWPORT = { width: 390, height: 844 } as const;
@@ -62,7 +64,13 @@ export interface StoredSession {
   name: string;
 }
 
-type HookWindow = { __mobop?: { frame(): Frame | null; flickAtBall(vx: number, vy: number): void } };
+type HookWindow = { __mobop?: { frame(): Frame | null; court(): Court | null; flickAtBall(vx: number, vy: number): void } };
+
+export interface PhoneOpts {
+  dpr?: number;
+  /** 'short' = the server with HOLD_MS=6000 and POINTS_TO_WIN=3. Default: production rules. */
+  server?: 'prod' | 'short';
+}
 
 /** One simulated phone: a browser context (390x844 @2x, touch, mobile) plus the traffic it has seen. */
 export class Phone {
@@ -79,16 +87,17 @@ export class Phone {
     /** 1-based join order. */
     readonly index: number,
     readonly ctx: BrowserContext,
+    readonly base: string,
   ) {}
 
-  static async create(browser: Browser, index: number, opts: { width?: number; height?: number; dpr?: number } = {}): Promise<Phone> {
+  static async create(browser: Browser, index: number, opts: PhoneOpts & { width?: number; height?: number } = {}): Promise<Phone> {
     const ctx = await browser.newContext({
       viewport: { width: opts.width ?? PHONE_VIEWPORT.width, height: opts.height ?? PHONE_VIEWPORT.height },
       deviceScaleFactor: opts.dpr ?? 2,
       isMobile: true,
       hasTouch: true,
     });
-    const phone = new Phone(NAMES[index - 1] ?? `P${index}`, index, ctx);
+    const phone = new Phone(NAMES[index - 1] ?? `P${index}`, index, ctx, opts.server === 'short' ? BASE_SHORT : BASE);
     phone.page = await ctx.newPage();
     phone.attach(phone.page);
     return phone;
@@ -134,7 +143,7 @@ export class Phone {
   }
 
   async goto(p = '/'): Promise<void> {
-    await this.page.goto(BASE + p);
+    await this.page.goto(this.base + p);
   }
 
   tid(id: string) {
@@ -203,6 +212,11 @@ export class Phone {
     return this.page.evaluate(() => ({ f: (window as unknown as HookWindow).__mobop?.frame() ?? null, wall: Date.now() }));
   }
 
+  /** The board layout as the page itself holds it (debug hook court()). */
+  async hookCourt(): Promise<Court | null> {
+    return this.page.evaluate(() => (window as unknown as HookWindow).__mobop?.court() ?? null);
+  }
+
   async flickAtBall(vx: number, vy: number): Promise<void> {
     await this.page.evaluate(([x, y]) => (window as unknown as HookWindow).__mobop?.flickAtBall(x as number, y as number), [vx, vy]);
   }
@@ -239,7 +253,7 @@ export class Phone {
   }
 }
 
-export async function newPhones(browser: Browser, n: number, opts: { dpr?: number } = {}): Promise<Phone[]> {
+export async function newPhones(browser: Browser, n: number, opts: PhoneOpts = {}): Promise<Phone[]> {
   const out: Phone[] = [];
   for (let i = 1; i <= n; i++) out.push(await Phone.create(browser, i, opts));
   return out;
@@ -250,7 +264,7 @@ export async function closeAll(phones: readonly Phone[]): Promise<void> {
 }
 
 /** Phone 1 creates; phone 2 joins by typing the code; the rest join through the deep link. */
-export async function assemble(browser: Browser, n: number, opts: { dpr?: number } = {}): Promise<{ phones: Phone[]; code: string }> {
+export async function assemble(browser: Browser, n: number, opts: PhoneOpts = {}): Promise<{ phones: Phone[]; code: string }> {
   const phones = await newPhones(browser, n, opts);
   const host = phones[0]!;
   const code = await host.createRoom();
@@ -279,7 +293,7 @@ export async function placeAll(phones: readonly Phone[]): Promise<void> {
 }
 
 /** Full path from nothing to a running match on n phones. */
-export async function reachGame(browser: Browser, n: number, opts: { dpr?: number } = {}): Promise<{ phones: Phone[]; code: string }> {
+export async function reachGame(browser: Browser, n: number, opts: PhoneOpts = {}): Promise<{ phones: Phone[]; code: string }> {
   const r = await assemble(browser, n, opts);
   await readyAndStart(r.phones);
   await placeAll(r.phones);
@@ -315,6 +329,11 @@ export function record(key: string, value: unknown): void {
   }
   all[key] = value;
   writeFileSync(MEASURE_FILE, JSON.stringify(all, null, 2));
+}
+
+/** Appends one JSON line to docs/qa/<date>/regression-1/samples.jsonl (raw samples from every run, unlike record() which keeps the last). */
+export function appendSample(key: string, value: unknown): void {
+  appendFileSync(path.join(QA_DIR, 'samples.jsonl'), JSON.stringify({ key, at: new Date().toISOString(), value }) + '\n');
 }
 
 /** Fails the test if any phone logged an uncaught page error. */

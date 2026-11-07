@@ -10,7 +10,11 @@ import { sanitizeCode } from '../deep-link.js';
 import { SCREEN } from '../tokens.js';
 
 const W = SCREEN.width;
-const TOP = 392;
+/**
+ * Sheet top edge. 4 px above the approved 392 so the JOIN ROOM lip ends at y = 804 (button box incl.
+ * shadow at 808), clear of the 34 px bottom safe area that starts at 810 (QA-6).
+ */
+const TOP = 388;
 
 export interface PlaySheetProps {
   code: string;

@@ -56,6 +56,11 @@ export class SessionStore {
     this.write(all);
   }
 
+  /** The most recently stored session (the room this phone was last in), or null. */
+  latest(): StoredSession | null {
+    return Object.values(this.readAll()).at(-1) ?? null;
+  }
+
   remove(code: string): void {
     const all = this.readAll();
     if (!(code in all)) return;

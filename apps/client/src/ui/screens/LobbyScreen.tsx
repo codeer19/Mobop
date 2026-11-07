@@ -88,7 +88,7 @@ export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onT
       <UiText x={x + 4} y={356} size={14} weight={900} color="cream-50" ls={1.5}>
         PLAYERS
       </UiText>
-      <UiText x={x + w - 4} y={356} size={14} weight={900} color="lilac-300" anchor="end" testId="lobby-count">
+      <UiText x={x + w - 4} y={356} size={15} weight={900} color="lilac-300" anchor="end" testId="lobby-count">
         {`${room.players.length} / ${MAX_SEATS} · ${readyCount(room)} ready`}
       </UiText>
       {seats.map((p, i) => (

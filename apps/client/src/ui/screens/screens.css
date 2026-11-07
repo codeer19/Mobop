@@ -188,9 +188,33 @@ img.art {
   background: var(--lime-300);
 }
 .calib-slider {
+  display: block;
+  margin: 0;
   width: 100%;
-  height: 40px;
+  /* 56 px touch target; the track stays centred where the 40 px slider had it */
+  height: 56px;
   accent-color: var(--grape-500);
+}
+
+/* Text button (Settings "Use detected"): 56 px tall touch target, 12 px side padding. */
+.text-btn {
+  position: absolute;
+  height: 56px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--grape-500);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 /* ---------- arrange ---------- */

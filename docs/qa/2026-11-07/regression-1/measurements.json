@@ -1,0 +1,478 @@
+{
+  "arrangeBack": {
+    "hitAreaPx": [
+      56,
+      61
+    ],
+    "returnedToLobby": true
+  },
+  "qa7.floorClamp": {
+    "samples": 189,
+    "floorEvents": 4,
+    "samplesAtFloor": 105,
+    "maxSinkBelowFloorMm": 0,
+    "maxPastWallMm": 0,
+    "renderFps": [
+      5.6,
+      5.8,
+      5.7,
+      5.7
+    ]
+  },
+  "toasts": {
+    "errorToastTopPx": 56,
+    "errorToastHeightPx": 52,
+    "overlapping": [],
+    "visibleErrors": 1
+  },
+  "reconnect": {
+    "pauseShownAfterCloseMs": 173,
+    "seatReclaimedToLayoutMs": 1053,
+    "seatReclaimedToResumeMessageMs": 1076,
+    "countdownSpacingMs": [
+      986,
+      1005
+    ],
+    "secondsLeftWhenPaused": 30
+  },
+  "reopenRejoin": {
+    "menuToGameMs": 1653,
+    "rejoiningLabelSeen": true
+  },
+  "pauseCountdown": {
+    "oneAway": [
+      30,
+      29,
+      28
+    ],
+    "twoAway": [
+      28,
+      26,
+      25
+    ],
+    "afterOneReturned": [
+      27,
+      26,
+      25
+    ]
+  },
+  "networkBlip": {
+    "pausedAfterOfflineMs": 555,
+    "resumedAfterOnlineMs": 2433
+  },
+  "holdExpiry": {
+    "closeToLobbyMs": 30488
+  },
+  "results.short": {
+    "match1": "3-0",
+    "match2": "3-0"
+  },
+  "results.prod": {
+    "final": "7-0"
+  },
+  "scoreSync.n4": {
+    "laterPoints": [
+      {
+        "skewMs": 33,
+        "eventToHudMs": [
+          88,
+          138,
+          84,
+          132
+        ]
+      },
+      {
+        "skewMs": 34,
+        "eventToHudMs": [
+          93,
+          100,
+          90,
+          97
+        ]
+      }
+    ],
+    "scoreSkewMs": 80,
+    "bannerSkewMs": 80,
+    "eventReceiptToHudMs": [
+      182,
+      166,
+      149,
+      124
+    ],
+    "scorer": "CORAL"
+  },
+  "holdExpiryShort": {
+    "closeToLobbyMs": 6626,
+    "holdMs": 6000,
+    "reopenedAppLandedOn": "menu"
+  },
+  "uiAudit": {
+    "toastsAtAuditTime": {
+      "lobby": 0,
+      "arrange": 0
+    },
+    "screens": {
+      "menu": {
+        "buttons": [
+          "btn-play: box 318x82 y650..732, visual 318x82 y650..732",
+          "Settings: box 56x61 y746..807, visual 56x61 y746..807",
+          "Sound on: box 56x61 y746..807, visual 56x61 y746..807",
+          "How to play: box 56x61 y746..807, visual 56x61 y746..807"
+        ],
+        "textInBottomSafeArea": [
+          "Settings (y811..824)",
+          "Sound (y811..824)",
+          "How to play (y811..824)"
+        ],
+        "textViolations": [],
+        "textUnder15px": [
+          "Settings (13px, ls 0, mixed)",
+          "Sound (13px, ls 0, mixed)",
+          "How to play (13px, ls 0, mixed)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "play-sheet": {
+        "buttons": [
+          "btn-play: box 318x82 y650..732, visual 318x82 y650..732, 4 dead corner(s), covered by a sheet",
+          "Settings: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "Sound on: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "How to play: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "btn-create: box 334x74 y500..574, visual 334x74 y500..574",
+          "Scan QR code: box 64x69 y643..712, visual 64x69 y643..712",
+          "btn-join: box 334x74 y734..808, visual 334x74 y734..808, disabled"
+        ],
+        "textInBottomSafeArea": [
+          "Settings (y811..824)",
+          "Sound (y811..824)",
+          "How to play (y811..824)"
+        ],
+        "textViolations": [],
+        "textUnder15px": [
+          "Settings (13px, ls 0, mixed)",
+          "Sound (13px, ls 0, mixed)",
+          "How to play (13px, ls 0, mixed)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "name-sheet": {
+        "buttons": [
+          "btn-play: box 318x82 y650..732, visual 318x82 y650..732, 4 dead corner(s), covered by a sheet",
+          "Settings: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "Sound on: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "How to play: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "name-input: box 334x64 y582..646, visual 334x64 y582..646",
+          "btn-name-ok: box 334x74 y670..744, visual 334x74 y670..744, disabled"
+        ],
+        "textInBottomSafeArea": [
+          "Settings (y811..824)",
+          "Sound (y811..824)",
+          "How to play (y811..824)"
+        ],
+        "textViolations": [],
+        "textUnder15px": [
+          "Settings (13px, ls 0, mixed)",
+          "Sound (13px, ls 0, mixed)",
+          "How to play (13px, ls 0, mixed)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "lobby": {
+        "buttons": [
+          "Leave room: box 56x61 y54..115, visual 52x57 y56..113",
+          "Share room link: box 56x61 y54..115, visual 52x57 y56..113",
+          "team-chip: box 82x56 y390..446, visual 70x24 y406..430",
+          "Ready: box 56x56 y373..429, visual 34x34 y384..418",
+          "btn-ready: box 350x74 y704..778, visual 350x74 y704..778"
+        ],
+        "textInBottomSafeArea": [],
+        "textViolations": [],
+        "textUnder15px": [
+          "ROOM CODE (14px, ls 1.5, UPPER)",
+          "PLAYERS (14px, ls 1.5, UPPER)",
+          "YOU (13px, ls 1, UPPER)",
+          "CORAL (13px, ls 1, UPPER)",
+          "CYAN (13px, ls 1, UPPER)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "arrange": {
+        "buttons": [
+          "btn-arrange-back: box 56x61 y54..115, visual 52x57 y56..113",
+          "btn-placed: box 318x74 y724..798, visual 318x74 y724..798"
+        ],
+        "textInBottomSafeArea": [],
+        "textViolations": [],
+        "textUnder15px": [
+          "Net (13px, ls 0, mixed)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "game": {
+        "buttons": [],
+        "textInBottomSafeArea": [],
+        "textViolations": [],
+        "textUnder15px": [
+          "CORAL (13px, ls 1.5, UPPER)",
+          "CYAN (13px, ls 1.5, UPPER)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "results-1": {
+        "buttons": [
+          "btn-rematch: box 334x74 y640..714, visual 334x74 y640..714",
+          "btn-lobby: box 334x66 y726..792, visual 334x66 y726..792"
+        ],
+        "textInBottomSafeArea": [
+          "0 of 2 want a rematch (y804..819)"
+        ],
+        "textViolations": [],
+        "textUnder15px": [
+          "TEAM CORAL (13px, ls 1.2, UPPER)",
+          "TEAM CYAN (13px, ls 1.2, UPPER)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "results-2": {
+        "buttons": [
+          "btn-rematch: box 334x74 y640..714, visual 334x74 y640..714",
+          "btn-lobby: box 334x66 y726..792, visual 334x66 y726..792"
+        ],
+        "textInBottomSafeArea": [
+          "0 of 2 want a rematch (y804..819)"
+        ],
+        "textViolations": [],
+        "textUnder15px": [
+          "TEAM CORAL (13px, ls 1.2, UPPER)",
+          "TEAM CYAN (13px, ls 1.2, UPPER)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      }
+    }
+  },
+  "scoreSync.n2": {
+    "laterPoints": [
+      {
+        "skewMs": 14,
+        "eventToHudMs": [
+          133,
+          136
+        ]
+      },
+      {
+        "skewMs": 7,
+        "eventToHudMs": [
+          137,
+          130
+        ]
+      }
+    ],
+    "scoreSkewMs": 16,
+    "bannerSkewMs": 16,
+    "eventReceiptToHudMs": [
+      117,
+      114
+    ],
+    "scorer": "CORAL"
+  },
+  "board.n2": {
+    "tickSpreadSeries": [
+      0,
+      0.9,
+      0.1,
+      0.6,
+      0.6,
+      0.8,
+      0.3,
+      0.3,
+      0.2,
+      0.3
+    ],
+    "medianTickSpread": 0.32,
+    "maxTickSpread": 0.88
+  },
+  "board.n3": {
+    "tickSpreadSeries": [
+      0.8,
+      0.7,
+      0.7,
+      0.5,
+      0.7,
+      0.5,
+      0.3,
+      0.5,
+      0.2,
+      15
+    ],
+    "medianTickSpread": 0.68,
+    "maxTickSpread": 15
+  },
+  "board.n4": {
+    "tickSpreadSeries": [
+      0.5,
+      0.2,
+      0.6,
+      0.5,
+      0.7,
+      0.7,
+      13.9,
+      1.3,
+      1.2,
+      1.1
+    ],
+    "medianTickSpread": 0.74,
+    "maxTickSpread": 13.88
+  },
+  "cross.n2": {
+    "hitter": "Mia",
+    "hitTick": 245,
+    "crossTick": 259,
+    "windowTicks": [
+      250,
+      278
+    ],
+    "windowPairs": [
+      9,
+      8
+    ],
+    "dataSamplesPerPhone": [
+      56,
+      57
+    ],
+    "renderFpsPerPhone": [
+      37.2,
+      36.6
+    ],
+    "maxJumpMmBetweenHitAndCross": 0.089,
+    "crossPhoneMaxDiffMm": 0.173,
+    "crossPhoneCompared": 10,
+    "ballAtCrossSending": {
+      "y": -7,
+      "vx": 155.1,
+      "vy": -99.4
+    },
+    "ballAtCrossReceiving": {
+      "y": -4,
+      "vx": 155.7,
+      "vy": -112.4
+    },
+    "screenshotsWithBloopOnScreen": 2,
+    "maxLimePixelsSeen": 5600,
+    "maxFloorSinkMm": 0
+  },
+  "cross.n3": {
+    "hitter": "Leo",
+    "hitTick": 250,
+    "crossTick": 264,
+    "windowTicks": [
+      255,
+      316
+    ],
+    "windowPairs": [
+      12,
+      13,
+      16
+    ],
+    "dataSamplesPerPhone": [
+      44,
+      47,
+      47
+    ],
+    "renderFpsPerPhone": [
+      23.2,
+      22.7,
+      22.3
+    ],
+    "maxJumpMmBetweenHitAndCross": 0.175,
+    "crossPhoneMaxDiffMm": 0.656,
+    "crossPhoneCompared": 17,
+    "ballAtCrossSending": {
+      "y": 18.9,
+      "vx": -156,
+      "vy": -121
+    },
+    "ballAtCrossReceiving": {
+      "y": 12.3,
+      "vx": -154.9,
+      "vy": -92.4
+    },
+    "screenshotsWithBloopOnScreen": 1,
+    "maxLimePixelsSeen": 3747,
+    "maxFloorSinkMm": 0
+  },
+  "cross.n4": {
+    "hitter": "Zoe",
+    "hitTick": 246,
+    "crossTick": 260,
+    "windowTicks": [
+      251,
+      313
+    ],
+    "windowPairs": [
+      10,
+      12,
+      12,
+      11
+    ],
+    "dataSamplesPerPhone": [
+      39,
+      44,
+      43,
+      43
+    ],
+    "renderFpsPerPhone": [
+      20.3,
+      20.9,
+      20.5,
+      21.1
+    ],
+    "maxJumpMmBetweenHitAndCross": 0.178,
+    "crossPhoneMaxDiffMm": 0.512,
+    "crossPhoneCompared": 13,
+    "ballAtCrossSending": {
+      "y": -5.5,
+      "vx": 155.3,
+      "vy": -87.9
+    },
+    "ballAtCrossReceiving": {
+      "y": -5.6,
+      "vx": 154.7,
+      "vy": -87
+    },
+    "screenshotsWithBloopOnScreen": 0,
+    "maxLimePixelsSeen": 0,
+    "maxFloorSinkMm": 0
+  }
+}

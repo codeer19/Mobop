@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { GRAVITY } from '@mobop/sim';
+import { BALL_RADIUS_MM, GRAVITY, type Court } from '@mobop/sim';
 import type { GameSnap } from '@mobop/protocol';
 import {
   EVENT_FLUSH_TICKS,
   INTERP_DELAY_TICKS,
   MAX_EXTRAPOLATE_TICKS,
   SnapshotInterpolator,
+  clampBallToCourt,
 } from '../../src/net/interpolation.js';
 
 const MS_PER_TICK = 1000 / 60;
@@ -212,5 +213,208 @@ describe('SnapshotInterpolator', () => {
     for (let t = 100; t <= 120; t += 2) it.pushSnapshot(snap(t), 0);
     it.sample(nowFor(115));
     expect(it.size).toBe(4); // 114, 116, 118, 120
+  });
+});
+
+/** 2-phone court: 70 mm phones, 8 mm gap, floor 18 mm from the bottom of a 150 mm court. */
+const COURT: Court = {
+  rects: [
+    { playerId: 'a', team: 0, x: 0, y: 0, w: 70, h: 150 },
+    { playerId: 'b', team: 1, x: 78, y: 0, w: 70, h: 150 },
+  ],
+  width: 148,
+  height: 150,
+  floorY: 132,
+  netX: 74,
+  netHalfWidth: 8,
+  netTopY: 69,
+  gapMm: 8,
+};
+const R = BALL_RADIUS_MM;
+
+describe('ball clamping to the court (QA-7)', () => {
+  it('never extrapolates Bloop below the floor', () => {
+    const it = make();
+    it.setCourt(COURT);
+    // Falling fast just above the floor: 3 ticks of extrapolation would sink it ~ 30 mm.
+    it.pushSnapshot(snap(100, { ball: { x: 40, y: COURT.floorY - R - 1, vx: 0, vy: 600 } }), 0);
+    const f = it.sample(nowFor(130));
+    expect(f?.tick).toBe(100 + MAX_EXTRAPOLATE_TICKS);
+    expect(f?.ball.y).toBe(COURT.floorY - R);
+    expect(f?.ball.vy).toBeGreaterThan(600); // velocity is not touched
+  });
+
+  it('keeps the extrapolated ball inside the outer walls', () => {
+    const it = make();
+    it.setCourt(COURT);
+    it.pushSnapshot(snap(100, { ball: { x: COURT.width - R - 1, y: 60, vx: 500, vy: 0 } }), 0);
+    expect(it.frameAt(103)?.ball.x).toBe(COURT.width - R);
+    const left = make();
+    left.setCourt(COURT);
+    left.pushSnapshot(snap(100, { ball: { x: R + 1, y: 60, vx: -500, vy: 0 } }), 0);
+    expect(left.frameAt(103)?.ball.x).toBe(R);
+  });
+
+  it('clamps interpolated and held frames too, and leaves the open sky alone', () => {
+    const it = make();
+    it.setCourt(COURT);
+    it.pushSnapshot(snap(100, { ball: { x: -5, y: 200, vx: 0, vy: 0 } }), 0);
+    it.pushSnapshot(snap(102, { ball: { x: -5, y: 200, vx: 0, vy: 0 } }), 0);
+    expect(it.frameAt(101)?.ball).toMatchObject({ x: R, y: COURT.floorY - R });
+    expect(it.frameAt(50)?.ball).toMatchObject({ x: R, y: COURT.floorY - R });
+    const sky = make();
+    sky.setCourt(COURT);
+    sky.pushSnapshot(snap(100, { ball: { x: 40, y: -80, vx: 0, vy: -300 } }), 0);
+    expect(sky.frameAt(103)?.ball.y).toBeLessThan(-80);
+  });
+
+  it('does not clamp without a court; reset() forgets the court', () => {
+    const it = make();
+    it.setCourt(COURT);
+    it.reset();
+    it.pushSnapshot(snap(100, { ball: { x: -5, y: 200, vx: 0, vy: 0 } }), 0);
+    expect(it.frameAt(100)?.ball).toMatchObject({ x: -5, y: 200 });
+  });
+
+  it('clampBallToCourt returns the same object when nothing changes', () => {
+    const ball = { x: 40, y: 60, vx: 1, vy: 2 };
+    expect(clampBallToCourt(ball, COURT)).toBe(ball);
+    expect(clampBallToCourt(ball, null)).toBe(ball);
+  });
+});
+
+describe('latest() (QA-2)', () => {
+  it('returns null before the first snapshot', () => {
+    expect(make().latest()).toBeNull();
+  });
+
+  it('returns the newest snapshot with no interpolation delay and does not advance the render tick', () => {
+    const it = make();
+    it.pushSnapshot(snap(100, { score: [1, 0] }), 0);
+    it.pushSnapshot(snap(102, { score: [2, 0], ball: { x: 5, y: 6, vx: 0, vy: 0 } }), 0);
+    const sampled = it.sample(nowFor(100));
+    expect(sampled?.score).toEqual([1, 0]);
+    const f = it.latest();
+    expect(f?.tick).toBe(102);
+    expect(f?.score).toEqual([2, 0]);
+    expect(f?.ball).toMatchObject({ x: 5, y: 6 });
+    expect(it.renderTick).toBe(sampled?.tick);
+  });
+
+  it('applies point and matchEnd events received after the newest snapshot, released or not', () => {
+    const it = make();
+    it.pushSnapshot(snap(500, { score: [0, 6] }), 0);
+    it.pushEvents(501, [{ type: 'point', scorer: 1, reason: 'floor', score: [0, 7] }]);
+    it.pushEvents(501, [{ type: 'matchEnd', winner: 1, score: [0, 7] }]);
+    const f = it.latest();
+    expect(f?.score).toEqual([0, 7]);
+    expect(f?.winner).toBe(1);
+    expect(f?.phase).toBe('matchEnd');
+    // Still pending for the renderer: latest() does not consume events.
+    it.sample(nowFor(510));
+    expect(it.drainEvents().map((e) => e.event.type)).toEqual(['point', 'matchEnd']);
+    expect(it.latest()?.score).toEqual([0, 7]);
+  });
+
+  it('uses the newest point event for the score and marks the phase as point', () => {
+    const it = make();
+    it.pushSnapshot(snap(200, { score: [3, 3] }), 0);
+    it.pushEvents(203, [{ type: 'point', scorer: 0, reason: 'fault', score: [4, 3] }]);
+    const f = it.latest();
+    expect(f?.score).toEqual([4, 3]);
+    expect(f?.phase).toBe('point');
+    expect(f?.winner).toBeNull();
+  });
+
+  it('ignores events the newest snapshot already reflects and events from before a rematch', () => {
+    const it = make();
+    it.pushSnapshot(snap(300, { score: [5, 3] }), 0);
+    it.pushEvents(299, [{ type: 'point', scorer: 0, reason: 'floor', score: [4, 3] }]);
+    expect(it.latest()?.score).toEqual([5, 3]);
+    it.pushEvents(5000, [{ type: 'matchEnd', winner: 0, score: [7, 3] }]);
+    it.pushSnapshot(snap(0, { phase: 'countdown', score: [0, 0] }), 0); // rematch: tick went back
+    const f = it.latest();
+    expect(f?.score).toEqual([0, 0]);
+    expect(f?.phase).toBe('countdown');
+    expect(f?.winner).toBeNull();
+  });
+});
+
+describe('late snapshots during a countdown or point pause (QA-12)', () => {
+  it('keeps following the clock through a countdown when newer snapshots are late', () => {
+    const it = make();
+    it.pushSnapshot(snap(100, { phase: 'countdown', phaseTicks: 180, ball: { x: 40, y: 60, vx: 0, vy: 0 } }), 0);
+    // 30 ticks with no new data (busy page): the render tick does not stop at newest + 3.
+    const f = it.sample(nowFor(130));
+    expect(f?.tick).toBeCloseTo(130, 6);
+    expect(f?.phase).toBe('countdown');
+    expect(f?.phaseTicks).toBe(150);
+    expect(f?.ball).toMatchObject({ x: 40, y: 60 });
+  });
+
+  it('stops at the last tick of the countdown until the rally data arrives', () => {
+    const it = make();
+    it.pushSnapshot(snap(100, { phase: 'countdown', phaseTicks: 20 }), 0);
+    const f = it.sample(nowFor(200));
+    expect(f?.tick).toBe(119); // 100 + 20 − 1
+    expect(f?.phaseTicks).toBe(1);
+    expect(f?.phase).toBe('countdown');
+  });
+
+  it('also covers the point pause, but not a paused match, matchEnd or a rally', () => {
+    const point = make();
+    point.pushSnapshot(snap(100, { phase: 'point', phaseTicks: 90 }), 0);
+    expect(point.sample(nowFor(140))?.tick).toBeCloseTo(140, 6);
+
+    const rally = make();
+    rally.pushSnapshot(snap(100, { phase: 'rally', phaseTicks: 0 }), 0);
+    expect(rally.sample(nowFor(140))?.tick).toBe(100 + MAX_EXTRAPOLATE_TICKS);
+
+    const end = make();
+    end.pushSnapshot(snap(100, { phase: 'matchEnd', phaseTicks: 0 }), 0);
+    expect(end.sample(nowFor(140))?.tick).toBe(100 + MAX_EXTRAPOLATE_TICKS);
+
+    const paused = make();
+    paused.pushSnapshot(snap(100, { phase: 'countdown', phaseTicks: 120, paused: true }), 0);
+    const p = paused.sample(nowFor(140));
+    expect(p?.tick).toBe(100);
+    expect(p?.phaseTicks).toBe(120);
+  });
+
+  it('advances phaseTicks between snapshots too, never below 1 inside the phase', () => {
+    const it = make();
+    it.pushSnapshot(snap(100, { phase: 'countdown', phaseTicks: 3 }), 0);
+    it.pushSnapshot(snap(102, { phase: 'countdown', phaseTicks: 1 }), 0);
+    expect(it.frameAt(101)?.phaseTicks).toBe(2);
+    expect(it.frameAt(101.9)?.phaseTicks).toBe(2);
+    expect(it.frameAt(102)?.phaseTicks).toBe(1);
+    expect(it.frameAt(105)?.phaseTicks).toBe(1);
+    expect(it.latest()?.phaseTicks).toBe(1);
+  });
+
+  it('when the late data finally arrives: render tick never goes back and every event is released once', () => {
+    const it = make();
+    it.pushSnapshot(snap(100, { phase: 'countdown', phaseTicks: 60 }), 0);
+    const ticks: number[] = [];
+    const seen: string[] = [];
+    const drain = () => seen.push(...it.drainEvents().map((e) => `${e.tick}:${e.event.type}`));
+    for (let r = 100; r <= 150; r += 5) {
+      ticks.push(it.sample(nowFor(r))?.tick ?? NaN);
+      drain();
+    }
+    // Backlog flushes: countdown snapshots and events behind the render tick, then the rally start.
+    for (let t = 102; t < 160; t += 2) {
+      it.pushSnapshot(snap(t, { phase: 'countdown', phaseTicks: 160 - t }), 0);
+    }
+    it.pushEvents(120, [{ type: 'countdown', secondsLeft: 1 }]);
+    it.pushEvents(160, [{ type: 'serve', team: 0 }]);
+    it.pushSnapshot(snap(160, { phase: 'rally', phaseTicks: 0 }), 0);
+    it.pushSnapshot(snap(162, { phase: 'rally', phaseTicks: 0 }), 0);
+    for (let r = 150; r <= 165; r += 1) {
+      ticks.push(it.sample(nowFor(r))?.tick ?? NaN);
+      drain();
+    }
+    expect(ticks.every((t, i) => i === 0 || t >= (ticks[i - 1] ?? -Infinity))).toBe(true);
+    expect(seen).toEqual(['120:countdown', '160:serve']);
   });
 });

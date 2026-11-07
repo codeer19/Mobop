@@ -163,7 +163,7 @@ async function main() {
     await b.getByTestId('screen-lobby').waitFor();
     await a.getByTestId('btn-ready').click();
     await sleep(400);
-    // "Leo joined the room!" toast is still up: it must sit above the button, clear of the ROOM header.
+    // No "Leo joined the room!" toast in the lobby (QA-3): the player list already shows Leo.
     await shot(a, '04b-lobby-host-waiting');
     await b.getByTestId('btn-ready').click();
     await sleep(400);

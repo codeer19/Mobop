@@ -3,15 +3,15 @@ import '../assets/fonts.css';
 import './components/components.css';
 import './screens/screens.css';
 import type { RoomState } from '@mobop/protocol';
-import { JoinError } from '../net/contract.js';
-import { installDebugHook } from '../game/debug-hook.js';
+import { JoinError, type NetClient } from '../net/contract.js';
+import { debugHookEnabled, installDebugHook } from '../game/debug-hook.js';
 import { LocalGameSource } from '../game/local-source.js';
 import { ToastStack } from './components/Toast.js';
 import { useStageLayout } from './components/Stage.js';
 import { SERVER_URL_PARAM, checkServer, getServerUrl, joinLinkFor, normalizeServerUrl } from '../net/index.js';
 import { parseJoinCode, parsePractice } from './deep-link.js';
-import { computeMetrics, effectivePxPerMm, readStoredPxPerMm, writePxPerMm } from './device-metrics.js';
-import { visibleToasts, rosterChanges } from './lobby-logic.js';
+import { canUseDetected, clearPxPerMm, computeMetrics, effectivePxPerMm, readStoredPxPerMm, writePxPerMm } from './device-metrics.js';
+import { finalResult, rosterChanges, rosterToastsAllowed, type ScreenKey } from './lobby-logic.js';
 import { useNativePxPerMm } from './native-metrics.js';
 import { ArrangeScreen } from './screens/ArrangeScreen.js';
 import { GameScreen, type MatchResult } from './screens/GameScreen.js';
@@ -53,7 +53,7 @@ function TopLayer({ items }: { items: readonly ToastItem[] }) {
   const style = { '--stage-scale': String(scale), top: `calc(50% + ${(extraTop - extraBottom) / 2}px)` } as CSSProperties;
   return (
     <div className="top-layer" style={style}>
-      <ToastStack items={visibleToasts(items)} />
+      <ToastStack items={items} />
     </div>
   );
 }
@@ -81,17 +81,38 @@ function OnlineApp() {
   const [name, setName] = useState(readName);
   const [pending, setPending] = useState<'create' | 'join' | null>(null);
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const [manualPxPerMm, setManualPxPerMm] = useState(() => readStoredPxPerMm(storage()));
   const detectedPxPerMm = useNativePxPerMm();
   const pxPerMm = effectivePxPerMm(manualPxPerMm, detectedPxPerMm ?? null);
   const [sound, setSound] = useState(true);
   const [result, setResult] = useState<MatchResult | null>(null);
-  const { toasts, push } = useToasts();
+  const { toasts, push, clearRoster } = useToasts();
   const online = view.status === 'connected';
   const session = view.session;
   const room = view.room;
   const meId = session?.playerId ?? null;
   const me = room?.players.find((p) => p.id === meId) ?? null;
+  const screenKey: ScreenKey = net && session && room ? room.phase : 'menu';
+
+  // App start (and each new server): reclaim a held seat from storage (QA-1). A join link is handled
+  // by joinRoom instead, which reuses a stored seat token for that code.
+  const [restoring, setRestoring] = useState(false);
+  // One restore per client, shared by effect re-runs (StrictMode mounts effects twice in dev).
+  const restore = useRef<{ net: NetClient; done: Promise<unknown> } | null>(null);
+  useEffect(() => {
+    if (!net || deepCode) return;
+    if (restore.current?.net !== net) restore.current = { net, done: net.restoreSession().catch(() => null) };
+    let live = true;
+    setRestoring(true);
+    void restore.current.done.finally(() => {
+      if (live) setRestoring(false);
+    });
+    return () => {
+      live = false;
+      setRestoring(false);
+    };
+  }, [net, deepCode]);
 
   // Physical screen size: on join, on reconnect, on resize and after calibration (once native detection is done).
   useEffect(() => {
@@ -134,16 +155,24 @@ function OnlineApp() {
     [push],
   );
 
-  // Join / leave toasts.
+  // Join / leave toasts: only during the match and on results (QA-3); the lobby list and the
+  // arrange screen already show the roster.
   const prevRoom = useRef<RoomState | null>(null);
   useEffect(() => {
-    if (room) {
+    if (room && rosterToastsAllowed(room.phase)) {
       const { joined, left } = rosterChanges(prevRoom.current, room);
-      for (const p of joined) if (p.id !== meId) push({ text: `${p.name} joined the room!`, avatar: p.avatar, team: p.team });
-      for (const p of left) push({ text: `${p.name} left the room.`, avatar: p.avatar, team: p.team });
+      for (const p of joined) if (p.id !== meId) push({ text: `${p.name} joined the room!`, avatar: p.avatar, team: p.team, roster: true });
+      for (const p of left) push({ text: `${p.name} left the room.`, avatar: p.avatar, team: p.team, roster: true });
     }
     prevRoom.current = room;
   }, [room, meId, push]);
+
+  // A screen change drops queued roster toasts: they describe the screen we just left.
+  const prevScreen = useRef(screenKey);
+  useEffect(() => {
+    if (prevScreen.current !== screenKey) clearRoster();
+    prevScreen.current = screenKey;
+  }, [screenKey, clearRoster]);
 
   useEffect(() => {
     if (view.lastError) push({ text: view.lastError.message, error: true });
@@ -156,7 +185,8 @@ function OnlineApp() {
     prevPhase.current = room?.phase;
   }, [room?.phase]);
 
-  useEffect(() => (import.meta.env.DEV && net ? installDebugHook(net.game) : undefined), [net]);
+  // `window.__mobop` only in builds made with VITE_DEBUG_HOOK=1 (QA-10), never because of DEV.
+  useEffect(() => (debugHookEnabled() && net ? installDebugHook(net.game) : undefined), [net]);
 
   const run = useCallback(
     async (action: 'create' | 'join', who: string) => {
@@ -164,6 +194,10 @@ function OnlineApp() {
         askForServer();
         return;
       }
+      // `busy` disables CREATE ROOM / JOIN ROOM (and Enter) while the server answers; the ref also
+      // drops a second tap that lands before React has re-rendered the disabled button (QA-15).
+      if (inFlight.current) return;
+      inFlight.current = true;
       setBusy(true);
       try {
         if (action === 'create') await net.createRoom(who);
@@ -173,6 +207,7 @@ function OnlineApp() {
         const key = e instanceof JoinError ? e.code : 'offline';
         push({ text: JOIN_ERRORS[key] ?? JOIN_ERRORS.offline!, error: true });
       } finally {
+        inFlight.current = false;
         setBusy(false);
       }
     },
@@ -215,12 +250,13 @@ function OnlineApp() {
       />
     );
   } else if (net && session && room && room.phase === 'arranging') {
-    screen = <ArrangeScreen room={room} meId={meId} online={online} onPlaced={() => net.confirmPlaced()} />;
+    screen = <ArrangeScreen room={room} meId={meId} online={online} onPlaced={() => net.confirmPlaced()} onBack={() => net.backToLobby()} />;
   } else if (net && session && room && room.phase === 'playing') {
-    screen = <GameScreen source={net.game} myName={me?.name ?? name} players={room.players} paused={view.paused} onResult={setResult} />;
+    screen = <GameScreen source={net.game} myName={me?.name ?? name} players={room.players} paused={view.paused} roomCode={room.code} onResult={setResult} />;
   } else if (net && session && room && room.phase === 'results') {
-    const last = net.game.sample(performance.now());
-    const final = result ?? { winner: last?.winner ?? null, score: last?.score ?? [0, 0] };
+    // room:state 'results' can arrive before the render tick releases matchEnd, so the
+    // interpolated frame may still show the score before the last point (QA-2).
+    const final = finalResult(net.game.latest(), result);
     const voters = room.players.filter((p) => p.connected).length;
     screen = (
       <ResultsScreen
@@ -273,6 +309,14 @@ function OnlineApp() {
             writePxPerMm(storage(), v);
             setManualPxPerMm(v);
           }}
+          {...(canUseDetected(manualPxPerMm, detectedPxPerMm ?? null)
+            ? {
+                onUseDetected: () => {
+                  clearPxPerMm(storage());
+                  setManualPxPerMm(null);
+                },
+              }
+            : {})}
           onServer={saveServer}
           onDismiss={() => {
             // Opened from PLAY without a server: continue to the play sheet once one is set.
@@ -286,7 +330,14 @@ function OnlineApp() {
       overlay = <HowToSheet onDismiss={() => setSheet('none')} />;
     }
     screen = (
-      <MenuScreen onPlay={() => (getServerUrl() === null ? askForServer() : setSheet('play'))} onSettings={() => setSheet('settings')} onHowTo={() => setSheet('howto')} soundOn={sound} onToggleSound={() => setSound((s) => !s)}>
+      <MenuScreen
+        onPlay={() => (getServerUrl() === null ? askForServer() : setSheet('play'))}
+        rejoining={restoring}
+        onSettings={() => setSheet('settings')}
+        onHowTo={() => setSheet('howto')}
+        soundOn={sound}
+        onToggleSound={() => setSound((s) => !s)}
+      >
         {overlay}
       </MenuScreen>
     );

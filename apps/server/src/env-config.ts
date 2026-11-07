@@ -1,0 +1,58 @@
+import type { MatchOverrides } from './room.js';
+
+/** Dev/test overrides read from the environment. Every value is a validated integer or absent. */
+export interface EnvOverrides {
+  holdMs?: number;
+  match?: MatchOverrides;
+}
+
+export type EnvSource = Readonly<Record<string, string | undefined>>;
+
+interface IntSpec {
+  min: number;
+  max: number;
+}
+
+/** Ranges keep a typo from producing a never-ending match or an instant seat loss. */
+export const ENV_LIMITS = {
+  HOLD_MS: { min: 1_000, max: 600_000 },
+  POINTS_TO_WIN: { min: 1, max: 99 },
+  MATCH_SECONDS: { min: 5, max: 3_600 },
+} as const satisfies Record<string, IntSpec>;
+
+export type EnvName = keyof typeof ENV_LIMITS;
+
+/**
+ * Parse HOLD_MS, POINTS_TO_WIN and MATCH_SECONDS. Unset or empty means "use the default".
+ * Anything else that is not a decimal integer in range is reported in `errors` and ignored.
+ */
+export function parseEnvOverrides(env: EnvSource): { overrides: EnvOverrides; errors: string[] } {
+  const errors: string[] = [];
+  const read = (name: EnvName): number | undefined => {
+    const raw = env[name]?.trim();
+    if (raw === undefined || raw === '') return undefined;
+    const { min, max } = ENV_LIMITS[name];
+    if (!/^\d+$/.test(raw)) {
+      errors.push(`${name}=${JSON.stringify(raw)} is not an integer; using the default`);
+      return undefined;
+    }
+    const n = Number.parseInt(raw, 10);
+    if (n < min || n > max) {
+      errors.push(`${name}=${n} is outside ${min}..${max}; using the default`);
+      return undefined;
+    }
+    return n;
+  };
+
+  const overrides: EnvOverrides = {};
+  const holdMs = read('HOLD_MS');
+  const pointsToWin = read('POINTS_TO_WIN');
+  const matchSeconds = read('MATCH_SECONDS');
+  if (holdMs !== undefined) overrides.holdMs = holdMs;
+  if (pointsToWin !== undefined || matchSeconds !== undefined) {
+    overrides.match = {};
+    if (pointsToWin !== undefined) overrides.match.pointsToWin = pointsToWin;
+    if (matchSeconds !== undefined) overrides.match.matchSeconds = matchSeconds;
+  }
+  return { overrides, errors };
+}

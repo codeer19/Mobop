@@ -71,9 +71,17 @@ export interface IconButtonProps {
   testId?: string;
 }
 
-/** Round icon button with a 5 px lip. */
+/** Minimum touch target (visual-design.md): smaller visuals get an invisible padded hit area. */
+export const MIN_HIT = 56;
+
+/**
+ * Round icon button with a 5 px lip. A visual smaller than 56 px (the approved 52 px header buttons)
+ * keeps its size and position; the <button> grows by an invisible ring and is pulled back by a
+ * negative margin of the same size.
+ */
 export function IconButton({ icon, size = 56, kind = 'secondary', label, ariaLabel, onClick, disabled, className, style, testId }: IconButtonProps) {
-  const vars = { '--d': `${size}px`, ...style } as CSSProperties;
+  const pad = Math.max(0, (MIN_HIT - size) / 2);
+  const vars = { '--d': `${size}px`, '--pad': `${pad}px`, ...style } as CSSProperties;
   return (
     <button type="button" className={`ibtn ibtn--${kind}${className ? ` ${className}` : ''}`} style={vars} aria-label={ariaLabel} onClick={onClick} disabled={disabled} data-testid={testId}>
       <span className="ibtn__lip" />

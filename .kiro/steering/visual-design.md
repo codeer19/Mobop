@@ -44,6 +44,7 @@ Colour roles: **lime = Bloop and Go**, **grape = MOBOP brand**, **coral vs. cyan
 - Single-phone screens are designed at **390 × 844** (1x) and must hold up at 360 × 800. Respect safe areas: 47 px top, 34 px bottom.
 - Gameplay: phones in **portrait**, side by side (see `docs/decisions/0002-orientation.md`). HUD sits in the top 130 px (score pills, timer, touch pips). Everything else belongs to the court.
 - The net is drawn as two halves on the inner edges of the two middle phones, so the physical seam between them reads as the net.
+- The bottom 34 px safe area holds no interactive element. Non-interactive captions, such as the menu icon captions and hint lines in the approved screens, may sit there.
 - Touch targets: the hit area is at least 56 × 56 px. A smaller visual (team chip, ready check, 52 px header buttons) gets an invisible padded hit area, and the art stays as approved. Primary buttons are 64 px tall.
 
 ## Source of truth

@@ -47,9 +47,10 @@ export interface TeamChipProps {
 export function TeamChip({ team, onClick, disabled }: TeamChipProps) {
   const label = team === 0 ? 'CORAL' : 'CYAN';
   if (!onClick) return <span className={`team-chip team-chip--${teamKey(team)}`}>{label}</span>;
+  // The 70 x 24 chip sits inside an invisible 82 x 56 button (touch target), drawn exactly where the bare chip is.
   return (
-    <button type="button" className={`team-chip team-chip--${teamKey(team)} team-chip--button`} onClick={onClick} disabled={disabled} aria-label={`Team ${label}, tap to switch`} data-testid="team-chip">
-      {label}
+    <button type="button" className="team-chip-hit" onClick={onClick} disabled={disabled} aria-label={`Team ${label}, tap to switch`} data-testid="team-chip">
+      <span className={`team-chip team-chip--${teamKey(team)}`}>{label}</span>
     </button>
   );
 }

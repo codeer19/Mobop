@@ -6,8 +6,10 @@ export const PX_PER_MM_KEY = 'mobop.pxPerMm';
 export const DEFAULT_PX_PER_MM = 5.6;
 /** Calibration slider range (CSS px per mm). */
 export const PX_PER_MM_RANGE = { min: 3, max: 10 } as const;
-/** ISO/IEC 7810 ID-1 card width (bank card). */
+/** ISO/IEC 7810 ID-1 card width (bank card). Wider than most phone screens (about 70 mm). */
 export const CARD_WIDTH_MM = 85.6;
+/** ID-1 card short side: the calibration bar uses it so it fits across a portrait phone. */
+export const CARD_SHORT_MM = 53.98;
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -41,6 +43,20 @@ export function writePxPerMm(store: Store | null, v: number): void {
   } catch {
     // ignore
   }
+}
+
+/** Forgets the manual calibration ("Use detected"), so the native value applies again. */
+export function clearPxPerMm(store: Pick<Storage, 'removeItem'> | null): void {
+  try {
+    store?.removeItem(PX_PER_MM_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+/** "Use detected" is offered only when a native value exists and the slider overrides it. */
+export function canUseDetected(manual: number | null, detected: number | null): boolean {
+  return manual !== null && detected !== null;
 }
 
 /**

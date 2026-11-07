@@ -252,6 +252,48 @@ describe('NetClient against the real server', () => {
     B = B2;
   });
 
+  it('restoreSession() after a reload (no code typed) reclaims the seat, gets the layout and resumes', async () => {
+    const bId = B.getView().session?.playerId;
+    const court = B.getView().court;
+    expect(court).not.toBeNull();
+    // Kill the app: drop the socket without room:leave, so the server holds the seat.
+    for (const s of sockets.get(B) ?? []) s.io.engine.close();
+    B.dispose();
+    await waitView(A, (v) => v.paused?.paused === true, 4000, 'A sees pause');
+
+    const t0 = performance.now();
+    const B3 = newClient(storageB);
+    const restoring = B3.restoreSession();
+    expect(B3.restoreSession()).toBe(restoring); // idempotent
+    const session = await restoring;
+    const restoreMs = performance.now() - t0;
+    expect(session?.code).toBe(code);
+    expect(session?.playerId).toBe(bId);
+    expect(B3.getView().session).toEqual(session);
+    const v = await waitView(B3, (x) => x.court !== null && x.room?.phase === 'playing', 4000, 'layout after restore');
+    expect(v.court).toEqual(court);
+    await waitView(A, (x) => x.paused?.paused === false && !!x.room?.players.every((p) => p.connected), 6000, 'resumed');
+    const latest = await until(() => B3.game.latest(), 2000, 'latest frame');
+    expect(latest.tick).toBeGreaterThan(0);
+    console.log(`[measure] restoreSession after reload: seat reclaimed in ${fmt(restoreMs)} ms`);
+    B = B3;
+  });
+
+  it('latest() is ahead of sample() by about the interpolation delay', async () => {
+    const lead: number[] = [];
+    for (let i = 0; i < 20; i++) {
+      const s = A.game.sample(performance.now());
+      const l = A.game.latest();
+      if (s && l && !l.paused) lead.push(l.tick - s.tick);
+      await sleep(16);
+    }
+    lead.sort((a, b) => a - b);
+    const median = lead[Math.floor(lead.length / 2)] ?? NaN;
+    console.log(`[measure] latest() leads sample() by median ${fmt(median)} ticks`);
+    expect(median).toBeGreaterThanOrEqual(2);
+    expect(median).toBeLessThanOrEqual(10);
+  });
+
   it('reports server errors in the view (Back to Lobby is wrong_phase while playing)', async () => {
     A.backToLobby();
     const v = await waitView(A, (x) => x.lastError?.code === 'wrong_phase', 2000, 'wrong_phase');
@@ -266,5 +308,66 @@ describe('NetClient against the real server', () => {
     expect(v.court).toBeNull();
     expect(v.room?.players).toHaveLength(1);
     expect(A.game.sample(performance.now())).toBeNull();
+  });
+});
+
+describe('QA-14: restoreSession() only reclaims the stored seat', () => {
+  const HOLD_MS = 300;
+  let shortServer: GameServer;
+  let shortUrl = '';
+  const own: NetClient[] = [];
+  const shortSockets = new Map<NetClient, Socket[]>();
+
+  function client(storage = memoryStorage()): NetClient {
+    const list: Socket[] = [];
+    const capture = ((u: string, o: Parameters<typeof socketIo>[1]) => {
+      const s = socketIo(u, o);
+      list.push(s);
+      return s;
+    }) as typeof socketIo;
+    const c = createNetClient({ url: shortUrl, storage, io: capture });
+    shortSockets.set(c, list);
+    own.push(c);
+    return c;
+  }
+
+  beforeAll(async () => {
+    shortServer = await startGameServer({ port: 0, host: '127.0.0.1', holdMs: HOLD_MS, log: silentLogger });
+    shortUrl = `http://127.0.0.1:${shortServer.port}`;
+  });
+
+  afterAll(async () => {
+    for (const c of own) c.dispose();
+    await shortServer.close();
+  });
+
+  it('after the hold expired: resolves null, keeps the user on the menu and adds no player to the room', async () => {
+    const host = client();
+    const storage = memoryStorage();
+    const guest = client(storage);
+    const { code } = await host.createRoom('Ana');
+    const seat = await guest.joinRoom(code, 'Ben');
+    await waitView(host, (v) => v.room?.players.length === 2, 4000, 'two players');
+
+    // Kill the guest app without room:leave; the server holds the seat for HOLD_MS, then frees it.
+    for (const s of shortSockets.get(guest) ?? []) s.io.engine.close();
+    guest.dispose();
+    await waitView(host, (v) => v.room?.players.length === 1, 4000, 'hold expired');
+    expect(storage.getItem('mobop.session')).toContain(seat.seatToken); // the stale entry is still stored
+
+    // Reopen the app: restore must not seat a new player in the old room.
+    const reopened = client(storage);
+    await expect(reopened.restoreSession()).resolves.toBeNull();
+    expect(reopened.getView().session).toBeNull();
+    expect(reopened.getView().room).toBeNull();
+    expect(storage.getItem('mobop.session')).toBeNull();
+
+    // The server saw join + leave; give it a moment, then check the room from both sides.
+    await sleep(150);
+    const room = shortServer.rooms.get(code);
+    expect(room?.size).toBe(1);
+    expect(room?.hasPlayer(seat.playerId)).toBe(false);
+    expect(host.getView().room?.players.map((p) => p.name)).toEqual(['Ana']);
+    expect(reopened.getView().room).toBeNull();
   });
 });

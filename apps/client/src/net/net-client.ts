@@ -3,7 +3,7 @@
  * Every server → client payload and every ack is validated with @mobop/protocol before use.
  */
 import { io as socketIo, type Socket } from 'socket.io-client';
-import type { Team } from '@mobop/sim';
+import type { Court, Team } from '@mobop/sim';
 import {
   INPUT_LIMITS,
   clockPingAckSchema,
@@ -50,8 +50,10 @@ export const ACK_TIMEOUT_MS = 5000;
 /** Wait this long for a connection before a join fails with 'offline'. */
 export const CONNECT_TIMEOUT_MS = 8000;
 export const CLOCK_PING_INTERVAL_MS = 2000;
-const CLOCK_BURST = 5;
-const CLOCK_BURST_SPACING_MS = 100;
+/** Right after connecting, ping this often until the regular interval takes over (QA-12). */
+export const CLOCK_WARMUP_SPACING_MS = 200;
+/** Length of the fast-ping warm-up after each connect. */
+export const CLOCK_WARMUP_MS = 2000;
 const CLOCK_PING_TIMEOUT_MS = 2000;
 const ERROR_VISIBLE_MS = 4000;
 /** After this many failed reconnect attempts the status becomes 'offline' (it keeps retrying). */
@@ -86,10 +88,16 @@ class SocketNetClient implements NetClient {
   private lastDevice: DeviceMetrics | null = null;
   /** room:state that arrived before the ack that tells us its code. */
   private orphanRoomState: RoomState | null = null;
+  /** game:layout that arrived before the ack (applied together with orphanRoomState). */
+  private orphanCourt: Court | null = null;
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private pingInterval: ReturnType<typeof setInterval> | null = null;
   private errorTimer: ReturnType<typeof setTimeout> | null = null;
   private disposed = false;
+  /** Bumped on every (re)connect and disconnect; warm-up pings of an old connection check it. */
+  private connectEpoch = 0;
+  /** In-flight or finished restoreSession() (idempotent). */
+  private restoring: Promise<RoomSession | null> | null = null;
 
   readonly game: GameStateSource;
 
@@ -149,6 +157,64 @@ class SocketNetClient implements NetClient {
     const session = { code: roomCode, playerId: ack.playerId, seatToken: ack.seatToken };
     this.adoptSession(session, parsedName.data);
     return session;
+  }
+
+  restoreSession(): Promise<RoomSession | null> {
+    this.restoring ??= this.doRestore().catch((err: unknown) => {
+      console.warn('[net] restoreSession failed', err);
+      return null;
+    });
+    return this.restoring;
+  }
+
+  private async doRestore(): Promise<RoomSession | null> {
+    if (this.disposed) return null;
+    if (this.view.session) return { ...this.view.session };
+    const stored = this.store.latest();
+    if (!stored) return null;
+    const name = playerNameSchema.safeParse(stored.name);
+    if (!name.success) {
+      this.store.remove(stored.code);
+      return null;
+    }
+    try {
+      await this.ensureConnected();
+      const ack = await this.request(
+        'room:join',
+        { code: stored.code, name: name.data, seatToken: stored.seatToken },
+        roomJoinAckSchema,
+      );
+      if (!ack.ok) {
+        // not_found / full / in_game: that seat is gone for good.
+        this.store.remove(stored.code);
+        return null;
+      }
+      if (this.disposed) return null;
+      if (ack.playerId !== stored.playerId) {
+        // QA-14: the hold expired and the server seated us as a NEW player. Restoring may only
+        // reclaim the stored seat, so give that new seat straight back and stay on the menu.
+        if (!this.view.session && this.socket?.connected) this.socket.emit('room:leave', {});
+        this.store.remove(stored.code);
+        if (this.orphanRoomState?.code === stored.code) {
+          this.orphanRoomState = null;
+          this.orphanCourt = null;
+        }
+        return null;
+      }
+      const current = this.getView().session; // re-read: it may have changed while awaiting
+      if (current && current.code !== stored.code) {
+        // The player created or joined another room while this was in flight; that one wins.
+        return null;
+      }
+      const session = { code: stored.code, playerId: ack.playerId, seatToken: ack.seatToken };
+      this.adoptSession(session, name.data);
+      if (this.lastDevice) this.socket?.emit('player:device', this.lastDevice);
+      return session;
+    } catch (err) {
+      // An unreadable ack means the entry cannot be used; offline or timeout may be temporary.
+      if (err instanceof JoinError && err.code === 'invalid') this.store.remove(stored.code);
+      return null;
+    }
   }
 
   leaveRoom(): void {
@@ -219,6 +285,7 @@ class SocketNetClient implements NetClient {
     return {
       sample: (nowMs) => this.interp.sample(nowMs),
       drainEvents: () => this.interp.drainEvents(),
+      latest: () => this.interp.latest(),
       court: () => this.view.court,
       localPlayerId: () => this.view.session?.playerId ?? null,
       flick: (input) => {
@@ -267,11 +334,14 @@ class SocketNetClient implements NetClient {
     const switched = !previous || previous.code !== session.code || previous.playerId !== session.playerId;
     if (switched) this.interp.reset();
     const orphan = this.orphanRoomState?.code === session.code ? this.orphanRoomState : null;
+    const orphanCourt = orphan && orphan.phase !== 'lobby' ? this.orphanCourt : null;
     this.orphanRoomState = null;
+    this.orphanCourt = null;
+    if (switched) this.interp.setCourt(orphanCourt);
     this.patch({
       session: { ...session },
       status: this.socket?.connected ? 'connected' : this.view.status,
-      ...(switched ? { room: orphan, court: null, paused: null } : {}),
+      ...(switched ? { room: orphan, court: orphanCourt, paused: null } : {}),
     });
   }
 
@@ -279,6 +349,7 @@ class SocketNetClient implements NetClient {
     this.joined = false;
     this.interp.reset();
     this.orphanRoomState = null;
+    this.orphanCourt = null;
     this.patch({ session: null, room: null, court: null, paused: null });
   }
 
@@ -396,8 +467,13 @@ class SocketNetClient implements NetClient {
     });
 
     this.listen(socket, 'game:layout', (layout) => {
-      if (!this.view.session) return;
+      if (!this.view.session) {
+        // Can arrive before the join ack has been processed (e.g. batched polling packets).
+        this.orphanCourt = layout.court;
+        return;
+      }
       this.interp.reset();
+      this.interp.setCourt(layout.court);
       this.patch({ court: layout.court });
     });
 
@@ -460,11 +536,19 @@ class SocketNetClient implements NetClient {
 
   private startPings(): void {
     this.stopPings();
-    for (let i = 0; i < CLOCK_BURST; i++) this.later(() => this.ping(), i * CLOCK_BURST_SPACING_MS);
+    // Pings at 0, 200, … 1800 ms, then every 2 s from the interval. Early RTTs are often inflated
+    // (page still loading), so more samples in the first seconds let the min-RTT filter converge.
+    const epoch = this.connectEpoch;
+    for (let at = 0; at < CLOCK_WARMUP_MS; at += CLOCK_WARMUP_SPACING_MS) {
+      this.later(() => {
+        if (epoch === this.connectEpoch) this.ping();
+      }, at);
+    }
     this.pingInterval = setInterval(() => this.ping(), CLOCK_PING_INTERVAL_MS);
   }
 
   private stopPings(): void {
+    this.connectEpoch++; // cancels pending warm-up pings of the previous connection
     if (this.pingInterval) clearInterval(this.pingInterval);
     this.pingInterval = null;
   }
@@ -510,17 +594,36 @@ class SocketNetClient implements NetClient {
   }
 
   /** Diagnostics for tests and a debug overlay. */
-  debugStats(): { rttMs: number | null; offsetMs: number | null; renderTick: number | null; buffered: number } {
+  debugStats(): NetDebugStats {
+    const now = this.now();
+    const received = this.interp.newestReceivedAt();
     return {
       rttMs: this.clock.rtt(),
       offsetMs: this.clock.offset(),
+      clockSamples: this.clock.sampleCount,
       renderTick: this.interp.renderTick,
+      estimatedServerTick: this.interp.estimateServerTick(now),
+      newestTick: this.interp.newest()?.tick ?? null,
+      newestAgeMs: received === null ? null : now - received,
       buffered: this.interp.size,
     };
   }
 }
 
+export interface NetDebugStats {
+  rttMs: number | null;
+  offsetMs: number | null;
+  clockSamples: number;
+  renderTick: number | null;
+  /** Server tick estimated from the clock and the newest snapshot (no delay, no cap). */
+  estimatedServerTick: number | null;
+  newestTick: number | null;
+  /** How long ago the newest snapshot was handed to the interpolator. */
+  newestAgeMs: number | null;
+  buffered: number;
+}
+
 /** Diagnostics accessor that does not widen the NetClient contract. */
-export function netDebugStats(client: NetClient): ReturnType<SocketNetClient['debugStats']> | null {
+export function netDebugStats(client: NetClient): NetDebugStats | null {
   return client instanceof SocketNetClient ? client.debugStats() : null;
 }

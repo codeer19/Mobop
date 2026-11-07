@@ -150,7 +150,7 @@ export function ResultsScreen({ winner, score, myTeam, votes, voters, voted, onl
         </Button>
       </Box>
       {voters > 1 ? (
-        <UiText x={W / 2} y={816} size={14} weight={900} color="lilac-300" anchor="middle" testId="rematch-votes">
+        <UiText x={W / 2} y={816} size={15} weight={900} color="lilac-300" anchor="middle" testId="rematch-votes">
           {`${votes} of ${voters} want a rematch`}
         </UiText>
       ) : null}

@@ -1,7 +1,7 @@
 import type { RoomState } from '@mobop/protocol';
 import type { Team } from '@mobop/sim';
 import { ASSETS } from '../../assets/manifest.js';
-import { Button } from '../components/Button.js';
+import { Button, IconButton } from '../components/Button.js';
 import { Box, Title, UiText } from '../components/Layout.js';
 import { PositionBadge } from '../components/Surfaces.js';
 import { Stage } from '../components/Stage.js';
@@ -17,6 +17,8 @@ export interface ArrangeScreenProps {
   meId: string | null;
   online: boolean;
   onPlaced: () => void;
+  /** Back to Lobby for the whole room (the server accepts game:lobby while arranging). */
+  onBack: () => void;
 }
 
 /** Edge stripe (14 x 560) in the neighbour's team colour, with three chevrons pointing at the edge. */
@@ -35,7 +37,7 @@ function Stripe({ side, team }: { side: 'left' | 'right'; team: Team }) {
 }
 
 /** Approved screen 04: "n of N" badge, team side, alignment stripes on edges with a neighbour, mini row, I'M IN PLACE. */
-export function ArrangeScreen({ room, meId, online, onPlaced }: ArrangeScreenProps) {
+export function ArrangeScreen({ room, meId, online, onPlaced, onBack }: ArrangeScreenProps) {
   const players = playersInSlotOrder(room);
   const total = players.length;
   const me = players.find((p) => p.id === meId);
@@ -52,7 +54,12 @@ export function ArrangeScreen({ room, meId, online, onPlaced }: ArrangeScreenPro
 
   return (
     <Stage background={ASSETS.ui.lobbyBackground.url} backdrop="var(--grape-500)" testId="screen-arrange">
-      <Title x={W / 2} y={104} size={32}>
+      {/* Same back button and position as the lobby (52 px visual, 56 px hit area). */}
+      <Box x={48 - 26} y={82 - 26}>
+        <IconButton icon="back" size={52} ariaLabel="Back to lobby" onClick={onBack} disabled={!online} testId="btn-arrange-back" />
+      </Box>
+      {/* 28 px (scale step) instead of the approved 32 px so the title clears the back button by ~16 px. */}
+      <Title x={W / 2} y={104} size={28}>
         Place your phone
       </Title>
       <UiText x={W / 2} y={134} size={15} color="lilac-300" anchor="middle">

@@ -9,7 +9,8 @@ import { netEdge } from '../../game/court-art.js';
 import { ScorePill, TIMER_PILL_WIDTH, TimerPill, TouchPips } from '../components/Hud.js';
 import { Box, Title, UiText } from '../components/Layout.js';
 import { Banner, BANNER_PAD, Panel, teamBannerTone } from '../components/Surfaces.js';
-import { formatClock, namePillText, teamName } from '../lobby-logic.js';
+import { hudFromEvents } from '../hud-logic.js';
+import { formatClock, namePillText, pauseDeadline, secondsUntil, teamName } from '../lobby-logic.js';
 import { SCREEN } from '../tokens.js';
 
 const W = SCREEN.width;
@@ -26,6 +27,8 @@ export interface GameScreenProps {
   myName: string;
   players?: readonly RoomPlayer[];
   paused?: GamePaused | null;
+  /** Room code shown in the pause overlay, so a dropped player can rejoin by hand. */
+  roomCode?: string;
   /** Called on matchEnd (and with the last frame as a fallback). */
   onResult?: (r: MatchResult) => void;
 }
@@ -41,9 +44,10 @@ function useViewport(): { w: number; h: number } {
 }
 
 /** The gameplay screen: Phaser court + React HUD overlay (approved screens 05 and 06). */
-export function GameScreen({ source, myName, players, paused, onResult }: GameScreenProps) {
+export function GameScreen({ source, myName, players, paused, roomCode, onResult }: GameScreenProps) {
   const [frame, setFrame] = useState<RenderFrame | null>(null);
-  const [point, setPoint] = useState<{ scorer: Team; at: number } | null>(null);
+  /** Last released point event: drives the banner and the score until the polled frame catches up (QA-11). */
+  const [point, setPoint] = useState<{ scorer: Team; tick: number; score: [number, number] } | null>(null);
   const [golden, setGolden] = useState<number>(0);
   const [now, setNow] = useState(() => performance.now());
   const vp = useViewport();
@@ -60,7 +64,7 @@ export function GameScreen({ source, myName, players, paused, onResult }: GameSc
   const onEvent = useCallback(
     (e: TimedEvent) => {
       const ev = e.event;
-      if (ev.type === 'point') setPoint({ scorer: ev.scorer, at: performance.now() });
+      if (ev.type === 'point') setPoint({ scorer: ev.scorer, tick: e.tick, score: [ev.score[0], ev.score[1]] });
       else if (ev.type === 'goldenPoint') setGolden(performance.now() + 2200);
       else if (ev.type === 'matchEnd') onResult?.({ winner: ev.winner, score: [ev.score[0], ev.score[1]] });
     },
@@ -81,7 +85,8 @@ export function GameScreen({ source, myName, players, paused, onResult }: GameSc
   }, [court, rect, vp.w, vp.h, s]);
 
   const used = frame && frame.touches.team === team ? frame.touches.count : 0;
-  const showPoint = frame?.phase === 'point' && point !== null;
+  const hud = hudFromEvents(frame, point);
+  const showPoint = hud.showPoint;
   const countdown = frame?.phase === 'countdown' && !frame.paused ? Math.ceil(frame.phaseTicks / 60) : 0;
   const nameOf = (id: string) => players?.find((p) => p.id === id)?.name ?? 'a player';
   const hudStyle = { '--hud-s': String(s) } as CSSProperties;
@@ -92,10 +97,10 @@ export function GameScreen({ source, myName, players, paused, onResult }: GameSc
       {showPoint && point ? <div className={`point-tint point-tint--${point.scorer === 0 ? 'coral' : 'cyan'}`} /> : null}
       <div className="hud-frame" style={hudStyle}>
         <Box x={20} y={40}>
-          <ScorePill team={0} score={frame?.score[0] ?? 0} />
+          <ScorePill team={0} score={hud.score[0]} />
         </Box>
         <Box x={W - 104} y={40}>
-          <ScorePill team={1} score={frame?.score[1] ?? 0} />
+          <ScorePill team={1} score={hud.score[1]} />
         </Box>
         {showTimer ? (
           <Box x={W / 2 - TIMER_PILL_WIDTH / 2} y={43}>
@@ -137,24 +142,29 @@ export function GameScreen({ source, myName, players, paused, onResult }: GameSc
         {namePillText(myName)}
       </div>
 
-      {paused?.paused ? <PauseOverlay paused={paused} nameOf={nameOf} scale={s} /> : null}
+      {paused?.paused ? <PauseOverlay paused={paused} nameOf={nameOf} scale={s} {...(roomCode ? { roomCode } : {})} /> : null}
     </div>
   );
 }
 
-function PauseOverlay({ paused, nameOf, scale }: { paused: GamePaused; nameOf: (id: string) => string; scale: number }) {
-  const [start] = useState(() => ({ at: performance.now(), left: paused.secondsLeft }));
-  const [, tick] = useState(0);
+const PAUSE_TICK_MS = 250;
+
+function PauseOverlay({ paused, nameOf, scale, roomCode }: { paused: GamePaused; nameOf: (id: string) => string; scale: number; roomCode?: string }) {
+  // A new deadline for every game:paused that changes who we wait for or the seconds left (QA-8).
+  const key = `${paused.secondsLeft}|${paused.waitingFor.join(',')}`;
+  const [deadline, setDeadline] = useState(() => ({ key, at: pauseDeadline(paused.secondsLeft, performance.now()) }));
+  if (deadline.key !== key) setDeadline({ key, at: pauseDeadline(paused.secondsLeft, performance.now()) });
+  const [now, setNow] = useState(() => performance.now());
   useEffect(() => {
-    const id = window.setInterval(() => tick((n) => n + 1), 500);
+    const id = window.setInterval(() => setNow(performance.now()), PAUSE_TICK_MS);
     return () => window.clearInterval(id);
   }, []);
-  const left = Math.max(0, Math.ceil(start.left - (performance.now() - start.at) / 1000));
+  const left = secondsUntil(deadline.at, Math.max(now, performance.now()));
   const names = paused.waitingFor.map(nameOf).join(', ');
   return (
     <div className="pause-dim" data-testid="pause-overlay">
       <div className="hud-frame" style={{ '--hud-s': String(scale) } as CSSProperties}>
-        <Panel style={{ position: 'absolute', left: 28, top: 300, width: W - 56, height: 170 }}>
+        <Panel style={{ position: 'absolute', left: 28, top: 300, width: W - 56, height: roomCode ? 200 : 170 }}>
           <Title x={(W - 56) / 2 - 3} y={58} size={34}>
             PAUSED
           </Title>
@@ -164,6 +174,11 @@ function PauseOverlay({ paused, nameOf, scale }: { paused: GamePaused; nameOf: (
           <UiText x={(W - 56) / 2 - 3} y={130} size={15} anchor="middle" opacity={0.75}>
             {`Seat held for ${left} s`}
           </UiText>
+          {roomCode ? (
+            <UiText x={(W - 56) / 2 - 3} y={166} size={15} weight={900} color="grape-500" anchor="middle" ls={1.5} testId="pause-room-code">
+              {`ROOM CODE · ${roomCode}`}
+            </UiText>
+          ) : null}
         </Panel>
       </div>
     </div>

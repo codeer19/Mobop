@@ -89,6 +89,24 @@ describe('LocalGameSource', () => {
     expect(hit).toBe(true);
   });
 
+  it('latest() is the current authoritative state with no interpolation and no clock advance', () => {
+    const src = new LocalGameSource({ widthMm: 70, heightMm: 150, pointsToWin: 1 });
+    src.sample(0);
+    src.sample(1000 / 60 * 2.5); // 2 ticks plus half a tick of interpolation
+    const s = src.simState();
+    const l = src.latest();
+    expect(l.tick).toBe(s.tick);
+    expect(l.ball).toEqual(s.ball);
+    expect(src.lastSampled()?.tick).toBeLessThan(l.tick);
+    expect(src.simState().tick).toBe(s.tick); // latest() does not step the sim
+    // At match end it reports the final score and winner straight away.
+    for (let i = 0; i < 60 * 120 && src.simState().phase !== 'matchEnd'; i++) src.advance();
+    const end = src.latest();
+    expect(end.phase).toBe('matchEnd');
+    expect(end.winner).not.toBeNull();
+    expect(end.score).toEqual([src.simState().score[0], src.simState().score[1]]);
+  });
+
   it('ends a first-to-1 match (an idle player loses the point) and restarts cleanly', () => {
     const src = new LocalGameSource({ widthMm: 70, heightMm: 150, pointsToWin: 1 });
     let end = null;

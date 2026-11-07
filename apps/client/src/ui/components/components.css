@@ -141,10 +141,13 @@
   --base: var(--cream-100);
   --light: var(--cream-50);
   --shade: var(--cream-300);
+  --pad: 0px;
   position: relative;
-  display: inline-block;
-  width: var(--d);
-  height: calc(var(--d) + 5px);
+  display: block;
+  /* hit area = visual + an invisible --pad ring (56 px minimum), pulled back by the margin */
+  width: calc(var(--d) + 2 * var(--pad));
+  height: calc(var(--d) + 5px + 2 * var(--pad));
+  margin: calc(-1 * var(--pad));
   padding: 0;
   border: 0;
   background: none;
@@ -160,18 +163,18 @@
 .ibtn__lip,
 .ibtn__face {
   position: absolute;
-  left: 0;
+  left: var(--pad);
   width: var(--d);
   height: var(--d);
   border-radius: 50%;
   border: var(--line) solid var(--ink);
 }
 .ibtn__lip {
-  top: 5px;
+  top: calc(var(--pad) + 5px);
   background: var(--shade);
 }
 .ibtn__face {
-  top: 0;
+  top: var(--pad);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -207,7 +210,7 @@
 .ibtn__label {
   position: absolute;
   left: 50%;
-  top: calc(var(--d) + 9px);
+  top: calc(var(--pad) + var(--d) + 9px);
   line-height: 1;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -404,17 +407,21 @@
 .team-chip--cyan {
   background: var(--cyan-500);
 }
-.team-chip--button {
+/* Invisible 82 x 56 touch target around the 70 x 24 chip; the margin keeps the chip in place. */
+.team-chip-hit {
+  display: flex;
+  padding: 16px 6px;
+  margin: -16px -6px;
+  border: 0;
+  background: none;
   cursor: pointer;
-  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-.team-chip--button::after {
-  /* 56 px touch target around the 24 px chip */
-  content: '';
-  position: absolute;
-  inset: -16px -6px;
+.team-chip-hit:disabled {
+  cursor: default;
 }
-.team-chip--button:active {
+.team-chip-hit:active:not(:disabled) .team-chip {
   transform: translateY(2px);
 }
 
@@ -509,13 +516,18 @@
   border: 0;
   background: none;
 }
+/* The button itself is the 56 x 56 touch target: 11 px invisible padding around the 34 px badge,
+   offset by the same 11 px so the badge stays where the approved row draws it. */
 .player-row__badge--button {
+  right: calc(30px - 17px - var(--line) - 11px);
+  top: calc(33px - 17px - var(--line) - 11px);
+  padding: 11px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-.player-row__badge--button::after {
-  content: '';
-  position: absolute;
-  inset: -11px;
+.player-row__badge--button:disabled {
+  cursor: default;
 }
 
 .empty-seat {
@@ -653,9 +665,10 @@
 }
 
 /* ---------- toast ---------- */
-/* Bottom-anchored above the primary button row, growing upward, so it never covers screen
-   titles or back buttons. Bottom edge (lip included) at y = 692: 12 px above the highest bottom
-   lobby primary button (y = 704; arrange's is at 724). Toasts never take pointer events. */
+/* Info toasts: bottom-anchored above the primary button row, growing upward. Bottom edge (lip
+   included) at y = 692: 12 px above the highest bottom lobby primary button (y = 704; arrange's
+   is at 724). Join / leave toasts are not shown in the lobby or on arrange (QA-3). Toasts never
+   take pointer events. */
 .toast-stack {
   position: absolute;
   left: 0;
@@ -668,6 +681,13 @@
   align-items: center;
   gap: 16px;
   pointer-events: none;
+}
+/* Errors: anchored under the status bar (top safe area 47 px), growing downward. They may briefly
+   cover a screen header (accepted, orchestrator decision QA-3). */
+.toast-stack--top {
+  top: 56px;
+  bottom: auto;
+  justify-content: flex-start;
 }
 .toast {
   display: flex;
