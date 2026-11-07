@@ -38,3 +38,11 @@ export const POINT_PAUSE_TICKS = Math.round(1.5 * TICK_HZ);
 export const SHOCK_SPEED = 1200; // falling faster than this near the floor -> shocked
 export const SHOCK_HEIGHT_MM = 45; // "near the floor"
 export const POWER_HIT_SPEED = 1700; // hits at or above this -> angry
+export const ANGRY_TICKS = Math.round(0.5 * TICK_HZ); // angry lasts 0.5 s after a power hit
+export const SAD_MOOD_TICKS = Math.round(0.5 * TICK_HZ); // after a floor point: sad first, then excited
+
+// integration (added by game-engineer)
+export const MIN_SUBSTEPS = 4;
+export const MAX_SUBSTEP_MM = 2; // the ball moves at most this far per substep (far below net radius + ball radius)
+export const MIN_BOUNCE_EVENT_SPEED = 60; // mm/s; slower contacts bounce silently (no event spam when resting)
+export const NET_TIE_EPS_MM = 0.01; // a ball exactly on the net's centre line is nudged so it cannot balance forever

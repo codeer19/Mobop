@@ -1,0 +1,192 @@
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { BALL_RADIUS_MM, COUNTDOWN_TICKS, MAX_SPEED, MAX_TOUCHES } from '../src/constants.js';
+import { buildCourt } from '../src/court.js';
+import { createMatch, rectAt, setPaused, step } from '../src/match.js';
+import type { Court, DeviceSlot, Intent, SimEvent, SimState, Team } from '../src/types.js';
+import { deepClone } from './helpers.js';
+
+interface Action {
+  act: boolean;
+  owner: boolean; // true: the player whose phone is under the ball; false: a random player
+  player: number;
+  kind: 'flick' | 'tap';
+  ox: number;
+  oy: number;
+  vx: number;
+  vy: number;
+  lag: number;
+  pause: number; // 0 = none, 1 = pause, 2 = resume
+}
+
+const actionArb: fc.Arbitrary<Action> = fc.record({
+  act: fc.boolean(),
+  owner: fc.boolean(),
+  player: fc.integer({ min: 0, max: 3 }),
+  kind: fc.constantFrom('flick' as const, 'flick' as const, 'tap' as const),
+  ox: fc.double({ min: -16, max: 16, noNaN: true }),
+  oy: fc.double({ min: -16, max: 16, noNaN: true }),
+  vx: fc.double({ min: -3500, max: 3500, noNaN: true }),
+  vy: fc.double({ min: -3500, max: 1500, noNaN: true }),
+  lag: fc.integer({ min: 0, max: 14 }),
+  pause: fc.constantFrom(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2),
+});
+
+const courtArb: fc.Arbitrary<Court> = fc
+  .record({
+    n: fc.integer({ min: 2, max: 4 }),
+    gap: fc.double({ min: 0, max: 15, noNaN: true }),
+    w: fc.array(fc.double({ min: 55, max: 85, noNaN: true }), { minLength: 4, maxLength: 4 }),
+    h: fc.array(fc.double({ min: 120, max: 175, noNaN: true }), { minLength: 4, maxLength: 4 }),
+  })
+  .map(({ n, gap, w, h }) => {
+    const coral = n === 3 ? 2 : Math.floor(n / 2);
+    const slots: DeviceSlot[] = Array.from({ length: n }, (_, i) => ({
+      playerId: `p${i}`,
+      team: (i < coral ? 0 : 1) as Team,
+      widthMm: w[i]!,
+      heightMm: h[i]!,
+    }));
+    return buildCourt(slots, { gapMm: gap });
+  });
+
+function intentFor(s: SimState, a: Action): Intent[] {
+  if (!a.act || s.phase !== 'rally') return [];
+  const rects = s.court.rects;
+  const pid = a.owner ? (rectAt(s.court, s.ball.x)?.playerId ?? 'p0') : rects[a.player % rects.length]!.playerId;
+  const base = { playerId: pid, touchX: s.ball.x + a.ox, touchY: s.ball.y + a.oy, renderTick: s.tick - a.lag };
+  return a.kind === 'tap' ? [{ kind: 'tap', ...base }] : [{ kind: 'flick', ...base, vx: a.vx, vy: a.vy }];
+}
+
+interface Trace {
+  states: SimState[];
+  events: SimEvent[][];
+}
+
+/** Plays the match from the end of the first countdown; actions drive hits and occasional pauses. */
+function play(court: Court, seed: number, actions: readonly Action[]): Trace {
+  let s = createMatch(court, { seed });
+  for (let i = 0; i < COUNTDOWN_TICKS; i++) s = step(s, []).state;
+  const states: SimState[] = [s];
+  const events: SimEvent[][] = [];
+  for (const a of actions) {
+    if (a.pause === 1) s = setPaused(s, true);
+    else if (a.pause === 2) s = setPaused(s, false);
+    const r = step(s, intentFor(s, a));
+    s = r.state;
+    states.push(s);
+    events.push(r.events);
+  }
+  return { states, events };
+}
+
+const actionsArb = fc.array(actionArb, { minLength: 150, maxLength: 400 });
+const cfg = { numRuns: 60 };
+
+describe('properties', () => {
+  it('is deterministic: same seed and same intents give identical states and events', () => {
+    fc.assert(
+      fc.property(courtArb, fc.integer(), actionsArb, (court, seed, actions) => {
+        const a = play(court, seed, actions);
+        const b = play(court, seed, actions);
+        expect(b).toEqual(a);
+      }),
+      cfg,
+    );
+  });
+
+  it('is pure: step never mutates its input state', () => {
+    fc.assert(
+      fc.property(courtArb, fc.integer(), actionsArb, (court, seed, actions) => {
+        let s = createMatch(court, { seed });
+        for (let i = 0; i < COUNTDOWN_TICKS + actions.length; i++) {
+          const a = actions[i - COUNTDOWN_TICKS];
+          const intents = a ? intentFor(s, a) : [];
+          const before = deepClone(s);
+          const next = step(s, intents).state;
+          expect(s).toEqual(before);
+          s = next;
+        }
+      }),
+      { numRuns: 25 },
+    );
+  });
+
+  it('score never decreases and rises by at most 1 per tick', () => {
+    fc.assert(
+      fc.property(courtArb, fc.integer(), actionsArb, (court, seed, actions) => {
+        const { states } = play(court, seed, actions);
+        for (let i = 1; i < states.length; i++) {
+          const p = states[i - 1]!.score;
+          const q = states[i]!.score;
+          expect(q[0]).toBeGreaterThanOrEqual(p[0]);
+          expect(q[1]).toBeGreaterThanOrEqual(p[1]);
+          expect(q[0] + q[1] - p[0] - p[1]).toBeLessThanOrEqual(1);
+        }
+      }),
+      cfg,
+    );
+  });
+
+  it('the ball never passes through the net below its top and never enters the net body', () => {
+    fc.assert(
+      fc.property(courtArb, fc.integer(), actionsArb, (court, seed, actions) => {
+        const { states } = play(court, seed, actions);
+        const rr = court.netHalfWidth + BALL_RADIUS_MM;
+        for (let i = 1; i < states.length; i++) {
+          const p = states[i - 1]!;
+          const q = states[i]!;
+          // only consecutive physics ticks (a resume re-parks the ball at the serve point)
+          if (p.phase !== 'rally' || q.phase === 'countdown') continue;
+          if (p.ball.x < court.netX !== q.ball.x < court.netX) {
+            const t = (court.netX - p.ball.x) / (q.ball.x - p.ball.x);
+            const yAt = p.ball.y + t * (q.ball.y - p.ball.y);
+            expect(yAt).toBeLessThan(court.netTopY);
+          }
+          const qy = Math.min(court.floorY, Math.max(court.netTopY, q.ball.y));
+          const d = Math.sqrt((q.ball.x - court.netX) ** 2 + (q.ball.y - qy) ** 2);
+          expect(d).toBeGreaterThanOrEqual(rr - 1e-6);
+        }
+      }),
+      cfg,
+    );
+  });
+
+  it('touches.count <= 3 whenever the ball crosses the net', () => {
+    fc.assert(
+      fc.property(courtArb, fc.integer(), actionsArb, (court, seed, actions) => {
+        const { states, events } = play(court, seed, actions);
+        for (let i = 0; i < events.length; i++) {
+          const before = states[i]!;
+          let count = before.touches.count;
+          for (const e of events[i]!) {
+            if (e.type === 'hit') count = e.touch;
+            if (e.type === 'cross') {
+              expect(count).toBeLessThanOrEqual(MAX_TOUCHES);
+              count = 0;
+            }
+          }
+          if (events[i]!.some((e) => e.type === 'cross')) expect(states[i + 1]!.touches.count).toBe(0);
+        }
+      }),
+      cfg,
+    );
+  });
+
+  it('speed after any hit is at most MAX_SPEED', () => {
+    let hits = 0;
+    fc.assert(
+      fc.property(courtArb, fc.integer(), actionsArb, (court, seed, actions) => {
+        const { events } = play(court, seed, actions);
+        for (const e of events.flat()) {
+          if (e.type === 'hit') {
+            hits++;
+            expect(e.power).toBeLessThanOrEqual(MAX_SPEED + 1e-9);
+          }
+        }
+      }),
+      cfg,
+    );
+    expect(hits).toBeGreaterThan(50); // the generator really produces hits
+  });
+});

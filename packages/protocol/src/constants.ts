@@ -1,0 +1,87 @@
+/** Shared protocol constants. Event names match `.kiro/specs/slime-volley/design.md` ("Protocol"). */
+
+/** Room code alphabet: A–Z without the ambiguous I, L and O. */
+export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+export const ROOM_CODE_LENGTH = 4;
+export const ROOM_CODE_REGEX = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`);
+
+export const MIN_PLAYERS = 2;
+export const MAX_PLAYERS = 4;
+
+export const NAME_MIN_LENGTH = 1;
+export const NAME_MAX_LENGTH = 16;
+
+/** Seat tokens are 128-bit random values, hex encoded. */
+export const SEAT_TOKEN_REGEX = /^[0-9a-f]{32}$/;
+
+/** Lobby avatars, assigned in join order. Bloop is always the ball, never an avatar. */
+export const AVATARS = ['pip', 'splash', 'jam', 'zest'] as const;
+
+/** How long a disconnected player's seat is held. */
+export const SEAT_HOLD_SECONDS = 30;
+
+export const SIM_HZ = 60;
+export const SNAPSHOT_HZ = 30;
+
+/** Sane physical screen ranges (mm) and CSS px per mm. */
+export const DEVICE_LIMITS = {
+  widthMm: { min: 40, max: 200 },
+  heightMm: { min: 80, max: 300 },
+  pxPerMm: { min: 1, max: 50 },
+} as const;
+
+/** Bounds on input intents. The sim clamps further; these only stop absurd values. */
+export const INPUT_LIMITS = {
+  /** |touchX|, |touchY| in world mm. Four 200 mm phones plus gaps fit easily. */
+  coordMm: 5000,
+  /** |vx|, |vy| of a swipe in world mm/s. */
+  speedMmS: 20000,
+  renderTickMax: 2_147_483_647,
+} as const;
+
+export const PLAYER_ID_MAX_LENGTH = 64;
+export const ERROR_MESSAGE_MAX_LENGTH = 200;
+
+/** Client → server event names. */
+export const C2S = {
+  roomCreate: 'room:create',
+  roomJoin: 'room:join',
+  roomLeave: 'room:leave',
+  playerDevice: 'player:device',
+  playerReady: 'player:ready',
+  playerTeam: 'player:team',
+  gameStart: 'game:start',
+  gamePlaced: 'game:placed',
+  inputFlick: 'input:flick',
+  inputTap: 'input:tap',
+  gameRematch: 'game:rematch',
+  clockPing: 'clock:ping',
+} as const;
+
+/** Server → client event names. */
+export const S2C = {
+  roomState: 'room:state',
+  gameLayout: 'game:layout',
+  gameSnap: 'game:snap',
+  gameEvents: 'game:events',
+  gamePaused: 'game:paused',
+  error: 'error',
+} as const;
+
+export type ClientEventName = (typeof C2S)[keyof typeof C2S];
+export type ServerEventName = (typeof S2C)[keyof typeof S2C];
+
+/** Codes sent in the server `error` event. */
+export const ERROR_CODES = [
+  'invalid_payload',
+  'not_in_room',
+  'not_host',
+  'wrong_phase',
+  'not_enough_players',
+  'not_all_ready',
+  'team_empty',
+  'missing_device',
+  'player_disconnected',
+  'sim_error',
+] as const;
+export type ErrorCode = (typeof ERROR_CODES)[number];

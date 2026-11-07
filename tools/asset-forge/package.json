@@ -6,7 +6,8 @@
   "description": "Generates every MOBOP SVG/PNG/sprite-sheet from code so the art stays consistent.",
   "scripts": {
     "fonts": "node src/fetch-fonts.mjs",
-    "forge": "node src/forge.mjs"
+    "forge": "node src/forge.mjs",
+    "android": "node src/export-android.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",

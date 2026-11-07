@@ -1,0 +1,254 @@
+import { describe, expect, it } from 'vitest';
+import type { Court, SimEvent } from '@mobop/sim';
+import {
+  C2S,
+  ROOM_CODE_ALPHABET,
+  S2C,
+  clientEventSchemas,
+  clockPingAckSchema,
+  roomCreateAckSchema,
+  roomJoinAckSchema,
+  serverEventSchemas,
+  type Assert,
+  type Mutual,
+  type ServerToClientEvents,
+} from '../src/index.js';
+
+const TOKEN = '0123456789abcdef0123456789abcdef';
+
+const court: Court = {
+  rects: [
+    { playerId: 'p1', team: 0, x: 0, y: 0, w: 70, h: 150 },
+    { playerId: 'p2', team: 1, x: 78, y: 0, w: 70, h: 150 },
+  ],
+  width: 148,
+  height: 150,
+  floorY: 132,
+  netX: 74,
+  netHalfWidth: 8,
+  netTopY: 69,
+  gapMm: 8,
+};
+
+const allEvents: SimEvent[] = [
+  { type: 'hit', playerId: 'p1', team: 0, x: 10, y: 20, power: 1500, touch: 1 },
+  { type: 'wall', x: 0, y: 30 },
+  { type: 'net', x: 74, y: 80 },
+  { type: 'cross', toTeam: 1 },
+  { type: 'floor', x: 100, team: 1 },
+  { type: 'point', scorer: 0, reason: 'floor', score: [1, 0] },
+  { type: 'serve', team: 1 },
+  { type: 'countdown', secondsLeft: 3 },
+  { type: 'goldenPoint' },
+  { type: 'matchEnd', winner: 0, score: [7, 3] },
+];
+
+/** One valid example payload per event, client → server. */
+const clientSamples: { [K in keyof typeof clientEventSchemas]: unknown } = {
+  'room:create': { name: 'Ana' },
+  'room:join': { code: 'ABCD', name: 'Ben', seatToken: TOKEN },
+  'room:leave': {},
+  'player:device': { widthMm: 70.5, heightMm: 152, pxPerMm: 5.6 },
+  'player:ready': { ready: true },
+  'player:team': { team: 1 },
+  'game:start': {},
+  'game:placed': {},
+  'input:flick': { touchX: 30, touchY: 100, vx: 800, vy: -1200, renderTick: 120 },
+  'input:tap': { touchX: 30, touchY: 100, renderTick: 121 },
+  'game:rematch': {},
+  'clock:ping': { t0: 12345.678 },
+};
+
+const serverSamples: { [K in keyof ServerToClientEvents]: unknown } = {
+  'room:state': {
+    code: 'WXYZ',
+    phase: 'lobby',
+    hostId: 'p1',
+    players: [
+      { id: 'p1', name: 'Ana', team: 0, ready: false, connected: true, placed: false, slot: 0, avatar: 'pip' },
+      {
+        id: 'p2',
+        name: 'Ben',
+        team: 1,
+        ready: true,
+        connected: false,
+        placed: false,
+        slot: 1,
+        avatar: 'splash',
+        device: { widthMm: 70, heightMm: 150, pxPerMm: 5.5 },
+      },
+    ],
+    rematchVotes: ['p2'],
+  },
+  'game:layout': { court },
+  'game:snap': {
+    tick: 10,
+    serverTime: 1000.5,
+    phase: 'rally',
+    phaseTicks: 0,
+    paused: false,
+    ball: { x: 1, y: 2, vx: 3, vy: -4 },
+    score: [2, 3],
+    serving: 1,
+    touches: { team: null, count: 0 },
+    clockTicks: 10000,
+    goldenPoint: false,
+    winner: null,
+    mood: 'happy',
+  },
+  'game:events': { tick: 11, events: allEvents },
+  'game:paused': { paused: true, waitingFor: ['p2'], secondsLeft: 29 },
+  error: { code: 'not_host', message: 'Only the host can start the game.' },
+};
+
+describe('event names', () => {
+  it('cover every schema exactly once', () => {
+    expect(Object.values(C2S).sort()).toEqual(Object.keys(clientEventSchemas).sort());
+    expect(Object.values(S2C).sort()).toEqual(Object.keys(serverEventSchemas).sort());
+  });
+
+  it('room code alphabet excludes I, L, O', () => {
+    expect(ROOM_CODE_ALPHABET).toHaveLength(23);
+    expect(ROOM_CODE_ALPHABET).not.toMatch(/[ILO]/);
+  });
+});
+
+describe('round trip', () => {
+  for (const [event, schema] of Object.entries(clientEventSchemas)) {
+    it(`client → server ${event}`, () => {
+      const sample = clientSamples[event as keyof typeof clientSamples];
+      const wire: unknown = JSON.parse(JSON.stringify(sample));
+      expect(schema.parse(wire)).toEqual(sample);
+    });
+  }
+
+  for (const [event, schema] of Object.entries(serverEventSchemas)) {
+    it(`server → client ${event}`, () => {
+      const sample = serverSamples[event as keyof typeof serverSamples];
+      const wire: unknown = JSON.parse(JSON.stringify(sample));
+      expect(schema.parse(wire)).toEqual(sample);
+    });
+  }
+
+  it('acks', () => {
+    const create = { ok: true, code: 'QRST', seatToken: TOKEN, playerId: 'p1' };
+    expect(roomCreateAckSchema.parse(create)).toEqual(create);
+    const joinOk = { ok: true, seatToken: TOKEN, playerId: 'p3' };
+    expect(roomJoinAckSchema.parse(joinOk)).toEqual(joinOk);
+    for (const error of ['not_found', 'full', 'in_game']) {
+      expect(roomJoinAckSchema.parse({ ok: false, error })).toEqual({ ok: false, error });
+    }
+    const pong = { t0: 5, serverTime: 77.25, tick: 300 };
+    expect(clockPingAckSchema.parse(pong)).toEqual(pong);
+  });
+
+  it('empty payloads accept a missing argument', () => {
+    expect(clientEventSchemas['room:leave'].parse(undefined)).toEqual({});
+    expect(clientEventSchemas['game:start'].parse(undefined)).toEqual({});
+  });
+
+  it('trims names and upper-cases room codes', () => {
+    expect(clientEventSchemas['room:create'].parse({ name: '  Zoë  ' })).toEqual({ name: 'Zoë' });
+    expect(clientEventSchemas['room:join'].parse({ code: 'abcd', name: 'x' }).code).toBe('ABCD');
+  });
+});
+
+describe('rejects malformed payloads', () => {
+  const reject = (event: keyof typeof clientEventSchemas, payload: unknown) =>
+    expect(clientEventSchemas[event].safeParse(payload).success, JSON.stringify(payload)).toBe(false);
+
+  it('names', () => {
+    reject('room:create', {});
+    reject('room:create', { name: '' });
+    reject('room:create', { name: '    ' });
+    reject('room:create', { name: 'x'.repeat(17) });
+    reject('room:create', { name: 'x'.repeat(100_000) });
+    reject('room:create', { name: 42 });
+    reject('room:create', { name: 'bad\u0000name' });
+    reject('room:create', null);
+    reject('room:create', 'Ana');
+  });
+
+  it('room codes', () => {
+    for (const code of ['ABC', 'ABCDE', 'ABCI', 'LOLA', 'AB1D', 'AB D', '', 1234, null]) {
+      reject('room:join', { code, name: 'Ana' });
+    }
+  });
+
+  it('seat tokens', () => {
+    for (const seatToken of ['short', TOKEN.toUpperCase(), `${TOKEN}0`, 'z'.repeat(32), 7]) {
+      reject('room:join', { code: 'ABCD', name: 'Ana', seatToken });
+    }
+  });
+
+  it('device sizes', () => {
+    reject('player:device', { widthMm: 39, heightMm: 150, pxPerMm: 5 });
+    reject('player:device', { widthMm: 201, heightMm: 150, pxPerMm: 5 });
+    reject('player:device', { widthMm: 70, heightMm: 79, pxPerMm: 5 });
+    reject('player:device', { widthMm: 70, heightMm: 301, pxPerMm: 5 });
+    reject('player:device', { widthMm: 70, heightMm: 150, pxPerMm: 0 });
+    reject('player:device', { widthMm: '70', heightMm: 150, pxPerMm: 5 });
+    reject('player:device', { widthMm: 70, heightMm: 150 });
+  });
+
+  it('non-finite numbers', () => {
+    for (const bad of [NaN, Infinity, -Infinity]) {
+      reject('input:flick', { touchX: bad, touchY: 1, vx: 1, vy: 1, renderTick: 1 });
+      reject('input:flick', { touchX: 1, touchY: 1, vx: bad, vy: 1, renderTick: 1 });
+      reject('input:tap', { touchX: 1, touchY: bad, renderTick: 1 });
+      reject('player:device', { widthMm: bad, heightMm: 150, pxPerMm: 5 });
+      reject('clock:ping', { t0: bad });
+    }
+  });
+
+  it('input bounds and types', () => {
+    reject('input:flick', { touchX: 1, touchY: 1, vx: 20_001, vy: 1, renderTick: 1 });
+    reject('input:flick', { touchX: 1, touchY: 1, vx: 1, vy: -20_001, renderTick: 1 });
+    reject('input:flick', { touchX: 5001, touchY: 1, vx: 1, vy: 1, renderTick: 1 });
+    reject('input:flick', { touchX: 1, touchY: 1, vx: 1, vy: 1, renderTick: -1 });
+    reject('input:flick', { touchX: 1, touchY: 1, vx: 1, vy: 1, renderTick: 1.5 });
+    reject('input:flick', { touchX: 1, touchY: 1, vx: 1, renderTick: 1 });
+    reject('input:tap', { touchX: '1', touchY: 1, renderTick: 1 });
+  });
+
+  it('booleans and teams', () => {
+    reject('player:ready', { ready: 'yes' });
+    reject('player:ready', { ready: 1 });
+    reject('player:team', { team: 2 });
+    reject('player:team', { team: 'coral' });
+    reject('game:start', 'go');
+    reject('game:start', null);
+  });
+
+  it('strips fields a client must not set', () => {
+    const parsed = clientEventSchemas['input:flick'].parse({
+      touchX: 1,
+      touchY: 2,
+      vx: 3,
+      vy: 4,
+      renderTick: 5,
+      playerId: 'someone-else',
+    });
+    expect(parsed).not.toHaveProperty('playerId');
+  });
+
+  it('server messages', () => {
+    const snap = serverSamples['game:snap'] as Record<string, unknown>;
+    expect(serverEventSchemas['game:snap'].safeParse({ ...snap, ball: { x: NaN, y: 0, vx: 0, vy: 0 } }).success).toBe(false);
+    expect(serverEventSchemas['game:snap'].safeParse({ ...snap, mood: 'grumpy' }).success).toBe(false);
+    expect(serverEventSchemas['game:events'].safeParse({ tick: 1, events: [{ type: 'teleport' }] }).success).toBe(false);
+    expect(serverEventSchemas['game:layout'].safeParse({ court: { ...court, rects: [] } }).success).toBe(false);
+    expect(roomJoinAckSchema.safeParse({ ok: false, error: 'nope' }).success).toBe(false);
+  });
+});
+
+describe('type helpers', () => {
+  it('Mutual detects mismatches', () => {
+    type Good = Assert<Mutual<{ a: 1 }, { a: 1 }>>;
+    // @ts-expect-error different shapes must fail the assertion
+    type Bad = Assert<Mutual<{ a: 1 }, { a: 2 }>>;
+    const good: Good = true;
+    expect(good).toBe(true);
+    expect(null as Bad | null).toBeNull();
+  });
+});
