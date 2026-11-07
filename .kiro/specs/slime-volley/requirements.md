@@ -28,7 +28,7 @@ Rules referenced below are defined in `.kiro/steering/gameplay-rules.md`.
 ## R4 Gameplay
 1. WHEN a player flicks within the hit radius on their own phone, THE SYSTEM SHALL apply an impulse matching the flick direction and speed, clamped to max power.
 2. THE SYSTEM SHALL enforce the touch limit, the floor and out rules, the scoring and the match end exactly as in gameplay-rules.md.
-3. WHEN a point is scored, THE SYSTEM SHALL update the score on every phone within 150 ms and play the score effect.
+3. WHEN a point is scored, THE SYSTEM SHALL show the new score and the score effect on every phone within 150 ms of each other, and within 250 ms of the server event (this includes the 100 ms interpolation delay).
 4. THE SYSTEM SHALL show Bloop's expression for its current state (see Feel targets).
 
 ## R5 Resilience

@@ -74,6 +74,12 @@ export interface GameStateSource {
   court(): Court | null;
   /** This phone's player id (the scene picks its camera rect with it). */
   localPlayerId(): string | null;
+  /**
+   * The newest authoritative state with no interpolation delay (latest snapshot, plus any later
+   * point/matchEnd event already received applied to score/winner/phase). Use it for final results.
+   * Null before the first snapshot.
+   */
+  latest(): RenderFrame | null;
   /** Send a flick in world mm / mm/s. The source adds renderTick. */
   flick(input: { touchX: number; touchY: number; vx: number; vy: number }): void;
   /** Send a tap in world mm. */
@@ -87,6 +93,12 @@ export interface NetClient {
   createRoom(name: string): Promise<RoomSession>;
   /** Reuses a stored seat token for this code automatically (reconnect after reload). */
   joinRoom(code: string, name: string): Promise<RoomSession>;
+  /**
+   * App start: if storage holds a session (most recent room), rejoin it with its seat token.
+   * Resolves the session when the seat was reclaimed, null when there was nothing to restore or the
+   * seat is gone (the stale entry is then removed). Never throws.
+   */
+  restoreSession(): Promise<RoomSession | null>;
   leaveRoom(): void;
   sendDevice(metrics: DeviceMetrics): void;
   setReady(ready: boolean): void;

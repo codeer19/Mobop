@@ -1,0 +1,317 @@
+{
+  "board.n2": {
+    "tickSpreadSeries": [
+      3.6,
+      0.7,
+      0.2,
+      0.8,
+      0.7,
+      0.1,
+      0.1,
+      0.1,
+      0.9,
+      0.8
+    ],
+    "medianTickSpread": 0.73,
+    "maxTickSpread": 3.56
+  },
+  "board.n3": {
+    "tickSpreadSeries": [
+      12.1,
+      1.5,
+      0.6,
+      1.4,
+      1.9,
+      1.4,
+      7.3,
+      0.9,
+      1.5,
+      2.1
+    ],
+    "medianTickSpread": 1.5,
+    "maxTickSpread": 12.1
+  },
+  "board.n4": {
+    "tickSpreadSeries": [
+      4.5,
+      0.9,
+      0.6,
+      1.2,
+      13.1,
+      1.8,
+      3.3,
+      2,
+      1.3,
+      0.8
+    ],
+    "medianTickSpread": 1.78,
+    "maxTickSpread": 13.12
+  },
+  "cross.n2": {
+    "hitter": "Leo",
+    "hitTick": 244,
+    "crossTick": 258,
+    "windowTicks": [
+      249,
+      277
+    ],
+    "windowPairs": [
+      10,
+      9
+    ],
+    "dataSamplesPerPhone": [
+      60,
+      63
+    ],
+    "renderFpsPerPhone": [
+      38.6,
+      38.6
+    ],
+    "maxJumpMmBetweenHitAndCross": 0.089,
+    "crossPhoneMaxDiffMm": 0.202,
+    "crossPhoneCompared": 11,
+    "ballAtCrossSending": {
+      "y": -8.2,
+      "vx": -155.6,
+      "vy": -110.7
+    },
+    "ballAtCrossReceiving": {
+      "y": -10.2,
+      "vx": -155.3,
+      "vy": -102.4
+    },
+    "screenshotsWithBloopOnScreen": 2,
+    "maxLimePixelsSeen": 5598,
+    "maxFloorSinkMm": 0
+  },
+  "cross.n3": {
+    "hitter": "Leo",
+    "hitTick": 247,
+    "crossTick": 261,
+    "windowTicks": [
+      252,
+      313
+    ],
+    "windowPairs": [
+      18,
+      18,
+      19
+    ],
+    "dataSamplesPerPhone": [
+      52,
+      52,
+      55
+    ],
+    "renderFpsPerPhone": [
+      28.8,
+      28.7,
+      28.6
+    ],
+    "maxJumpMmBetweenHitAndCross": 0.114,
+    "crossPhoneMaxDiffMm": 0.275,
+    "crossPhoneCompared": 20,
+    "ballAtCrossSending": {
+      "y": -1.7,
+      "vx": -154.6,
+      "vy": -85.8
+    },
+    "ballAtCrossReceiving": {
+      "y": -0.3,
+      "vx": -154.9,
+      "vy": -93.5
+    },
+    "screenshotsWithBloopOnScreen": 0,
+    "maxLimePixelsSeen": 0,
+    "maxFloorSinkMm": 0
+  },
+  "cross.n4": {
+    "hitter": "Zoe",
+    "hitTick": 247,
+    "crossTick": 261,
+    "windowTicks": [
+      252,
+      314
+    ],
+    "windowPairs": [
+      13,
+      13,
+      12,
+      14
+    ],
+    "dataSamplesPerPhone": [
+      46,
+      50,
+      47,
+      48
+    ],
+    "renderFpsPerPhone": [
+      21.5,
+      21.5,
+      21.4,
+      21.6
+    ],
+    "maxJumpMmBetweenHitAndCross": 0.185,
+    "crossPhoneMaxDiffMm": 0.493,
+    "crossPhoneCompared": 13,
+    "ballAtCrossSending": {
+      "y": 0.3,
+      "vx": 155,
+      "vy": -96.5
+    },
+    "ballAtCrossReceiving": {
+      "y": 2.7,
+      "vx": 155.6,
+      "vy": -107.6
+    },
+    "screenshotsWithBloopOnScreen": 1,
+    "maxLimePixelsSeen": 1990,
+    "maxFloorSinkMm": 0
+  },
+  "scoreSync.n2": {
+    "scoreSkewMs": 55,
+    "bannerSkewMs": 55,
+    "eventReceiptToHudMs": [
+      202,
+      228
+    ],
+    "scorer": "CYAN"
+  },
+  "scoreSync.n4": {
+    "scoreSkewMs": 37,
+    "bannerSkewMs": 32,
+    "eventReceiptToHudMs": [
+      83,
+      131,
+      96,
+      79
+    ],
+    "scorer": "CORAL"
+  },
+  "reconnect": {
+    "pauseShownAfterCloseMs": 200,
+    "seatReclaimedToLayoutMs": 1141,
+    "seatReclaimedToResumeMessageMs": 1141,
+    "countdownSpacingMs": [
+      975,
+      1007
+    ],
+    "secondsLeftWhenPaused": 30
+  },
+  "networkBlip": {
+    "pausedAfterOfflineMs": 389,
+    "resumedAfterOnlineMs": 1937
+  },
+  "holdExpiry": {
+    "closeToLobbyMs": 30237
+  },
+  "uiAudit": {
+    "menu": {
+      "buttons": [
+        "btn-play: 318x82 y650..732",
+        "Settings: 56x61 y746..807",
+        "Sound on: 56x61 y746..807",
+        "How to play: 56x61 y746..807"
+      ],
+      "textUnder15px": [
+        "Settings (13px)",
+        "Sound (13px)",
+        "How to play (13px)"
+      ],
+      "families": [
+        "Lilita One",
+        "Nunito"
+      ],
+      "offPalette": []
+    },
+    "play-sheet": {
+      "buttons": [
+        "btn-play: 318x82 y650..732",
+        "Settings: 56x61 y746..807",
+        "Sound on: 56x61 y746..807",
+        "How to play: 56x61 y746..807",
+        "btn-create: 334x74 y504..578",
+        "Scan QR code: 64x69 y647..716",
+        "btn-join: 334x74 y738..812"
+      ],
+      "textUnder15px": [
+        "Settings (13px)",
+        "Sound (13px)",
+        "How to play (13px)"
+      ],
+      "families": [
+        "Lilita One",
+        "Nunito"
+      ],
+      "offPalette": []
+    },
+    "name-sheet": {
+      "buttons": [
+        "btn-play: 318x82 y650..732",
+        "Settings: 56x61 y746..807",
+        "Sound on: 56x61 y746..807",
+        "How to play: 56x61 y746..807",
+        "btn-name-ok: 334x74 y670..744"
+      ],
+      "textUnder15px": [
+        "Settings (13px)",
+        "Sound (13px)",
+        "How to play (13px)"
+      ],
+      "families": [
+        "Lilita One",
+        "Nunito"
+      ],
+      "offPalette": []
+    },
+    "lobby": {
+      "buttons": [
+        "Leave room: 52x57 y56..113",
+        "Share room link: 52x57 y56..113",
+        "team-chip: 70x24 y406..430",
+        "Ready: 34x34 y384..418",
+        "btn-ready: 350x74 y704..778"
+      ],
+      "textUnder15px": [
+        "ROOM CODE (14px)",
+        "PLAYERS (14px)",
+        "2 / 4 · 1 ready (14px)",
+        "YOU (13px)",
+        "CORAL (13px)",
+        "CYAN (13px)"
+      ],
+      "families": [
+        "Lilita One",
+        "Nunito"
+      ],
+      "offPalette": []
+    },
+    "arrange": {
+      "buttons": [
+        "btn-placed: 318x74 y724..798"
+      ],
+      "textUnder15px": [
+        "Net (13px)"
+      ],
+      "families": [
+        "Lilita One",
+        "Nunito"
+      ],
+      "offPalette": []
+    },
+    "game": {
+      "buttons": [],
+      "textUnder15px": [
+        "CORAL (13px)",
+        "CYAN (13px)"
+      ],
+      "families": [
+        "Lilita One",
+        "Nunito"
+      ],
+      "offPalette": []
+    }
+  },
+  "results": {
+    "note": "untouched match ends 7-0 in under 90 s; rematch and back-to-lobby verified"
+  }
+}
