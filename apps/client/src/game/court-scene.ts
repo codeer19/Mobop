@@ -7,8 +7,9 @@ import { makeCamera, screenToWorld, type Camera } from './camera.js';
 import { artPlacement, courtArtIndex, netEdge } from './court-art.js';
 import { BALL_ART, ballPose, ballSpriteSize, moodFrame, type Squash } from './ball-pose.js';
 import { PCOLOR, teamColors } from './colors.js';
-import { anchorTouchToBall, earlyFlick, gestureToIntent, withinHitRadius, type GestureIntent, type PointerSample } from './gesture.js';
+import { earlyFlick, gestureToIntent, type GestureIntent, type PointerSample } from './gesture.js';
 import { hapticLight } from './haptics.js';
+import { canHitNow } from './play-state.js';
 
 export interface CourtSceneOptions {
   source: GameStateSource;
@@ -24,6 +25,16 @@ const EVENT_MAX_HOLD_MS = 400;
 /** A server 'hit' by this phone within this window after a predicted local hit plays no second spark. */
 const PREDICTION_WINDOW_MS = 600;
 const FX_FPS = 22;
+/** FX sizes were authored for the original 8 mm Bloop; they scale with the ball. */
+const FX_SCALE = R / 8;
+/** The top-edge marker face keeps its approved size (radius 5 mm) whatever the ball radius. */
+const MARKER_FACE_RADIUS_MM = 5;
+/** Matches the sim's per-player cooldown (250 ms): no second predicted spark inside it. */
+const PREDICT_COOLDOWN_MS = 250;
+/** Touch ripple: outer diameter in CSS px, ring width, fade time. */
+const RIPPLE_DIAMETER_PX = 40;
+const RIPPLE_RING_PX = 6;
+const RIPPLE_MS = 300;
 
 const TEX = {
   court: (i: number) => `court-${i}`,
@@ -40,8 +51,6 @@ interface DownState {
   p: PointerSample;
   /** World mm of the pointerdown. */
   world: { x: number; y: number };
-  /** Ball as drawn at pointerdown. */
-  ball: { x: number; y: number } | null;
   sent: boolean;
 }
 
@@ -194,9 +203,9 @@ export class CourtScene extends Phaser.Scene {
     // Floor shadow: ink 18%, shrinks with height (same rule as the approved gameplay screen).
     this.shadow.clear();
     const height = Math.max(0, court.floorY - (y + R));
-    const rx = Math.max(3.2, 7.9 - height / 14);
+    const rx = Math.max(0.4 * R, 0.99 * R - height / 14);
     this.shadow.fillStyle(PCOLOR.ink, 0.18);
-    this.shadow.fillEllipse(x, court.floorY + 0.7, rx * 2, 2.5);
+    this.shadow.fillEllipse(x, court.floorY + 0.7 * FX_SCALE, rx * 2, 2.5 * FX_SCALE);
 
     this.drawMarker(f);
   }
@@ -220,11 +229,11 @@ export class CourtScene extends Phaser.Scene {
     // Shrinks a little the further above the screen Bloop is.
     const k = Math.max(0.75, Math.min(1, 1 - (cam.viewY - y) / 200));
     this.marker.setVisible(true).setPosition(mx, my).setScale(k);
-    const faceSize = ballSpriteSize(R * 0.62);
+    const faceSize = ballSpriteSize(MARKER_FACE_RADIUS_MM);
     this.markerFace.setDisplaySize(faceSize, faceSize).setFrame(moodFrame(f.mood)).setPosition(0, 0);
     const arrow = this.marker.getData('arrow') as Phaser.GameObjects.Graphics;
     const a = 12 * css;
-    const top = -R * 0.62 - 22 * css;
+    const top = -MARKER_FACE_RADIUS_MM - 22 * css;
     arrow.clear();
     arrow.lineStyle(3 * css, PCOLOR.ink, 1);
     arrow.fillStyle(PCOLOR.cream50, 1);
@@ -276,8 +285,8 @@ export class CourtScene extends Phaser.Scene {
       case 'floor':
         this.startSquash(0.45, Math.PI / 2);
         this.splat(e.x, court.floorY);
-        this.puff(e.x - 11, court.floorY - 1, 0.8);
-        this.puff(e.x + 13, court.floorY - 1, 0.9);
+        this.puff(e.x - 11 * FX_SCALE, court.floorY - 1, 0.8);
+        this.puff(e.x + 13 * FX_SCALE, court.floorY - 1, 0.9);
         break;
       case 'point':
         if (e.scorer === this.localTeam()) this.celebrate(e.scorer);
@@ -289,13 +298,13 @@ export class CourtScene extends Phaser.Scene {
 
   private spark(x: number, y: number, team: Team): void {
     const s = this.add.sprite(x, y, TEX.spark(team)).setDepth(6);
-    s.setDisplaySize(30, 30).setRotation(Math.random() * 0.6 - 0.3);
+    s.setDisplaySize(30 * FX_SCALE, 30 * FX_SCALE).setRotation(Math.random() * 0.6 - 0.3);
     s.play(TEX.spark(team));
     s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
   }
 
   private splat(x: number, floorY: number): void {
-    const size = 34;
+    const size = 34 * FX_SCALE;
     const s = this.add.sprite(x, floorY + size * 0.12, TEX.splat).setOrigin(0.5, 0.62).setDepth(4);
     s.setDisplaySize(size, size);
     s.play(TEX.splat);
@@ -303,7 +312,7 @@ export class CourtScene extends Phaser.Scene {
   }
 
   private puff(x: number, y: number, k: number): void {
-    const size = 14 * k;
+    const size = 14 * k * FX_SCALE;
     const s = this.add.sprite(x, y, TEX.dust).setOrigin(0.5, 0.75).setDepth(6);
     s.setDisplaySize(size, size);
     s.play(TEX.dust);
@@ -353,8 +362,24 @@ export class CourtScene extends Phaser.Scene {
     if (!this.cam) return;
     const sample = { x: p.x, y: p.y, t: performance.now() };
     const world = screenToWorld(this.cam, p.x, p.y);
-    const ball = this.frame ? { x: this.frame.ball.x, y: this.frame.ball.y } : null;
-    this.down = { p: sample, world, ball, sent: false };
+    this.down = { p: sample, world, sent: false };
+    // Every touch gets feedback, whether or not it can hit Bloop.
+    this.ripple(world.x, world.y);
+  }
+
+  /** Touch ripple: a cream ring with an ink outline that grows and fades (approved palette). */
+  private ripple(x: number, y: number): void {
+    const css = this.mmPerCss();
+    const ring = RIPPLE_RING_PX * css;
+    const outline = 3 * css;
+    const r = (RIPPLE_DIAMETER_PX / 2) * css - ring / 2 - outline;
+    const g = this.add.graphics().setDepth(9).setPosition(x, y);
+    g.lineStyle(ring + 2 * outline, PCOLOR.ink, 1);
+    g.strokeCircle(0, 0, r);
+    g.lineStyle(ring, PCOLOR.cream50, 1);
+    g.strokeCircle(0, 0, r);
+    g.setScale(0.6);
+    this.tweens.add({ targets: g, scale: 1.15, alpha: 0, duration: RIPPLE_MS, ease: 'Quad.easeOut', onComplete: () => g.destroy() });
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
@@ -368,24 +393,22 @@ export class CourtScene extends Phaser.Scene {
     const d = this.down;
     this.down = null;
     if (!d || d.sent || !this.cam) return;
-    const g = gestureToIntent(d.p, { x: p.x, y: p.y, t: performance.now() }, this.cam, this.opts.dpr);
-    if (g) this.send(g, d);
+    this.send(gestureToIntent(d.p, { x: p.x, y: p.y, t: performance.now() }, this.cam, this.opts.dpr), d);
   }
 
   private send(g: GestureIntent, d: DownState): void {
     d.sent = true;
     const f = this.frame;
-    const now = f ? { x: f.ball.x, y: f.ball.y } : null;
-    const touch = d.ball && now ? anchorTouchToBall(d.world, d.ball, now) : d.world;
-    // Cosmetic prediction only: hit FX right away when the touch started on the drawn ball.
     const rect = this.rect;
-    if (f && d.ball && rect && f.phase === 'rally' && withinHitRadius(d.world.x, d.world.y, d.ball) && f.ball.x >= rect.x && f.ball.x <= rect.x + rect.w) {
-      this.lastPredictedAt = performance.now();
-      this.spark(touch.x, touch.y, rect.team);
+    const t = performance.now();
+    // Cosmetic prediction only, and only when Bloop is over this phone: hit FX and haptics right away.
+    if (f && rect && canHitNow(f, rect) && t - this.lastPredictedAt >= PREDICT_COOLDOWN_MS) {
+      this.lastPredictedAt = t;
+      this.spark(f.ball.x, f.ball.y, rect.team);
       this.startSquash(0.3, g.kind === 'flick' ? Math.atan2(g.vy, g.vx) : -Math.PI / 2);
       hapticLight();
     }
-    if (g.kind === 'flick') this.opts.source.flick({ touchX: touch.x, touchY: touch.y, vx: g.vx, vy: g.vy });
-    else this.opts.source.tap({ touchX: touch.x, touchY: touch.y });
+    if (g.kind === 'flick') this.opts.source.flick({ touchX: d.world.x, touchY: d.world.y, vx: g.vx, vy: g.vy });
+    else this.opts.source.tap({ touchX: d.world.x, touchY: d.world.y });
   }
 }

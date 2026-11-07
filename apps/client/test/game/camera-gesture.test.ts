@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BALL_RADIUS_MM, HIT_RADIUS_FACTOR } from '@mobop/sim';
 import { makeCamera, screenToWorld, worldToScreen } from '../../src/game/camera.js';
-import {
-  EARLY_FLICK_PX,
-  FLICK_MAX_MS,
-  anchorTouchToBall,
-  earlyFlick,
-  gestureToIntent,
-  withinHitRadius,
-} from '../../src/game/gesture.js';
+import { EARLY_FLICK_PX, FLICK_MAX_MS, earlyFlick, gestureToIntent } from '../../src/game/gesture.js';
 
 const rect = { x: 78, y: 0, w: 70, h: 150 };
 
@@ -63,8 +55,8 @@ describe('gesture -> intent', () => {
     expect(gestureToIntent({ x: 0, y: 0, t: 0 }, { x: 40, y: 0, t: 50 }, cam, 3)?.kind).toBe('flick');
   });
 
-  it('ignores slow drags (longer than 350 ms)', () => {
-    expect(gestureToIntent({ x: 0, y: 0, t: 0 }, { x: 0, y: -300, t: FLICK_MAX_MS + 1 }, cam, 1)).toBeNull();
+  it('never drops a touch: a slow drag (longer than 350 ms) is a tap at the pointerdown position', () => {
+    expect(gestureToIntent({ x: 100, y: 200, t: 0 }, { x: 100, y: -300, t: FLICK_MAX_MS + 1 }, cam, 1)).toEqual({ kind: 'tap', touchX: 88, touchY: 20 });
   });
 
   it('sends a flick early once the swipe is clearly a flick', () => {
@@ -76,17 +68,5 @@ describe('gesture -> intent', () => {
   it('never divides by a near-zero duration', () => {
     const g = gestureToIntent({ x: 0, y: 0, t: 0 }, { x: 0, y: -100, t: 0 }, cam, 1);
     expect(g?.kind === 'flick' && Number.isFinite(g.vy)).toBe(true);
-  });
-});
-
-describe('touch helpers', () => {
-  it('uses the sim hit radius (1.6 R)', () => {
-    const reach = HIT_RADIUS_FACTOR * BALL_RADIUS_MM;
-    expect(withinHitRadius(reach - 0.01, 0, { x: 0, y: 0 })).toBe(true);
-    expect(withinHitRadius(reach + 0.01, 0, { x: 0, y: 0 })).toBe(false);
-  });
-
-  it('keeps the touch offset relative to the ball when the ball moved before sending', () => {
-    expect(anchorTouchToBall({ x: 10, y: 20 }, { x: 12, y: 18 }, { x: 15, y: 10 })).toEqual({ x: 13, y: 12 });
   });
 });

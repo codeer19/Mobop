@@ -15,11 +15,18 @@ inclusion: always
 | 3 | 3 | 2 v 1. The solo side is one phone wide, so its half is smaller, which offsets the missing teammate. |
 | 4 | 4 | 2 v 2. Ideal demo. |
 
-## Control: one verb
-- **Flick** Bloop when it is on your phone. The touch must start within 1.6 × Bloop's radius of Bloop. Flick direction and speed set the hit impulse, clamped to a max power.
-- **Tap** on Bloop: a soft vertical bump, useful for setting up a teammate.
-- You can only hit Bloop while it is on **your own** phone. Your phone is your zone.
+## Control: one verb (revised 2026-11-07 after the first real-phone test)
+- Bloop is the ball. It is drawn large (radius 11 mm), so it reads like a volleyball.
+- While Bloop is over **your own** phone, a touch **anywhere on your screen** hits it. You don't need to touch Bloop itself, because your phone is your zone.
+- **Tap**: a bump up and toward the net.
+- **Swipe**: aims the hit in the swipe direction. Swipe speed sets the power, clamped to a max. Every hit still lifts Bloop.
+- Every touch shows a ripple. A "TAP!" prompt appears whenever Bloop is over your phone.
 - Per-player cooldown: 250 ms between hits.
+
+## Serve
+- After a point, Bloop floats above the middle of the serving team's side and waits.
+- Any player of the serving team serves by tapping or swiping on their phone, which hits it like a normal hit. If nobody serves within 4 s, Bloop is tossed up automatically.
+- Each player on the serving team sees "YOUR SERVE".
 
 ## Rally rules
 - A team may touch Bloop at most **3 times** before it crosses the net. A 4th touch is a fault.

@@ -6,7 +6,6 @@ import {
   DT,
   GRAVITY,
   HIT_COOLDOWN_TICKS,
-  HIT_RADIUS_FACTOR,
   LAG_HISTORY_TICKS,
   FLICK_GAIN,
   MATCH_SECONDS,
@@ -18,17 +17,18 @@ import {
   POWER_HIT_SPEED,
   RESTITUTION,
   SERVE_HEIGHT_FRACTION,
+  SERVE_HOLD_TICKS,
   SERVE_TOSS_SPEED,
   SHOCK_HEIGHT_MM,
   SHOCK_SPEED,
-  TAP_KEEP_VX,
+  TAP_TOWARD_NET_SPEED,
   TAP_UP_SPEED,
   TICK_HZ,
 } from '../src/constants.js';
 import { buildCourt } from '../src/court.js';
 import { clampHit } from '../src/hit.js';
-import { createMatch, isWin, servePoint, setPaused, step } from '../src/match.js';
-import type { SimEvent, SimState } from '../src/types.js';
+import { createMatch, isWin, rectAt, servePoint, setPaused, sideOf, step } from '../src/match.js';
+import type { Intent, SimEvent, SimState, Team } from '../src/types.js';
 import { court4, deepClone, flick, rallyState, run, runUntil, slots, tap } from './helpers.js';
 
 const c = court4(); // rects at x = 0, 78, 156, 234 (w 70), netX 152, floorY 132, netTopY 69
@@ -87,6 +87,12 @@ describe('serve placement', () => {
   });
 });
 
+/** A match that has just finished its countdown: rally phase, Bloop waiting at the serve point. */
+function waitingForServe(serving: Team, court = c): SimState {
+  const s0 = { ...createMatch(court, { seed: 5 }), serving, ball: servePoint(court, serving) };
+  return run(s0, COUNTDOWN_TICKS).state;
+}
+
 describe('countdown and serve', () => {
   it('emits 3, 2, 1 then serve; the ball is frozen until the rally starts', () => {
     const s0 = createMatch(c, { seed: 3 });
@@ -95,11 +101,76 @@ describe('countdown and serve', () => {
     expect(cd).toEqual([3, 2, 1]);
     expect(r.events.filter((e) => e.type === 'serve')).toEqual([{ type: 'serve', team: s0.serving }]);
     expect(r.state.phase).toBe('rally');
-    expect(r.states.slice(0, -1).every((s) => s.ball.x === s0.ball.x && s.ball.y === s0.ball.y)).toBe(true);
-    // the rally starts with a soft upward toss from the serve point
-    expect(r.state.ball).toEqual({ ...s0.ball, vx: 0, vy: -SERVE_TOSS_SPEED });
-    expect(r.states.slice(0, -1).every((s) => s.mood === 'mischievous')).toBe(true);
+    expect(r.states.every((s) => s.ball.x === s0.ball.x && s.ball.y === s0.ball.y)).toBe(true);
+    // the rally starts with Bloop waiting at rest at the serve point for 4 s
+    expect(r.state.ball).toEqual(servePoint(c, s0.serving));
+    expect(r.state.serveHoldTicks).toBe(SERVE_HOLD_TICKS);
+    expect(SERVE_HOLD_TICKS).toBe(4 * TICK_HZ);
+    expect(r.states.every((s) => s.mood === 'mischievous')).toBe(true);
     expect(r.state.clockTicks).toBe(s0.clockTicks);
+  });
+
+  it('serve hold: Bloop waits at rest with the clock stopped, then is tossed up automatically after 4 s', () => {
+    const start = waitingForServe(0);
+    const hold = run(start, SERVE_HOLD_TICKS);
+    // frozen, clock stopped, mischievous for the whole hold
+    for (const s of hold.states) {
+      expect(s.ball.x).toBe(start.ball.x);
+      expect(s.ball.y).toBe(start.ball.y);
+      expect(s.clockTicks).toBe(start.clockTicks);
+      expect(s.mood).toBe('mischievous');
+    }
+    expect(hold.states[SERVE_HOLD_TICKS - 1]!.ball).toEqual(servePoint(c, 0));
+    expect(hold.states[SERVE_HOLD_TICKS - 1]!.serveHoldTicks).toBe(1);
+    // at 0 the auto toss gives Bloop a soft upward speed
+    expect(hold.state.serveHoldTicks).toBe(0);
+    expect(hold.state.ball).toEqual({ ...servePoint(c, 0), vx: 0, vy: -SERVE_TOSS_SPEED });
+    expect(hold.events).toEqual([]);
+    const up = step(hold.state, []).state;
+    expect(up.ball.y).toBeLessThan(hold.state.ball.y);
+    expect(up.ball.x).toBe(hold.state.ball.x);
+    expect(up.clockTicks).toBe(start.clockTicks - 1);
+    expect(up.mood).toBe('happy');
+  });
+
+  it('a hit by the serving team serves at once (a normal hit, touch 1)', () => {
+    const start = waitingForServe(0);
+    const later = run(start, 60).state; // 1 s into the hold
+    const pid = rectAt(c, later.ball.x)!.playerId;
+    const r = step(later, [{ kind: 'tap', playerId: pid, touchX: later.ball.x + 25, touchY: 140, renderTick: later.tick }]);
+    expect(r.events).toEqual([expect.objectContaining({ type: 'hit', playerId: pid, team: 0, touch: 1 })]);
+    expect(r.state.serveHoldTicks).toBe(0);
+    expect(r.state.touches).toEqual({ team: 0, count: 1 });
+    expect(r.state.ball.vy).toBeLessThan(0);
+    expect(r.state.clockTicks).toBe(start.clockTicks - 1); // the clock starts with the serve
+  });
+
+  it('only the serving team can serve: hits by the other team are ignored during the hold', () => {
+    const start = waitingForServe(1); // Bloop over p2 (cyan, inner)
+    expect(rectAt(c, start.ball.x)!.playerId).toBe('p2');
+    for (const pid of ['p0', 'p1']) {
+      const r = step(start, [tap(pid, start.ball, start.tick)]);
+      expect(r.events).toEqual([]);
+      expect(r.state.serveHoldTicks).toBe(SERVE_HOLD_TICKS - 1);
+      expect(r.state.ball).toEqual(start.ball);
+      expect(r.state.cooldownUntil).toEqual({});
+    }
+    // a cyan player whose phone is not under Bloop cannot serve either (the ball must be over your phone)
+    expect(step(start, [tap('p3', start.ball, start.tick)]).events).toEqual([]);
+    expect(step(start, [tap('p2', start.ball, start.tick)]).events[0]).toMatchObject({ type: 'hit', team: 1 });
+  });
+
+  it('serves on every layout: 1 v 1, 2 v 1 and 2 v 2 (the serve point is over a serving-team phone)', () => {
+    for (const n of [2, 3, 4]) {
+      const court = buildCourt(slots(n));
+      for (const team of [0, 1] as const) {
+        const s = waitingForServe(team, court);
+        const owner = rectAt(court, s.ball.x);
+        expect(owner?.team).toBe(team);
+        const r = step(s, [tap(owner!.playerId, s.ball, s.tick)]);
+        expect(r.events[0]).toMatchObject({ type: 'hit', team });
+      }
+    }
   });
 
   it('ignores hits during the countdown', () => {
@@ -196,21 +267,34 @@ describe('floor and points', () => {
     const pause = run(r.state, POINT_PAUSE_TICKS);
     expect(pause.events).toEqual([{ type: 'serve', team: 1 }]);
     expect(pause.state.phase).toBe('rally');
-    expect(pause.state.ball).toEqual({ ...servePoint(c, 1), vy: -SERVE_TOSS_SPEED });
+    expect(pause.state.ball).toEqual(servePoint(c, 1));
+    expect(pause.state.serveHoldTicks).toBe(SERVE_HOLD_TICKS);
     expect(pause.state.touches).toEqual({ team: null, count: 0 });
+    expect(pause.state.lastHitBy).toBeNull();
     // no countdown between points
     expect(pause.events.some((e) => e.type === 'countdown')).toBe(false);
   });
 
-  it('an untouched serve tosses up, then falls onto the serving side', () => {
-    const s0 = { ...createMatch(c, { seed: 5 }), serving: 0 as const, ball: servePoint(c, 0) };
-    const start = run(s0, COUNTDOWN_TICKS).state;
-    const up = step(start, []).state;
-    expect(up.ball.y).toBeLessThan(start.ball.y);
-    expect(up.ball.x).toBe(start.ball.x);
+  it('an untouched serve waits, tosses up, then falls onto the serving side', () => {
+    const start = waitingForServe(0);
     const r = runUntil(start, (st) => st.phase !== 'rally');
+    expect(r.ticks).toBeGreaterThan(SERVE_HOLD_TICKS);
     expect(r.events.find((e) => e.type === 'point')).toMatchObject({ scorer: 1, reason: 'floor' });
     expect(r.state.serving).toBe(0);
+  });
+
+  it('on every layout, Bloop touching the floor on one side scores for the other team', () => {
+    for (const n of [2, 3, 4]) {
+      const court = buildCourt(slots(n));
+      for (const rect of court.rects) {
+        const x = rect.x + rect.w / 2;
+        const r = runUntil(rallyState(court, { x, y: 100, vy: 200 }), (st) => st.phase !== 'rally');
+        const landed = sideOf(court, x);
+        expect(landed).toBe(rect.team);
+        expect(r.events.find((e) => e.type === 'floor')).toMatchObject({ team: rect.team });
+        expect(r.events.find((e) => e.type === 'point')).toMatchObject({ scorer: rect.team === 0 ? 1 : 0, reason: 'floor' });
+      }
+    }
   });
 });
 
@@ -262,12 +346,18 @@ describe('hits', () => {
     expect(upHit.state.ball.vy).toBeCloseTo(oneTickVy(-MAX_UP_SPEED), 1);
   });
 
-  it('a tap gives a soft vertical bump and keeps 30% of vx', () => {
-    const s = rallyState(c, { x: 35, y: 60, vx: 400, vy: 300 });
-    const r = step(s, [tap('p0', s.ball, s.tick)]);
-    expect(r.events[0]).toMatchObject({ type: 'hit', touch: 1 });
-    expect(r.state.ball.vx).toBeCloseTo(400 * TAP_KEEP_VX * (1 - AIR_DRAG * DT), 1);
-    expect(r.state.ball.vy).toBeCloseTo(oneTickVy(-TAP_UP_SPEED), 1);
+  it('a tap bumps Bloop up and toward the net, whatever its velocity was', () => {
+    for (const [pid, x, dir] of [['p0', 35, 1], ['p1', 113, 1], ['p2', 191, -1], ['p3', 269, -1]] as const) {
+      const s = rallyState(c, { x, y: 60, vx: -400 * dir, vy: 300 });
+      const r = step(s, [tap(pid, s.ball, s.tick)]);
+      expect(r.events[0]).toMatchObject({ type: 'hit', touch: 1 });
+      const h = r.events[0];
+      expect(h?.type === 'hit' ? h.power : 0).toBeCloseTo(Math.hypot(TAP_TOWARD_NET_SPEED, TAP_UP_SPEED), 9);
+      expect(r.state.ball.vx).toBeCloseTo(dir * TAP_TOWARD_NET_SPEED * (1 - AIR_DRAG * DT), 1);
+      expect(r.state.ball.vy).toBeCloseTo(oneTickVy(-TAP_UP_SPEED), 1);
+    }
+    // a tap is a soft hit: never a power hit
+    expect(Math.hypot(TAP_TOWARD_NET_SPEED, TAP_UP_SPEED)).toBeLessThan(POWER_HIT_SPEED);
   });
 
   it('ignores hits from a phone that is not under the ball, and while the ball is in a gap', () => {
@@ -280,15 +370,43 @@ describe('hits', () => {
     expect(hit(gap, 'p1', 0, -1000).events).toEqual([]);
   });
 
-  it('ignores touches farther than 1.6 R from the ball', () => {
-    const reach = HIT_RADIUS_FACTOR * R;
+  it('a touch anywhere on your own phone hits while Bloop is over it', () => {
     const s = rallyState(c, { x: 35, y: 60 });
-    const at = (dx: number, dy: number) =>
-      step(s, [{ kind: 'flick', playerId: 'p0', touchX: 35 + dx, touchY: 60 + dy, vx: 0, vy: -1000, renderTick: 0 }]);
-    expect(at(reach - 0.1, 0).events).toHaveLength(1);
-    expect(at(0, -(reach - 0.1)).events).toHaveLength(1);
-    expect(at(reach + 0.1, 0).events).toEqual([]);
-    expect(at(reach * 0.8, reach * 0.8).events).toEqual([]);
+    const touches: Array<[number, number]> = [
+      [5, 140], // bottom-left corner, far from Bloop
+      [65, 140],
+      [5, 2],
+      [35, 60], // on Bloop
+      [60, 100],
+      [-50, 400], // even a touch position outside the screen: position no longer gates
+    ];
+    for (const [touchX, touchY] of touches) {
+      const t: Intent = { kind: 'tap', playerId: 'p0', touchX, touchY, renderTick: s.tick };
+      const f: Intent = { kind: 'flick', playerId: 'p0', touchX, touchY, vx: 400, vy: -900, renderTick: s.tick };
+      expect(step(s, [t]).events[0]).toMatchObject({ type: 'hit', playerId: 'p0' });
+      expect(step(s, [f]).events[0]).toMatchObject({ type: 'hit', playerId: 'p0' });
+    }
+  });
+
+  it('a touch on your phone does nothing while Bloop is over another phone', () => {
+    const s = rallyState(c, { x: 113, y: 60 }); // over p1
+    for (const pid of ['p0', 'p2', 'p3']) {
+      const t: Intent = { kind: 'tap', playerId: pid, touchX: 113, touchY: 60, renderTick: s.tick };
+      const r = step(s, [t]);
+      expect(r.events).toEqual([]);
+      expect(r.state.touches).toEqual(s.touches);
+      expect(r.state.lastHitBy).toBeNull();
+    }
+    expect(step(s, [tap('p1', s.ball, s.tick)]).events[0]).toMatchObject({ type: 'hit', playerId: 'p1' });
+  });
+
+  it('Bloop can be hit up to one radius above the top of the screen, not higher', () => {
+    const at = (y: number) => step(rallyState(c, { x: 35, y }), [tap('p0', { x: 35, y, vx: 0, vy: 0 }, 0)]).events;
+    expect(at(0)).toHaveLength(1);
+    expect(at(-R + 0.01)).toHaveLength(1);
+    expect(at(-R)).toHaveLength(1);
+    expect(at(-R - 0.01)).toEqual([]);
+    expect(at(-40)).toEqual([]);
   });
 
   it('ignores non-finite input', () => {
@@ -298,7 +416,7 @@ describe('hits', () => {
   });
 
   it('enforces the 250 ms per-player cooldown', () => {
-    let s = hit(rallyState(c, { x: 35, y: 60 }), 'p0', 0, -1200).state;
+    let s = hit(rallyState(c, { x: 35, y: 110 }), 'p0', 0, -1200).state;
     s = run(s, HIT_COOLDOWN_TICKS - 2).state; // 14 ticks after the hit
     const early = hit(s, 'p0', 0, -1200);
     expect(early.events.some((e) => e.type === 'hit')).toBe(false);
@@ -306,8 +424,9 @@ describe('hits', () => {
     expect(onTime.events.some((e) => e.type === 'hit')).toBe(true);
   });
 
-  it('lag compensation: checks the ball where the client saw it, at most LAG_HISTORY_TICKS back', () => {
-    let s = rallyState(c, { x: 35, y: 60, vx: 0, vy: -MAX_UP_SPEED });
+  it('lag compensation: checks which phone the ball was over when the client saw it, at most LAG_HISTORY_TICKS back', () => {
+    // Bloop drifts right from p0 (0..70) over the gap (70..78) onto p1 (78..148).
+    let s = rallyState(c, { x: 40, y: 60, vx: 200, vy: -200 });
     const past: SimState[] = [s];
     for (let i = 0; i < 20; i++) {
       s = step(s, []).state;
@@ -315,14 +434,32 @@ describe('hits', () => {
     }
     expect(s.history).toHaveLength(LAG_HISTORY_TICKS);
     const seen = (ticksAgo: number) => past[past.length - 1 - ticksAgo]!.ball;
-    const at = (ticksAgo: number, renderTick: number) =>
-      step(s, [flick('p0', seen(ticksAgo), 0, -1000, renderTick)]).events.some((e) => e.type === 'hit');
-    expect(at(5, s.tick - 5)).toBe(true); // touch where the ball was 5 ticks ago, honest render tick
-    expect(at(5, s.tick)).toBe(false); // same touch checked against the current ball: too far
-    expect(at(LAG_HISTORY_TICKS, s.tick - LAG_HISTORY_TICKS)).toBe(true);
-    expect(at(LAG_HISTORY_TICKS, s.tick - 30)).toBe(true); // older render tick clamps to the window
-    expect(at(15, s.tick - 15)).toBe(false); // beyond the window
-    expect(at(0, s.tick + 50)).toBe(true); // future render tick clamps to now
+    const owner = (ticksAgo: number) => rectAt(c, seen(ticksAgo).x)?.playerId ?? 'gap';
+    expect(owner(0)).toBe('p1');
+    expect(owner(4)).toBe('p1');
+    expect(owner(LAG_HISTORY_TICKS)).toBe('gap');
+    expect(owner(13)).toBe('p0');
+    const hits = (pid: string, renderTick: number) => step(s, [tap(pid, s.ball, renderTick)]).events.some((e) => e.type === 'hit');
+    expect(hits('p1', s.tick)).toBe(true);
+    expect(hits('p0', s.tick)).toBe(false);
+    expect(hits('p1', s.tick - 4)).toBe(true); // honest render tick, the client saw it over p1
+    expect(hits('p1', s.tick - LAG_HISTORY_TICKS)).toBe(false); // the client saw it over the gap
+    expect(hits('p0', s.tick - 13)).toBe(false); // beyond the window: clamps to 9 ticks back (gap)
+    expect(hits('p1', s.tick + 50)).toBe(true); // future render tick clamps to now
+
+    // p0 hits a ball that has just left its phone, judged where the client saw it
+    let t = rallyState(c, { x: 40, y: 60, vx: 200, vy: -200 });
+    const tp: SimState[] = [t];
+    for (let i = 0; i < 10; i++) {
+      t = step(t, []).state;
+      tp.push(t);
+    }
+    const ago = (k: number) => tp[tp.length - 1 - k]!.ball;
+    expect(rectAt(c, t.ball.x)).toBeNull(); // in the gap now
+    expect(rectAt(c, ago(5).x)?.playerId).toBe('p0');
+    expect(step(t, [tap('p0', t.ball, t.tick - 5)]).events[0]).toMatchObject({ type: 'hit', playerId: 'p0' });
+    expect(step(t, [tap('p0', t.ball, t.tick)]).events).toEqual([]);
+    expect(step(t, [tap('p0', t.ball, t.tick - 30)]).events).toHaveLength(1); // clamps to 9 back: still p0
   });
 });
 
@@ -340,6 +477,8 @@ describe('touch counting', () => {
       if (i < 3) {
         expect(s.touches).toEqual({ team: 0, count: i + 1 });
         s = run(s, HIT_COOLDOWN_TICKS - 1).state;
+        // keep Bloop low over p0 so the next hit is not above the screen
+        s = { ...s, ball: { ...s.ball, x: 35, y: 40 }, history: [] };
       }
     }
     expect(counts).toEqual([1, 2, 3, 4]);
@@ -415,11 +554,13 @@ describe('scoring', () => {
 });
 
 describe('match clock', () => {
-  it('runs only during the rally', () => {
+  it('runs only during the rally, not while waiting for the serve', () => {
     const s0 = createMatch(c, { seed: 1 });
     const cd = run(s0, COUNTDOWN_TICKS);
     expect(cd.state.clockTicks).toBe(s0.clockTicks);
-    const r = run(cd.state, 10);
+    const held = run(cd.state, SERVE_HOLD_TICKS);
+    expect(held.state.clockTicks).toBe(s0.clockTicks);
+    const r = run(held.state, 10);
     expect(r.state.clockTicks).toBe(s0.clockTicks - 10);
     const pt = landOnFloor(rallyState(c, { x: 200, y: 115, vy: 500 }));
     const pause = run(pt, 20);
@@ -484,6 +625,9 @@ describe('pause and resume', () => {
 describe('moods', () => {
   it('mischievous while waiting to serve, happy in an idle rally', () => {
     expect(createMatch(c, { seed: 1 }).mood).toBe('mischievous');
+    const waiting = waitingForServe(1);
+    expect(waiting.mood).toBe('mischievous');
+    expect(step(waiting, []).state.mood).toBe('mischievous');
     expect(step(rallyState(c, { x: 35, y: 30 }), []).state.mood).toBe('happy');
   });
 

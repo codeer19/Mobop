@@ -9,7 +9,7 @@ export const NET_HEIGHT_FRACTION = 0.42;
 export const NET_OVERLAP_MM = 4;
 
 // ball / physics
-export const BALL_RADIUS_MM = 8;
+export const BALL_RADIUS_MM = 11; // drawn like a volleyball (gameplay-rules.md, revised 2026-11-07)
 // Physics is scaled to a ~150 mm court (docs/decisions/0004-physics-tuning.md).
 export const GRAVITY = 450; // mm/s^2, +y is down
 export const AIR_DRAG = 0.12; // fraction of velocity lost per second
@@ -18,13 +18,15 @@ export const MAX_SPEED = 520; // mm/s; 8.7 mm/frame, far under 40% of a 70 mm ph
 export const MAX_UP_SPEED = 360; // cap on the upward component of any hit (mm/s)
 export const MIN_UP_SPEED = 220; // every hit lifts Bloop at least this much (mm/s, upward)
 export const FLICK_GAIN = 0.4; // swipe mm/s -> ball mm/s before clamping
-export const TAP_UP_SPEED = 300; // mm/s upward for a tap bump
-export const TAP_KEEP_VX = 0.3;
-export const SERVE_HEIGHT_FRACTION = 0.25; // serve point height as a fraction of court height
-export const SERVE_TOSS_SPEED = 250; // mm/s upward toss when a rally starts
+// Tap = bump up and toward the net. Tuned (test/tuning.test.ts) so a tap from anywhere in the lower
+// half of a 70 x 150 mm phone clears the net and lands on the other side in ~1.5 s, apex <= 40 mm above the top.
+export const TAP_UP_SPEED = 340; // mm/s upward for a tap bump
+export const TAP_TOWARD_NET_SPEED = 120; // mm/s horizontal for a tap, always toward the net
+export const SERVE_HEIGHT_FRACTION = 0.45; // serve point height as a fraction of court height (low enough that a tap serve stays near the screen)
+export const SERVE_TOSS_SPEED = 250; // mm/s upward auto-toss when nobody served in time
+export const SERVE_HOLD_TICKS = 4 * TICK_HZ; // Bloop waits this long at the serve point for a serve
 
-// input rules
-export const HIT_RADIUS_FACTOR = 1.6; // touch must start within 1.6 x ball radius
+// input rules (a touch anywhere on your own phone hits while Bloop is over it)
 export const HIT_COOLDOWN_TICKS = 15; // 250 ms
 export const LAG_HISTORY_TICKS = 9; // 150 ms at 60 Hz
 export const MAX_TOUCHES = 3;

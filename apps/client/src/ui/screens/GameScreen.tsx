@@ -6,7 +6,9 @@ import { ASSETS } from '../../assets/manifest.js';
 import { GameCanvas } from '../../game/GameCanvas.js';
 import { makeCamera } from '../../game/camera.js';
 import { netEdge } from '../../game/court-art.js';
+import { playPrompt } from '../../game/play-state.js';
 import { ScorePill, TIMER_PILL_WIDTH, TimerPill, TouchPips } from '../components/Hud.js';
+import { PlayPrompt } from '../components/PlayPrompt.js';
 import { Box, Title, UiText } from '../components/Layout.js';
 import { Banner, BANNER_PAD, Panel, teamBannerTone } from '../components/Surfaces.js';
 import { hudFromEvents } from '../hud-logic.js';
@@ -90,6 +92,7 @@ export function GameScreen({ source, myName, players, paused, roomCode, onResult
   const countdown = frame?.phase === 'countdown' && !frame.paused ? Math.ceil(frame.phaseTicks / 60) : 0;
   const nameOf = (id: string) => players?.find((p) => p.id === id)?.name ?? 'a player';
   const hudStyle = { '--hud-s': String(s) } as CSSProperties;
+  const prompt = showPoint ? null : playPrompt(frame, rect);
 
   return (
     <div className="game-screen" data-testid="screen-game">
@@ -130,6 +133,8 @@ export function GameScreen({ source, myName, players, paused, roomCode, onResult
             <Banner label="GOLDEN POINT!" width={280} size={34} tone="sunny" />
           </Box>
         ) : null}
+
+        <PlayPrompt kind={prompt} floorY={floorPx / s} />
 
         {countdown > 0 ? (
           <Title x={W / 2} y={380} size={120} outline={10} drop={7}>

@@ -68,6 +68,7 @@ export function createFakeSim(matchEndAtTick = Infinity): FakeSim {
         winner: null,
         mood: 'mischievous',
         pointsToWin: opts.pointsToWin ?? 7,
+    serveHoldTicks: 0,
       };
     },
 

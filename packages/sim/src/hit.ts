@@ -2,14 +2,13 @@ import {
   BALL_RADIUS_MM,
   FLICK_GAIN,
   HIT_COOLDOWN_TICKS,
-  HIT_RADIUS_FACTOR,
   MAX_SPEED,
   MAX_UP_SPEED,
   MIN_UP_SPEED,
-  TAP_KEEP_VX,
+  TAP_TOWARD_NET_SPEED,
   TAP_UP_SPEED,
 } from './constants.js';
-import type { Ball, Intent, SimState } from './types.js';
+import type { Ball, Court, CourtRect, Intent, SimState } from './types.js';
 
 /**
  * Ball position the client saw at `renderTick`, clamped into the available history window.
@@ -23,9 +22,18 @@ export function ballAt(state: SimState, renderTick: number): Ball {
 }
 
 /**
- * Checks every hit rule except phase and touch counting (the caller handles those):
- * finite input, hitter owns a phone, cooldown passed, ball centre (at render time) over the hitter's
- * own rect, touch start within HIT_RADIUS_FACTOR * R of the ball at render time.
+ * True when a ball centred at (x, y) can be hit from `rect`: x over the phone (not a gap) and the
+ * centre at most one ball radius above the top edge of the screen (y >= -BALL_RADIUS_MM).
+ */
+export function ballOverRect(rect: Pick<CourtRect, 'x' | 'y' | 'w'>, x: number, y: number): boolean {
+  return x >= rect.x && x <= rect.x + rect.w && y >= rect.y - BALL_RADIUS_MM;
+}
+
+/**
+ * Checks every hit rule except phase, serve and touch counting (the caller handles those):
+ * finite input, hitter owns a phone, cooldown passed, and the ball centre at the lag-compensated
+ * render tick is over the hitter's own phone. Where the finger touched does not matter: the whole
+ * screen is the player's zone (gameplay-rules.md, Control).
  */
 export function isValidHit(state: SimState, intent: Intent, cooldownUntil: Record<string, number>): boolean {
   if (!Number.isFinite(intent.touchX) || !Number.isFinite(intent.touchY) || !Number.isFinite(intent.renderTick)) {
@@ -37,20 +45,19 @@ export function isValidHit(state: SimState, intent: Intent, cooldownUntil: Recor
   const until = cooldownUntil[intent.playerId];
   if (until !== undefined && state.tick < until) return false;
   const ref = ballAt(state, intent.renderTick);
-  if (ref.x < rect.x || ref.x > rect.x + rect.w) return false;
-  const dx = intent.touchX - ref.x;
-  const dy = intent.touchY - ref.y;
-  const reach = HIT_RADIUS_FACTOR * BALL_RADIUS_MM;
-  return dx * dx + dy * dy <= reach * reach;
+  return ballOverRect(rect, ref.x, ref.y);
 }
 
 export function cooldownEnd(tick: number): number {
   return tick + HIT_COOLDOWN_TICKS;
 }
 
-/** New ball velocity for a valid hit. Speed <= MAX_SPEED and MIN_UP_SPEED <= upward speed <= MAX_UP_SPEED. */
-export function hitVelocity(intent: Intent, ball: Ball): { vx: number; vy: number } {
-  if (intent.kind === 'tap') return clampHit(ball.vx * TAP_KEEP_VX, -TAP_UP_SPEED);
+/**
+ * New ball velocity for a valid hit. Speed <= MAX_SPEED and MIN_UP_SPEED <= upward speed <= MAX_UP_SPEED.
+ * Tap: a bump up and toward the net. Swipe: the swipe direction, speed x FLICK_GAIN, clamped.
+ */
+export function hitVelocity(intent: Intent, ball: Ball, court: Court): { vx: number; vy: number } {
+  if (intent.kind === 'tap') return clampHit(Math.sign(court.netX - ball.x) * TAP_TOWARD_NET_SPEED, -TAP_UP_SPEED);
   return clampHit(intent.vx * FLICK_GAIN, intent.vy * FLICK_GAIN);
 }
 

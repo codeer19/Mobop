@@ -14,3 +14,5 @@
 {"key":"scoreSync.n4","at":"2026-11-07T14:42:16.103Z","value":{"points":[{"skewMs":36,"eventToHudMs":[98,117,73,116]},{"skewMs":29,"eventToHudMs":[110,108,72,109]},{"skewMs":131,"eventToHudMs":[110,192,69,110]}]}}
 {"key":"scoreSync.n2","at":"2026-11-07T15:03:44.402Z","value":{"points":[{"skewMs":16,"eventToHudMs":[117,114]},{"skewMs":14,"eventToHudMs":[133,136]},{"skewMs":7,"eventToHudMs":[137,130]}]}}
 {"key":"scoreSync.n4","at":"2026-11-07T15:03:58.837Z","value":{"points":[{"skewMs":80,"eventToHudMs":[182,166,149,124]},{"skewMs":33,"eventToHudMs":[88,138,84,132]},{"skewMs":34,"eventToHudMs":[93,100,90,97]}]}}
+{"key":"scoreSync.n2","at":"2026-11-07T17:13:50.212Z","value":{"points":[{"skewMs":23,"eventToHudMs":[106,142]},{"skewMs":15,"eventToHudMs":[127,128]},{"skewMs":12,"eventToHudMs":[222,220]}]}}
+{"key":"scoreSync.n4","at":"2026-11-07T17:14:16.565Z","value":{"points":[{"skewMs":87,"eventToHudMs":[93,98,45,143]},{"skewMs":38,"eventToHudMs":[83,86,82,132]},{"skewMs":34,"eventToHudMs":[87,88,130,87]}]}}

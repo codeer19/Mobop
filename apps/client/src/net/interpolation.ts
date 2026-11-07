@@ -272,7 +272,9 @@ function lerp(a: number, b: number, k: number): number {
 /** Ballistic step for up to MAX_EXTRAPOLATE_TICKS past the newest snapshot, only while the ball is in play. */
 function extrapolate(s: GameSnap, t: number): Ball {
   const ticks = Math.min(Math.max(0, t - s.tick), MAX_EXTRAPOLATE_TICKS);
-  if (ticks === 0 || s.phase !== 'rally' || s.paused) return s.ball;
+  // A ball at rest with no touch yet is waiting for the serve: it hangs still (no gravity).
+  const waitingForServe = s.touches.count === 0 && s.ball.vx === 0 && s.ball.vy === 0;
+  if (ticks === 0 || s.phase !== 'rally' || s.paused || waitingForServe) return s.ball;
   const dt = ticks / TICK_HZ;
   return {
     x: s.ball.x + s.ball.vx * dt,

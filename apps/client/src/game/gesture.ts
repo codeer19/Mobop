@@ -1,5 +1,9 @@
-import { BALL_RADIUS_MM, HIT_RADIUS_FACTOR } from '@mobop/sim';
 import { screenToWorld, type Camera } from './camera.js';
+
+/*
+ * Any touch on the canvas becomes an intent: a tap or a flick. There is no client-side radius filter,
+ * because the whole screen is the player's zone; the server decides whether Bloop was over this phone.
+ */
 
 /** A flick must end within this time after pointerdown. */
 export const FLICK_MAX_MS = 350;
@@ -28,15 +32,14 @@ export type GestureIntent =
  * Converts a finished (pointerup) gesture into an intent. `dpr` = canvas px per CSS px.
  * - travel < FLICK_MIN_PX CSS px: tap at the pointerdown position.
  * - travel >= FLICK_MIN_PX within FLICK_MAX_MS: flick, velocity = displacement / duration in world mm/s.
- * - slower drags: null (ignored).
+ * - slower drags: a tap as well, so no touch is ever silently dropped.
  */
-export function gestureToIntent(down: PointerSample, up: PointerSample, cam: Camera, dpr = 1): GestureIntent | null {
+export function gestureToIntent(down: PointerSample, up: PointerSample, cam: Camera, dpr = 1): GestureIntent {
   const travelCss = Math.hypot(up.x - down.x, up.y - down.y) / dpr;
-  if (travelCss < FLICK_MIN_PX) {
+  if (travelCss < FLICK_MIN_PX || up.t - down.t > FLICK_MAX_MS) {
     const start = screenToWorld(cam, down.x, down.y);
     return { kind: 'tap', touchX: start.x, touchY: start.y };
   }
-  if (up.t - down.t > FLICK_MAX_MS) return null;
   return flickFrom(down, up, cam);
 }
 
@@ -64,25 +67,4 @@ function flickFrom(down: PointerSample, end: PointerSample, cam: Camera): Gestur
     vx: (end.x - down.x) / cam.scale / dt,
     vy: (end.y - down.y) / cam.scale / dt,
   };
-}
-
-/** True when a touch at (x, y) in world mm starts within the sim's hit radius of the ball. */
-export function withinHitRadius(x: number, y: number, ball: { x: number; y: number }): boolean {
-  const reach = HIT_RADIUS_FACTOR * BALL_RADIUS_MM;
-  const dx = x - ball.x;
-  const dy = y - ball.y;
-  return dx * dx + dy * dy <= reach * reach;
-}
-
-/**
- * The finger landed at `touch` while the ball was drawn at `ballAtDown`. By the time the intent is sent
- * the ball is drawn at `ballNow`. Keep the touch's offset from the ball, so the server's hit-radius check
- * (made against the ball at the render tick of sending) judges where the finger hit the ball.
- */
-export function anchorTouchToBall(
-  touch: { x: number; y: number },
-  ballAtDown: { x: number; y: number },
-  ballNow: { x: number; y: number },
-): { x: number; y: number } {
-  return { x: touch.x + (ballNow.x - ballAtDown.x), y: touch.y + (ballNow.y - ballAtDown.y) };
 }

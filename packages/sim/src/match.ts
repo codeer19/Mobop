@@ -12,6 +12,7 @@ import {
   POWER_HIT_SPEED,
   SAD_MOOD_TICKS,
   SERVE_HEIGHT_FRACTION,
+  SERVE_HOLD_TICKS,
   SERVE_TOSS_SPEED,
   SHOCK_HEIGHT_MM,
   SHOCK_SPEED,
@@ -47,6 +48,7 @@ export function createMatch(court: Court, opts: MatchOptions): SimState {
     rng: r.rng,
     phase: 'countdown',
     phaseTicks: COUNTDOWN_TICKS,
+    serveHoldTicks: 0,
     paused: false,
     court,
     ball: servePoint(court, serving),
@@ -66,8 +68,8 @@ export function createMatch(court: Court, opts: MatchOptions): SimState {
 
 /**
  * CONTRACT. Advance exactly one tick (DT). Pure: never mutates `state`, never reads the clock or Math.random.
- * Intents are applied in array order before physics. Invalid intents (wrong phone, too far from the ball,
- * cooldown, wrong phase) are ignored silently. When state.paused or phase === 'matchEnd', returns the
+ * Intents are applied in array order before physics. Invalid intents (ball not over the hitter's phone,
+ * cooldown, wrong phase, the receiving team during the serve hold) are ignored silently. When state.paused or phase === 'matchEnd', returns the
  * same state values with tick unchanged and no events.
  */
 export function step(state: SimState, intents: readonly Intent[]): StepResult {
@@ -98,6 +100,7 @@ export function setPaused(state: SimState, paused: boolean): SimState {
     paused: false,
     phase: 'countdown',
     phaseTicks: COUNTDOWN_TICKS,
+    serveHoldTicks: 0,
     ball: servePoint(state.court, state.serving),
     history: [],
     touches: { team: null, count: 0 },
@@ -159,18 +162,22 @@ function stepPointPause(state: SimState, events: SimEvent[]): SimState {
   return { ...state, phaseTicks: left, mood };
 }
 
-/** The rally starts with a soft upward toss from the serve point (vx = 0, vy = -SERVE_TOSS_SPEED). */
+/**
+ * The rally starts with Bloop waiting at rest at the serve point for SERVE_HOLD_TICKS. A valid hit by
+ * a serving-team player serves; otherwise it is tossed up automatically when the hold runs out.
+ */
 function startRally(state: SimState, events: SimEvent[]): SimState {
   events.push({ type: 'serve', team: state.serving });
   return {
     ...state,
     phase: 'rally',
     phaseTicks: 0,
-    ball: { ...servePoint(state.court, state.serving), vx: 0, vy: -SERVE_TOSS_SPEED },
+    serveHoldTicks: SERVE_HOLD_TICKS,
+    ball: servePoint(state.court, state.serving),
     history: [],
     touches: { team: null, count: 0 },
     lastHitBy: null,
-    mood: 'happy',
+    mood: 'mischievous',
   };
 }
 
@@ -208,12 +215,17 @@ function stepRally(s: SimState, intents: readonly Intent[], events: SimEvent[]):
     mood: s.mood,
   };
   let angry = s.mood === 'angry';
+  /** > 0 while Bloop waits at the serve point. */
+  let hold = s.serveHoldTicks;
 
   for (const intent of intents) {
     if (w.phase !== 'rally') break;
     if (!isValidHit(s, intent, w.cooldownUntil)) continue;
     const rect = s.court.rects.find((r) => r.playerId === intent.playerId)!;
-    const v = hitVelocity(intent, w.ball);
+    // While waiting for the serve, only the serving team can hit; that hit is the serve.
+    if (hold > 0 && rect.team !== s.serving) continue;
+    hold = 0;
+    const v = hitVelocity(intent, w.ball, s.court);
     w.ball = { ...w.ball, vx: v.vx, vy: v.vy };
     w.cooldownUntil[intent.playerId] = cooldownEnd(s.tick);
     w.lastHitBy = intent.playerId;
@@ -233,6 +245,20 @@ function stepRally(s: SimState, intents: readonly Intent[], events: SimEvent[]):
   }
 
   const history = [...s.history, s.ball].slice(-LAG_HISTORY_TICKS);
+
+  if (w.phase === 'rally' && hold > 0) {
+    // Waiting for the serve: Bloop hangs at rest (no gravity) and the match clock is stopped.
+    hold -= 1;
+    if (hold === 0) w.ball = { ...w.ball, vx: 0, vy: -SERVE_TOSS_SPEED };
+    return {
+      ...s,
+      serveHoldTicks: hold,
+      history,
+      cooldownUntil: w.cooldownUntil,
+      mood: 'mischievous',
+      ball: w.ball,
+    };
+  }
 
   if (w.phase === 'rally') {
     const tieSide: -1 | 1 = w.touches.team === 1 ? -1 : 1;
@@ -268,6 +294,7 @@ function stepRally(s: SimState, intents: readonly Intent[], events: SimEvent[]):
     ...s,
     phase: w.phase,
     phaseTicks: w.phaseTicks,
+    serveHoldTicks: 0,
     ball: w.ball,
     history,
     score: w.score,

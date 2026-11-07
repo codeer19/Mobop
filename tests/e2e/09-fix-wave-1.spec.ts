@@ -1,3 +1,4 @@
+import { BALL_RADIUS_MM } from '@mobop/sim';
 import { expect, test, type Page } from '@playwright/test';
 import { assemble, closeAll, newPhones, placeAll, reachGame, readyAndStart, record, sleep, waitFrame, type Phone } from './support/phone.js';
 import { startTrace, stopTrace } from './support/rally.js';
@@ -134,7 +135,7 @@ test('QA-7 the drawn ball stays inside the court (floor and outer walls) on star
     const t0 = Date.now();
     while (Date.now() - t0 < 60_000 && (Date.now() - t0 < 12_000 || phones[0]!.simEvents().filter((e) => e.ev.type === 'floor').length < 3)) await sleep(250);
     const traces = await Promise.all(phones.map(stopTrace));
-    const R = 8;
+    const R = BALL_RADIUS_MM;
     const all = traces.flat();
     const maxSinkMm = Math.max(0, ...all.map((s) => s.y + R - court.floorY));
     const maxWallMm = Math.max(0, ...all.map((s) => Math.max(R - s.x, s.x + R - court.width)));

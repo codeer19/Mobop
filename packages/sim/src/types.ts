@@ -73,6 +73,11 @@ export interface SimState {
   phase: Phase;
   /** Ticks left in the current countdown / point pause (0 during rally / matchEnd). */
   phaseTicks: number;
+  /**
+   * Rally only: ticks left before the automatic serve toss while Bloop waits, at rest, at the serve
+   * point. 0 when not holding (ball in play, or any other phase).
+   */
+  serveHoldTicks: number;
   paused: boolean;
   court: Court;
   ball: Ball;

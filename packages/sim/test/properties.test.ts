@@ -228,6 +228,61 @@ describe('properties', () => {
     console.log('MAX_MM_PER_TICK', maxStep.toFixed(3));
   });
 
+  it('a touch hits exactly when Bloop is over the toucher\'s phone (whatever the touch position)', () => {
+    let tried = 0;
+    fc.assert(
+      fc.property(courtArb, fc.integer(), actionsArb, (court, seed, actions) => {
+        let s = createMatch(court, { seed });
+        for (let i = 0; i < COUNTDOWN_TICKS; i++) s = step(s, []).state;
+        for (const a of actions) {
+          if (s.phase !== 'rally') {
+            s = step(s, []).state;
+            continue;
+          }
+          const rect = court.rects[a.player % court.rects.length]!;
+          const ready = s.cooldownUntil[rect.playerId] === undefined || s.tick >= s.cooldownUntil[rect.playerId]!;
+          const over = s.ball.x >= rect.x && s.ball.x <= rect.x + rect.w && s.ball.y >= -BALL_RADIUS_MM;
+          const allowedTeam = s.serveHoldTicks === 0 || rect.team === s.serving;
+          // touch anywhere on (or off) the hitter's screen
+          const touch = { touchX: rect.x + (a.ox + 16) * (rect.w / 32), touchY: (a.oy + 16) * 5 };
+          const intent: Intent = a.kind === 'tap'
+            ? { kind: 'tap', playerId: rect.playerId, ...touch, renderTick: s.tick }
+            : { kind: 'flick', playerId: rect.playerId, ...touch, vx: a.vx, vy: a.vy, renderTick: s.tick };
+          const r = step(s, a.act ? [intent] : []);
+          if (a.act) {
+            tried++;
+            expect(r.events.some((e) => e.type === 'hit')).toBe(ready && over && allowedTeam);
+          }
+          s = r.state;
+        }
+      }),
+      { numRuns: 40 },
+    );
+    expect(tried).toBeGreaterThan(1000);
+  });
+
+  it('while waiting for the serve Bloop does not move and the clock does not run', () => {
+    fc.assert(
+      fc.property(courtArb, fc.integer(), actionsArb, (court, seed, actions) => {
+        const { states } = play(court, seed, actions);
+        for (let i = 1; i < states.length; i++) {
+          const p = states[i - 1]!;
+          const q = states[i]!;
+          // only real ticks (a paused step is a no-op; a resume re-parks the ball for a countdown)
+          if (q.tick !== p.tick + 1 || p.phase !== 'rally' || p.serveHoldTicks === 0) continue;
+          if (q.phase === 'countdown') continue;
+          if (q.serveHoldTicks > 0) {
+            expect(q.serveHoldTicks).toBe(p.serveHoldTicks - 1);
+            expect(q.ball.x).toBe(p.ball.x);
+            expect(q.ball.y).toBe(p.ball.y);
+            expect(q.clockTicks).toBe(p.clockTicks);
+          }
+        }
+      }),
+      cfg,
+    );
+  });
+
   it('clampHit: speed <= MAX_SPEED and MIN_UP_SPEED <= upward speed <= MAX_UP_SPEED for any input', () => {
     fc.assert(
       fc.property(
