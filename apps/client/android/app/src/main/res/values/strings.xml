@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MOBOP</string>
+    <string name="title_activity_main">MOBOP</string>
+    <string name="package_name">app.mobop.slimevolley</string>
+    <string name="custom_url_scheme">app.mobop.slimevolley</string>
+</resources>
