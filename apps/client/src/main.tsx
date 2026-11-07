@@ -1,7 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App.js';
+import { applyThemeVars } from './ui/theme.js';
 
+applyThemeVars(document.documentElement);
 const root = document.getElementById('root');
 if (!root) throw new Error('#root missing');
 createRoot(root).render(

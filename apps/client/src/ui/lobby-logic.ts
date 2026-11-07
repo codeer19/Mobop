@@ -1,0 +1,87 @@
+import type { RoomPlayer, RoomState } from '@mobop/protocol';
+import type { Team } from '@mobop/sim';
+
+export const MAX_SEATS = 4;
+
+export type StartBlock = 'not_enough_players' | 'player_disconnected' | 'not_all_ready' | 'team_empty' | 'missing_device' | null;
+
+/** Mirrors the server's game:start checks so the button state matches what the server accepts. */
+export function startBlock(room: RoomState): StartBlock {
+  const ps = room.players;
+  if (ps.length < 2) return 'not_enough_players';
+  if (ps.some((p) => !p.connected)) return 'player_disconnected';
+  if (ps.some((p) => !p.ready)) return 'not_all_ready';
+  if (!ps.some((p) => p.team === 0) || !ps.some((p) => p.team === 1)) return 'team_empty';
+  if (ps.some((p) => !p.device)) return 'missing_device';
+  return null;
+}
+
+/** Hint under the lobby button. */
+export function lobbyHint(room: RoomState, meId: string | null): string {
+  const block = startBlock(room);
+  const me = room.players.find((p) => p.id === meId);
+  const host = room.players.find((p) => p.id === room.hostId);
+  switch (block) {
+    case 'not_enough_players':
+      return 'Waiting for a friend to join…';
+    case 'player_disconnected': {
+      const away = room.players.find((p) => !p.connected);
+      return `Waiting for ${away?.name ?? 'a player'} to reconnect…`;
+    }
+    case 'not_all_ready': {
+      const waiting = room.players.filter((p) => !p.ready);
+      if (waiting.length === 1 && waiting[0]!.id === meId) return 'Tap READY when you are set!';
+      const others = waiting.filter((p) => p.id !== meId);
+      const first = others[0] ?? waiting[0]!;
+      return others.length > 1 ? `Waiting for ${others.length} players to get ready…` : `Waiting for ${first.name} to get ready…`;
+    }
+    case 'team_empty':
+      return 'Both teams need a player. Tap a team chip to switch.';
+    case 'missing_device':
+      return 'Measuring screens…';
+    default:
+      return me && me.id === room.hostId ? 'Everyone is ready!' : `Waiting for ${host?.name ?? 'the host'} to start…`;
+  }
+}
+
+export function readyCount(room: RoomState): number {
+  return room.players.filter((p) => p.ready).length;
+}
+
+/** Players sorted for the lobby list (left-to-right slot order). */
+export function playersInSlotOrder(room: RoomState): RoomPlayer[] {
+  return [...room.players].sort((a, b) => a.slot - b.slot);
+}
+
+export function otherTeam(t: Team): Team {
+  return t === 0 ? 1 : 0;
+}
+
+export function teamName(t: Team): 'Coral' | 'Cyan' {
+  return t === 0 ? 'Coral' : 'Cyan';
+}
+
+/** Lobby toasts: who joined and who left between two room states. */
+export function rosterChanges(prev: RoomState | null, next: RoomState): { joined: RoomPlayer[]; left: RoomPlayer[] } {
+  if (!prev || prev.code !== next.code) return { joined: [], left: [] };
+  const before = new Map(prev.players.map((p) => [p.id, p]));
+  const after = new Map(next.players.map((p) => [p.id, p]));
+  return {
+    joined: next.players.filter((p) => !before.has(p.id)),
+    left: prev.players.filter((p) => !after.has(p.id)),
+  };
+}
+
+export type Outcome = 'win' | 'lose';
+
+/** Win/lose from the final winner and the local player's team (null winner: compare the score). */
+export function outcomeFor(winner: Team | null, score: readonly [number, number], myTeam: Team): Outcome {
+  const w: Team | null = winner ?? (score[0] === score[1] ? null : score[0] > score[1] ? 0 : 1);
+  return w === myTeam ? 'win' : 'lose';
+}
+
+/** "1:42" from sim clock ticks (60 Hz), rounded up so 0:00 shows only at the end. */
+export function formatClock(clockTicks: number): string {
+  const s = Math.max(0, Math.ceil(clockTicks / 60));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
