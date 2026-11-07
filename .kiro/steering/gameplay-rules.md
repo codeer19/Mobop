@@ -25,9 +25,9 @@ inclusion: always
 - A team may touch Bloop at most **3 times** before it crosses the net. A 4th touch is a fault.
 - A point goes to the other team when Bloop:
   - touches the floor on your side,
-  - leaves the outer edge of the court after your team touched it last,
   - or you commit a 4-touch fault.
-- Bloop bounces off the net and the side walls of the outermost phones. The sky has no ceiling. Bloop always falls back.
+- Bloop bounces off the net and the outer side walls of the court (the far edges of the outermost phones), so it can never go out. The sky has no ceiling. Bloop always falls back.
+- Bloop can be hit only while its centre is over the hitter's own screen, not while it is in the gap between phones.
 
 ## Match
 - Rally scoring. **First to 7**, win by 2, hard cap at 11.

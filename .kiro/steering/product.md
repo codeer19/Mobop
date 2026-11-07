@@ -28,11 +28,13 @@ Two teams share a volleyball court that spans 2–4 phones. The ball is Bloop, a
 - Sessions start from cold: nobody has an account. Join by QR code or 4-letter room code.
 
 ## Milestone gate (mandatory)
-1. **M1 – Visual identity and asset pack** (current). Output lives in `design-preview/` only.
-2. **User approval** of M1. Silence, a finished Figma file, or a completed task is **not** approval.
-3. **M2+** – gameplay, networking, Android build. Only approved assets may be moved into production asset folders.
+1. **M1 – Visual identity and asset pack.** Done. Output is in `design-preview/`.
+2. **User approval of M1.** ✅ **Approved by the user on 2026-11-07** ("the art is approved"). This covers visual direction v1, i.e. every asset in `design-preview/` as of commit `8b7ab45`.
+3. **M2+ (current)** – gameplay, networking, Android build. Only approved assets may be moved into production asset folders.
 
-Until the user explicitly approves the visual direction, no agent may import anything from `design-preview/` into application code or start gameplay, networking or Android work.
+Rules that still apply:
+- Application code imports assets only from `apps/client/src/assets/` (via `manifest.ts`), never from `design-preview/` directly.
+- Any new or changed art (a new pose, a new screen, a redesign) is a new proposal. It goes into `design-preview/` and needs explicit user approval before it ships. Silence or a finished task is not approval.
 
 ## Brand
 - Inspiration benchmark: BubbleGames (clean cartoon art, chunky rounded UI, phones-as-board). **Never copy** its logo, characters, layouts or artwork.

@@ -9,19 +9,47 @@ See the steering files `architecture.md`, `technology.md`, `gameplay-rules.md` a
 - Bloop radius: 8 mm, which is about 45 px on a 390 px-wide, 70 mm phone.
 
 ## Simulation (`packages/sim`)
-```ts
-interface SimState { tick: number; rng: number; phase: Phase; ball: Ball; touches: { team: Team; count: number };
-  score: [number, number]; clockMs: number; lastHit?: { player: string; tick: number }; }
-step(state, inputs: Intent[], dt = 1/60): { state; events: SimEvent[] }
-```
+The contract is `packages/sim/src/types.ts` plus the signatures in `court.ts` and `match.ts`. Constants are in `constants.ts`.
+- `buildCourt(slots, {gapMm})`, `createMatch(court, {seed})`, `step(state, intents) → {state, events}`, `setPaused(state, bool)`, `sideOf`, `rectAt`.
 - Gravity: 2600 mm/s². Air drag: 0.12/s. Restitution: 0.72 against walls and the net. A floor hit ends the rally (no bounce).
-- Hit impulse: `v = clamp(flickVec × k, maxV = 2100 mm/s)`, with a minimum upward component of 600 mm/s so every hit lifts Bloop.
-- Continuous collision: the circle sweeps against the net capsule, so Bloop cannot tunnel through the net.
-- Events (`hit`, `wall`, `net`, `cross`, `point`, `fault`, `matchEnd`) drive FX and sounds on clients.
+- Hit impulse: `v = clamp(flickVec × k, maxV = 2100 mm/s)`, with a minimum upward component of 600 mm/s so every hit lifts Bloop. A tap gives `vy = −1500` and keeps 30% of `vx`.
+- A hit is valid only if: phase is `rally`; the ball centre is over the hitter's own rect, not a gap; the touch start is within 1.6 R of the ball's position at `renderTick`, clamped to the last 9 ticks of history; and the player's cooldown has passed.
+- Touch counting: a hit by the team that does not own the current possession resets the count to 1 for the hitter's team. Crossing the net resets the possession (`team = null`). A 4th touch by the same team is a fault, and the point goes to the other team.
+- Continuous collision: the circle sweeps against the net capsule (a vertical segment from `netTopY` to `floorY` with radius `netHalfWidth`), so Bloop cannot tunnel through the net. The outer court edges are walls. The sky has no ceiling.
+- Clock: it counts down only during `rally`. At 0, if the scores differ the match ends immediately; if they are tied, `goldenPoint` turns on and the next point wins.
+- Serve: Bloop is parked at rest above the middle of the serving team's half, at `y = SERVE_HEIGHT_FRACTION × height`, and drops when the rally starts. The team that lost the last point serves.
+- Mood: `shocked` when falling faster than 1200 mm/s within 45 mm of the floor, `angry` for 0.5 s after a power hit (1700 mm/s or more), `excited` during the point pause for the scoring side, `sad` during the point pause right after a floor hit, `mischievous` while waiting to serve, otherwise `happy`.
 
-## Protocol (`packages/protocol`)
-- Client → server: `join{code,name,seatToken?}`, `layout{widthMm,heightMm,pxPerMm}`, `ready{bool}`, `start`, `flick{dx,dy,renderTick}`, `tap{renderTick}`, `rematch`.
-- Server → client: `room{players,hostId,phase}`, `boardLayout{rects}`, `snap{tick,ball,score,clockMs,touches}` at 30 Hz, `event{...}`, `error{code}`.
+## Protocol (`packages/protocol`, Socket.IO event names)
+All payloads are validated with zod on both ends. Invalid payloads are dropped and logged.
+
+Client → server:
+| Event | Payload | Notes |
+|---|---|---|
+| `room:create` | `{ name }` | ack `{ ok, code, seatToken, playerId }` |
+| `room:join` | `{ code, name, seatToken? }` | ack `{ ok, seatToken, playerId } \| { ok:false, error:'not_found'\|'full'\|'in_game' }`. Using a seatToken reclaims the held seat. |
+| `room:leave` | `{}` | |
+| `player:device` | `{ widthMm, heightMm, pxPerMm }` | Physical screen size, sent on join and on resize |
+| `player:ready` | `{ ready }` | |
+| `player:team` | `{ team }` | Optional manual team switch in the lobby |
+| `game:start` | `{}` | Host only. Needs ≥2 players, all ready, and both teams non-empty |
+| `game:placed` | `{}` | The player confirmed their phone position (arrange screen). The match starts when everyone has. |
+| `input:flick` | `{ touchX, touchY, vx, vy, renderTick }` | World mm and mm/s |
+| `input:tap` | `{ touchX, touchY, renderTick }` | |
+| `game:rematch` | `{}` | Rematch vote. Starts when all players vote. |
+| `clock:ping` | `{ t0 }` | ack `{ t0, serverTime, tick }` for clock sync |
+
+Server → client:
+| Event | Payload |
+|---|---|
+| `room:state` | `{ code, phase: 'lobby'\|'arranging'\|'playing'\|'results', hostId, players: [{ id, name, team, ready, connected, placed, slot, avatar, device? }], rematchVotes: string[] }` |
+| `game:layout` | `{ court: Court }`, sent when arranging starts |
+| `game:snap` | `{ tick, serverTime, phase, phaseTicks, paused, ball, score, serving, touches, clockTicks, goldenPoint, winner, mood }` at 30 Hz |
+| `game:events` | `{ tick, events: SimEvent[] }`, sent the same tick they happen |
+| `game:paused` | `{ paused, waitingFor: string[], secondsLeft }` |
+| `error` | `{ code, message }` |
+
+Avatars are assigned in join order: pip, splash, jam, zest. The host is Bloop-agnostic, and Bloop is always the ball. Teams auto-balance on join (alternating coral, cyan). Slots are left-to-right with coral first.
 
 ## Client
 - React routes: `/` menu, `/room/:code` lobby, `/arrange`, `/play` game canvas, `/results`.

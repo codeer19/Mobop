@@ -10,7 +10,7 @@
   - [x] 2.5 UI components and five screen designs at 390×844
   - [x] 2.6 Contact sheet and previews
   - [ ] 2.7 Figma file (blocked: the user must sign in to the Figma MCP server; see docs/figma.md)
-- [ ] 3. **USER APPROVAL OF M1** (blocking gate; nothing below starts before it)
+- [x] 3. **USER APPROVAL OF M1** (approved 2026-11-07, visual direction v1 at commit 8b7ab45)
 
 ## M2 Simulation (game-engineer)
 - [ ] 4. Scaffold the npm workspaces monorepo, TS config, Vitest

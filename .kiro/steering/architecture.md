@@ -21,12 +21,14 @@ phones (Phaser renderers)  ── input ──▶  server room (packages/sim @ 6
 - The server time-stamps inputs. A flick is valid if Bloop was inside the player's hit zone at the client's render time, with a lag compensation cap of 150 ms.
 
 ## Layers and allowed dependencies
+Arrows point from a package to the packages that depend on it.
 ```
-packages/protocol  ← packages/sim  ← apps/server
+packages/sim (no dependencies)  ← packages/protocol (imports sim types)  ← apps/server
 packages/protocol  ← apps/client/net  ← apps/client/game (Phaser)  ← apps/client/ui (React)
-packages/sim       ← apps/client/game (types and constants only)
+packages/sim       ← apps/client/game (types, constants, buildCourt only)
 ```
-- `packages/sim` cannot import Phaser, React, the DOM or Socket.IO.
+- `packages/sim` has no runtime dependencies and cannot import Phaser, React, the DOM or Socket.IO.
+- The contract for `packages/sim` is `packages/sim/src/types.ts`. Changing it requires the orchestrator.
 - Phaser scenes receive state through a `GameStateSource` interface and never import socket code.
 - React owns screens and routing. Phaser is mounted inside one `<GameCanvas>` component.
 

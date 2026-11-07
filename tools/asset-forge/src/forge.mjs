@@ -270,8 +270,13 @@ await emitPngOnly('previews/contact-sheet', doc(CT.w, CT.h, ct), CT.w);
 // ======================= INDEX =======================
 const groups = {};
 for (const f of written) (groups[f.file.split('/')[0]] ??= []).push(f);
-let md = '# design-preview — proposed MOBOP / Slime Volley assets\n\n' +
-  '> **Status: PROPOSAL, awaiting user approval.** Nothing in this folder may be imported by application code.\n' +
+// Approval record. Visual direction v1 was approved by the user on 2026-11-07 (commit 8b7ab45).
+// If you change the art, set APPROVED = false and get explicit user approval again.
+const APPROVED = { approved: true, on: '2026-11-07', commit: '8b7ab45' };
+let md = '# design-preview: MOBOP / Slime Volley assets\n\n' +
+  (APPROVED.approved
+    ? `> **Status: APPROVED by the user on ${APPROVED.on} (visual direction v1, commit ${APPROVED.commit}).** App code still imports only the copies in \`apps/client/src/assets/\`.\n`
+    : '> **Status: PROPOSAL, awaiting user approval.** Nothing in this folder may be imported by application code.\n') +
   '> Regenerate with `npm run forge` in `tools/asset-forge`.\n\n';
 for (const [g, files] of Object.entries(groups)) {
   md += `## ${g}\n\n| File | Format | Size |\n|---|---|---|\n`;
@@ -279,5 +284,5 @@ for (const [g, files] of Object.entries(groups)) {
   md += '\n';
 }
 await writeFile(path.join(OUT, 'README.md'), md);
-await writeFile(path.join(OUT, 'manifest.json'), JSON.stringify({ status: 'proposed', approved: false, generated: new Date().toISOString(), files: written }, null, 2));
+await writeFile(path.join(OUT, 'manifest.json'), JSON.stringify({ status: APPROVED.approved ? 'approved' : 'proposed', approved: APPROVED.approved, approvedOn: APPROVED.on, approvedCommit: APPROVED.commit, generated: new Date().toISOString(), files: written }, null, 2));
 console.log(`forged ${written.length} files`);
