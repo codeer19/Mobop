@@ -69,6 +69,15 @@ export const S2C = {
   error: 'error',
 } as const;
 
+/**
+ * Automatic teams by player count (gameplay-rules.md v2), indexed by join order (host first).
+ * 0 = Coral (left), 1 = Cyan (right). 1 player: Coral. 2: 1v1. 3: 1v2. 4: 2v2.
+ */
+export function autoTeam(joinIndex: number, count: number): 0 | 1 {
+  if (count <= 1) return 0;
+  return joinIndex < Math.floor(count / 2) ? 0 : 1;
+}
+
 export type ClientEventName = (typeof C2S)[keyof typeof C2S];
 export type ServerEventName = (typeof S2C)[keyof typeof S2C];
 
@@ -81,6 +90,8 @@ export const ERROR_CODES = [
   'not_enough_players',
   'not_all_ready',
   'team_empty',
+  /** v2: teams are assigned automatically from the player count; `player:team` is always rejected. */
+  'teams_auto',
   'missing_device',
   'player_disconnected',
   'sim_error',

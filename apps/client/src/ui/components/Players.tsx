@@ -37,22 +37,9 @@ export function ReadyBadge({ ready }: { ready: boolean }) {
   );
 }
 
-export interface TeamChipProps {
-  team: Team;
-  onClick?: () => void;
-  disabled?: boolean;
-}
-
-/** CORAL / CYAN chip. Tappable on your own row to switch team. */
-export function TeamChip({ team, onClick, disabled }: TeamChipProps) {
-  const label = team === 0 ? 'CORAL' : 'CYAN';
-  if (!onClick) return <span className={`team-chip team-chip--${teamKey(team)}`}>{label}</span>;
-  // The 70 x 24 chip sits inside an invisible 82 x 56 button (touch target), drawn exactly where the bare chip is.
-  return (
-    <button type="button" className="team-chip-hit" onClick={onClick} disabled={disabled} aria-label={`Team ${label}, tap to switch`} data-testid="team-chip">
-      <span className={`team-chip team-chip--${teamKey(team)}`}>{label}</span>
-    </button>
-  );
+/** CORAL / CYAN chip. Teams are automatic in v2 (server rejects player:team), so it is never tappable. */
+export function TeamChip({ team }: { team: Team }) {
+  return <span className={`team-chip team-chip--${teamKey(team)}`}>{team === 0 ? 'CORAL' : 'CYAN'}</span>;
 }
 
 export interface PlayerRowProps {
@@ -63,13 +50,12 @@ export interface PlayerRowProps {
   host: boolean;
   you: boolean;
   connected?: boolean;
-  onTeamClick?: () => void;
   onReadyClick?: () => void;
   disabled?: boolean;
 }
 
 /** Lobby player row (68 px): team stripe, avatar, name, YOU tag, host crown, team chip, ready state. */
-export function PlayerRow({ name, avatar, team, ready, host, you, connected = true, onTeamClick, onReadyClick, disabled }: PlayerRowProps) {
+export function PlayerRow({ name, avatar, team, ready, host, you, connected = true, onReadyClick, disabled }: PlayerRowProps) {
   const state = !connected ? 'Away' : ready ? 'Ready' : 'Waiting';
   return (
     <div className={`player-row${you ? ' player-row--you' : ''}`} data-testid="player-row">
@@ -83,7 +69,7 @@ export function PlayerRow({ name, avatar, team, ready, host, you, connected = tr
         {host ? <Icon name="crown" size={18} color="sunny-500" className="player-row__crown" /> : null}
       </span>
       <span className="player-row__chip">
-        <TeamChip team={team} {...(onTeamClick ? { onClick: onTeamClick } : {})} disabled={disabled} />
+        <TeamChip team={team} />
       </span>
       <span className={`player-row__state${ready ? '' : ' player-row__state--dim'}`}>{state}</span>
       {onReadyClick ? (

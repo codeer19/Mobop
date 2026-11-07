@@ -2,15 +2,20 @@ import type { RoomState } from '@mobop/protocol';
 import { ASSETS } from '../../assets/manifest.js';
 import { Button, IconButton } from '../components/Button.js';
 import { CodeTiles, QrCard } from '../components/Code.js';
+import { CourtRow } from '../components/CourtRow.js';
 import { Box, Title, UiText } from '../components/Layout.js';
 import { EmptySeat, PlayerRow } from '../components/Players.js';
 import { Panel } from '../components/Surfaces.js';
 import { Stage } from '../components/Stage.js';
 import { joinLinkFor } from '../../net/index.js';
-import { MAX_SEATS, lobbyHint, otherTeam, playersInSlotOrder, readyCount, startBlock } from '../lobby-logic.js';
+import { MAX_SEATS, courtDiagram, lobbyHint, matchFormat, playersInSlotOrder, readyCount, startBlock } from '../lobby-logic.js';
 import { SCREEN } from '../tokens.js';
 
 const W = SCREEN.width;
+/** v2: the room panel grows by 24 px for the court row; the list below moves down and packs rows 2 px tighter. */
+const PANEL_H = 220;
+const LIST_TOP = 384;
+const ROW_PITCH = 78;
 
 export interface LobbyScreenProps {
   room: RoomState;
@@ -20,12 +25,14 @@ export interface LobbyScreenProps {
   onLeave: () => void;
   onShare: () => void;
   onReady: (ready: boolean) => void;
-  onTeam: (team: 0 | 1) => void;
   onStart: () => void;
 }
 
-/** Approved screen 03: room code + QR, player list with empty seats, START GAME (host). */
-export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onTeam, onStart }: LobbyScreenProps) {
+/**
+ * Lobby (approved screen 03, v2 change): room code + QR, the automatic teams as a phone-row diagram
+ * with the match format, player list with empty seats, START GAME (host). Teams are not switchable.
+ */
+export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onStart }: LobbyScreenProps) {
   const x = 20;
   const w = W - 40;
   const players = playersInSlotOrder(room);
@@ -33,6 +40,7 @@ export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onT
   const isHost = meId === room.hostId;
   const canStart = startBlock(room) === null;
   const seats = Array.from({ length: MAX_SEATS }, (_, i) => players[i] ?? null);
+  const format = matchFormat(room.players);
 
   let action;
   if (me && !me.ready) {
@@ -67,32 +75,35 @@ export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onT
         <IconButton icon="share" size={52} ariaLabel="Share room link" onClick={onShare} />
       </Box>
 
-      <Panel style={{ position: 'absolute', left: x, top: 128, width: w, height: 196 }}>
+      <Panel style={{ position: 'absolute', left: x, top: 128, width: w, height: PANEL_H }}>
         <UiText x={22 - 3} y={162 - 128 - 3} size={14} weight={900} color="grape-500" ls={1.5}>
           ROOM CODE
         </UiText>
         <Box x={20 - 3} y={180 - 128 - 3}>
           <CodeTiles code={room.code} width={40} height={54} gap={6} />
         </Box>
-        <UiText x={22 - 3} y={270 - 128 - 3} size={15} opacity={0.75}>
-          Scan the code, or type
+        <UiText x={22 - 3} y={262 - 128 - 3} size={14} weight={900} color="grape-500" ls={1.5} testId="lobby-format">
+          {format ? `TEAMS · ${format}` : 'TEAMS'}
         </UiText>
-        <UiText x={22 - 3} y={290 - 128 - 3} size={15} opacity={0.75}>
-          it in Join Room.
+        <Box x={22 - 3} y={272 - 128 - 3}>
+          <CourtRow diagram={courtDiagram(room, meId)} />
+        </Box>
+        <UiText x={22 - 3} y={338 - 128 - 3} size={15} opacity={0.75}>
+          Scan the code, or type it in Join Room.
         </UiText>
         <Box x={w - 140 - 3} y={146 - 128 - 3}>
           <QrCard text={joinLinkFor(room.code)} size={126} />
         </Box>
       </Panel>
 
-      <UiText x={x + 4} y={356} size={14} weight={900} color="cream-50" ls={1.5}>
+      <UiText x={x + 4} y={LIST_TOP - 12} size={14} weight={900} color="cream-50" ls={1.5}>
         PLAYERS
       </UiText>
-      <UiText x={x + w - 4} y={356} size={15} weight={900} color="lilac-300" anchor="end" testId="lobby-count">
+      <UiText x={x + w - 4} y={LIST_TOP - 12} size={15} weight={900} color="lilac-300" anchor="end" testId="lobby-count">
         {`${room.players.length} / ${MAX_SEATS} · ${readyCount(room)} ready`}
       </UiText>
       {seats.map((p, i) => (
-        <Box key={p?.id ?? `empty-${i}`} x={x} y={368 + i * 80} w={w}>
+        <Box key={p?.id ?? `empty-${i}`} x={x} y={LIST_TOP + i * ROW_PITCH} w={w}>
           {p ? (
             <PlayerRow
               name={p.name}
@@ -103,7 +114,7 @@ export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onT
               you={p.id === meId}
               connected={p.connected}
               disabled={!online}
-              {...(p.id === meId ? { onTeamClick: () => onTeam(otherTeam(p.team)), onReadyClick: () => onReady(!p.ready) } : {})}
+              {...(p.id === meId ? { onReadyClick: () => onReady(!p.ready) } : {})}
             />
           ) : (
             <EmptySeat />

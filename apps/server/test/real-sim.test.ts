@@ -57,8 +57,15 @@ describe('real sim end-to-end', () => {
     const first = await A.waitFor('game:snap');
     expect(gameSnapSchema.parse(first)).toEqual(first);
     expect(first.score).toEqual([0, 0]);
+    // v2: one slime per player in court order, 1v1 = Coral (host) | Cyan.
+    expect(first.players.map((p) => [p.id, p.team])).toEqual([
+      [created.playerId, 0],
+      [joined.ok ? joined.playerId : '', 1],
+    ]);
+    expect(Number.isFinite(first.ballAngle)).toBe(true);
 
-    // Countdown is COUNTDOWN_TICKS; then Bloop drops from serve height and, untouched, hits the floor.
+    // Countdown is COUNTDOWN_TICKS; then the ball hangs at the serve point, drops and, untouched,
+    // hits the floor (or bounces off an idle slime first).
     const rally = await A.waitFor('game:snap', (s) => s.phase === 'rally', ((COUNTDOWN_TICKS / TICK_HZ) + 2) * 1000);
     expect(rally.tick).toBeGreaterThanOrEqual(COUNTDOWN_TICKS);
 

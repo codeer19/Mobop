@@ -5,9 +5,9 @@
  * The client renders INTERP_DELAY_TICKS (100 ms) behind its estimate of the server tick, so there
  * is normally a snapshot on each side of the render tick to interpolate between.
  */
-import { BALL_RADIUS_MM, GRAVITY, TICK_HZ, type Ball, type Court, type SimEvent } from '@mobop/sim';
-import type { GameSnap } from '@mobop/protocol';
-import type { RenderFrame, TimedEvent } from './contract.js';
+import { BALL_RADIUS_MM, GRAVITY, PLAYER_RADIUS_MM, TICK_HZ, type Ball, type Court, type SimEvent } from '@mobop/sim';
+import type { GameSnap, SnapPlayer } from '@mobop/protocol';
+import type { RenderFrame, RenderPlayer, TimedEvent } from './contract.js';
 
 /** 6 ticks = 100 ms at 60 Hz. */
 export const INTERP_DELAY_TICKS = 6;
@@ -124,7 +124,7 @@ export class SnapshotInterpolator {
   latest(): RenderFrame | null {
     const newest = this.snaps.at(-1)?.snap;
     if (!newest) return null;
-    const frame = this.toFrame(newest, newest.tick, newest.ball);
+    const frame = this.toFrame(newest, newest.tick);
     const later = this.outcomes.filter((o) => o.tick > newest.tick).sort((a, b) => a.tick - b.tick);
     for (const { event } of later) {
       if (event.type === 'point') {
@@ -196,32 +196,40 @@ export class SnapshotInterpolator {
         break;
       }
     }
-    if (ai < 0) return this.toFrame(first.snap, t, first.snap.ball); // before the buffer: hold the oldest
+    if (ai < 0) return this.toFrame(first.snap, t); // before the buffer: hold the oldest
     const a = (this.snaps[ai] as Entry).snap;
     const bEntry = this.snaps[ai + 1];
-    if (!bEntry) return this.toFrame(a, t, extrapolate(a, t));
+    // Past the newest snapshot: the ball is extrapolated; slimes and the ball angle hold.
+    if (!bEntry) return this.toFrame(a, t, { ball: extrapolate(a, t) });
     const b = bEntry.snap;
+    const k = (t - a.tick) / (b.tick - a.tick);
 
+    // A serve resets the ball and every slime to their start spots: snap at the serve tick.
     const serve = this.serveTicks.find((s) => s > a.tick && s <= b.tick);
+    if (serve !== undefined) return this.toFrame(t >= serve ? b : a, t);
+
     let ball: Ball;
-    if (serve !== undefined) {
-      ball = t >= serve ? b.ball : a.ball;
-    } else if (Math.hypot(b.ball.x - a.ball.x, b.ball.y - a.ball.y) > SNAP_DISTANCE_MM) {
-      ball = (t - a.tick) / (b.tick - a.tick) < 0.5 ? a.ball : b.ball;
+    let ballAngle: number;
+    if (Math.hypot(b.ball.x - a.ball.x, b.ball.y - a.ball.y) > SNAP_DISTANCE_MM) {
+      const near = k < 0.5 ? a : b;
+      ball = near.ball;
+      ballAngle = near.ballAngle;
     } else {
-      const k = (t - a.tick) / (b.tick - a.tick);
       ball = {
         x: lerp(a.ball.x, b.ball.x, k),
         y: lerp(a.ball.y, b.ball.y, k),
         vx: lerp(a.ball.vx, b.ball.vx, k),
         vy: lerp(a.ball.vy, b.ball.vy, k),
       };
+      ballAngle = lerpAngle(a.ballAngle, b.ballAngle, k);
     }
-    return this.toFrame(a, t, ball);
+    return this.toFrame(a, t, { ball, ballAngle, players: interpolatePlayers(a.players, b.players, k) });
   }
 
-  private toFrame(s: GameSnap, tick: number, ball: Ball): RenderFrame {
-    return snapToFrame(s, tick, clampBallToCourt(ball, this.court));
+  /** Frame from snapshot `s`; `over` replaces the moving parts (ball, angle, slimes) with interpolated ones. */
+  private toFrame(s: GameSnap, tick: number, over: Partial<Pick<RenderFrame, 'ball' | 'ballAngle' | 'players'>> = {}): RenderFrame {
+    const players = (over.players ?? s.players).map((p) => clampPlayerToCourt(p, this.court));
+    return snapToFrame(s, tick, clampBallToCourt(over.ball ?? s.ball, this.court), over.ballAngle ?? s.ballAngle, players);
   }
 
   private flushPending(): void {
@@ -297,10 +305,49 @@ export function clampBallToCourt(ball: Ball, court: Court | null): Ball {
   return x === ball.x && y === ball.y ? ball : { ...ball, x, y };
 }
 
-function snapToFrame(s: GameSnap, tick: number, ball: Ball): RenderFrame {
+/** Shortest-arc interpolation between two angles in radians (the result is not wrapped). */
+export function lerpAngle(a: number, b: number, k: number): number {
+  const d = Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  return a + d * k;
+}
+
+/**
+ * Slimes in snapshot `a` moved toward their state in `b` by k (position and velocity lerp; onGround,
+ * facing and swinging from the older snapshot, like every discrete field). A slime missing from `b`
+ * holds; a jump over SNAP_DISTANCE_MM (reset to the start spot) snaps at the midpoint.
+ */
+export function interpolatePlayers(a: readonly SnapPlayer[], b: readonly SnapPlayer[], k: number): RenderPlayer[] {
+  return a.map((pa) => {
+    const pb = b.find((p) => p.id === pa.id);
+    if (!pb) return toRenderPlayer(pa);
+    if (Math.hypot(pb.x - pa.x, pb.y - pa.y) > SNAP_DISTANCE_MM) return toRenderPlayer(k < 0.5 ? pa : pb);
+    return {
+      ...toRenderPlayer(pa),
+      x: lerp(pa.x, pb.x, k),
+      y: lerp(pa.y, pb.y, k),
+      vx: lerp(pa.vx, pb.vx, k),
+      vy: lerp(pa.vy, pb.vy, k),
+    };
+  });
+}
+
+function toRenderPlayer(p: SnapPlayer): RenderPlayer {
+  return { id: p.id, team: p.team, x: p.x, y: p.y, vx: p.vx, vy: p.vy, onGround: p.onGround, facing: p.facing, swinging: p.swinging };
+}
+
+/** Keep the drawn slime's centre at most PLAYER_RADIUS_MM above the floor surface (no other clamping). */
+export function clampPlayerToCourt(p: RenderPlayer, court: Court | null): RenderPlayer {
+  if (!court) return p;
+  const maxY = court.floorY - PLAYER_RADIUS_MM;
+  return p.y > maxY ? { ...p, y: maxY } : p;
+}
+
+function snapToFrame(s: GameSnap, tick: number, ball: Ball, ballAngle: number, players: RenderPlayer[]): RenderFrame {
   return {
     tick,
     ball: { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy },
+    ballAngle,
+    players: players.map((p) => ({ ...p })),
     phase: s.phase,
     phaseTicks: phaseTicksAt(s, tick),
     paused: s.paused,

@@ -1,8 +1,8 @@
 /** QA-10: HOLD_MS / POINTS_TO_WIN / MATCH_SECONDS env overrides and their plumbing into createMatch. */
 import { afterAll, describe, expect, it } from 'vitest';
-import { MATCH_SECONDS, TICK_HZ, type MatchOptions } from '@mobop/sim';
+import { POINTS_TO_WIN, TICK_HZ, type MatchOptions } from '@mobop/sim';
 import { cryptoRandom, realSim, silentLogger, type SimApi } from '../src/deps.js';
-import { parseEnvOverrides } from '../src/env-config.js';
+import { matchConfig, parseEnvOverrides } from '../src/env-config.js';
 import { startGameServer, type GameServer } from '../src/game-server.js';
 import { Room, type MatchOverrides } from '../src/room.js';
 import { createFakeSim } from './helpers/fake-sim.js';
@@ -84,6 +84,17 @@ function playRoom(match?: MatchOverrides): MatchOptions[] {
   return calls;
 }
 
+describe('matchConfig (server defaults, v2 rules)', () => {
+  it('defaults to the sim POINTS_TO_WIN and no time limit', () => {
+    expect(matchConfig({})).toEqual({ pointsToWin: POINTS_TO_WIN });
+    expect(POINTS_TO_WIN).toBe(5);
+  });
+  it('uses the env overrides when set', () => {
+    expect(matchConfig({ match: { pointsToWin: 3 } })).toEqual({ pointsToWin: 3 });
+    expect(matchConfig({ match: { matchSeconds: 60 } })).toEqual({ pointsToWin: POINTS_TO_WIN, matchSeconds: 60 });
+  });
+});
+
 describe('match overrides reach createMatch', () => {
   it('passes only the seed by default (sim defaults apply)', () => {
     const calls = playRoom();
@@ -140,6 +151,5 @@ describe('startGameServer({ match }) with the real sim', () => {
     B.socket.emit('game:placed');
     const snap = await A.waitFor('game:snap');
     expect(snap.clockTicks).toBe(20 * TICK_HZ);
-    expect(snap.clockTicks).not.toBe(MATCH_SECONDS * TICK_HZ);
   });
 });

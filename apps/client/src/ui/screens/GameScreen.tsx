@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { GamePaused, RoomPlayer } from '@mobop/protocol';
-import type { Team } from '@mobop/sim';
+import { POINTS_TO_WIN, type Team } from '@mobop/sim';
 import type { GameStateSource, RenderFrame, TimedEvent } from '../../net/contract.js';
-import { ASSETS } from '../../assets/manifest.js';
+import { ASSETS, type AvatarId } from '../../assets/manifest.js';
 import { GameCanvas } from '../../game/GameCanvas.js';
 import { makeCamera } from '../../game/camera.js';
-import { netEdge } from '../../game/court-art.js';
-import { playPrompt } from '../../game/play-state.js';
-import { ScorePill, TIMER_PILL_WIDTH, TimerPill, TouchPips } from '../components/Hud.js';
-import { PlayPrompt } from '../components/PlayPrompt.js';
+import { GOAL_PILL_WIDTH, GoalPill, ScorePill } from '../components/Hud.js';
 import { Box, Title, UiText } from '../components/Layout.js';
 import { Banner, BANNER_PAD, Panel, teamBannerTone } from '../components/Surfaces.js';
 import { hudFromEvents } from '../hud-logic.js';
-import { formatClock, namePillText, pauseDeadline, secondsUntil, teamName } from '../lobby-logic.js';
+import { avatarMap, namePillText, pauseDeadline, secondsUntil, teamName } from '../lobby-logic.js';
 import { SCREEN } from '../tokens.js';
 
 const W = SCREEN.width;
@@ -33,6 +30,10 @@ export interface GameScreenProps {
   roomCode?: string;
   /** Called on matchEnd (and with the last frame as a fallback). */
   onResult?: (r: MatchResult) => void;
+  /** Target score for the FIRST TO N pill (default POINTS_TO_WIN). */
+  pointsToWin?: number;
+  /** Slime avatar per player id when there is no room roster (practice). */
+  avatars?: Readonly<Record<string, AvatarId>>;
 }
 
 function useViewport(): { w: number; h: number } {
@@ -45,8 +46,8 @@ function useViewport(): { w: number; h: number } {
   return v;
 }
 
-/** The gameplay screen: Phaser court + React HUD overlay (approved screens 05 and 06). */
-export function GameScreen({ source, myName, players, paused, roomCode, onResult }: GameScreenProps) {
+/** The gameplay screen: Phaser court + React HUD overlay (v2 gameplay mock: score pills and FIRST TO N). */
+export function GameScreen({ source, myName, players, paused, roomCode, onResult, pointsToWin = POINTS_TO_WIN, avatars }: GameScreenProps) {
   const [frame, setFrame] = useState<RenderFrame | null>(null);
   /** Last released point event: drives the banner and the score until the polled frame catches up (QA-11). */
   const [point, setPoint] = useState<{ scorer: Team; tick: number; score: [number, number] } | null>(null);
@@ -77,8 +78,6 @@ export function GameScreen({ source, myName, players, paused, roomCode, onResult
   const meId = source.localPlayerId();
   const idx = court ? Math.max(0, court.rects.findIndex((r) => r.playerId === meId)) : 0;
   const rect = court?.rects[idx] ?? null;
-  const team: Team = rect?.team ?? 0;
-  const showTimer = court ? netEdge(court.rects, idx) !== null : true;
   const s = vp.w / W;
   const floorPx = useMemo(() => {
     if (!court || !rect) return vp.h - 100 * s;
@@ -86,17 +85,16 @@ export function GameScreen({ source, myName, players, paused, roomCode, onResult
     return (court.floorY - cam.viewY) * cam.scale;
   }, [court, rect, vp.w, vp.h, s]);
 
-  const used = frame && frame.touches.team === team ? frame.touches.count : 0;
   const hud = hudFromEvents(frame, point);
   const showPoint = hud.showPoint;
   const countdown = frame?.phase === 'countdown' && !frame.paused ? Math.ceil(frame.phaseTicks / 60) : 0;
   const nameOf = (id: string) => players?.find((p) => p.id === id)?.name ?? 'a player';
   const hudStyle = { '--hud-s': String(s) } as CSSProperties;
-  const prompt = showPoint ? null : playPrompt(frame, rect);
+  const slimeAvatars = useMemo(() => avatars ?? avatarMap(players ?? []), [avatars, players]);
 
   return (
     <div className="game-screen" data-testid="screen-game">
-      <GameCanvas source={source} onEvent={onEvent} />
+      <GameCanvas source={source} avatars={slimeAvatars} onEvent={onEvent} />
       {showPoint && point ? <div className={`point-tint point-tint--${point.scorer === 0 ? 'coral' : 'cyan'}`} /> : null}
       <div className="hud-frame" style={hudStyle}>
         <Box x={20} y={40}>
@@ -105,13 +103,8 @@ export function GameScreen({ source, myName, players, paused, roomCode, onResult
         <Box x={W - 104} y={40}>
           <ScorePill team={1} score={hud.score[1]} />
         </Box>
-        {showTimer ? (
-          <Box x={W / 2 - TIMER_PILL_WIDTH / 2} y={43}>
-            <TimerPill text={formatClock(frame?.clockTicks ?? 0)} />
-          </Box>
-        ) : null}
-        <Box x={W / 2 - 31.5} y={98.5}>
-          <TouchPips used={used} team={team} />
+        <Box x={W / 2 - GOAL_PILL_WIDTH / 2} y={48}>
+          <GoalPill pointsToWin={pointsToWin} />
         </Box>
 
         {showPoint && point ? (
@@ -133,8 +126,6 @@ export function GameScreen({ source, myName, players, paused, roomCode, onResult
             <Banner label="GOLDEN POINT!" width={280} size={34} tone="sunny" />
           </Box>
         ) : null}
-
-        <PlayPrompt kind={prompt} floorY={floorPx / s} />
 
         {countdown > 0 ? (
           <Title x={W / 2} y={380} size={120} outline={10} drop={7}>

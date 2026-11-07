@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Court, SimEvent } from '@mobop/sim';
+import type { Court, PlayerBody, SimEvent } from '@mobop/sim';
 import {
   C2S,
+  ERROR_CODES,
+  autoTeam,
+  toSnapPlayer,
   ROOM_CODE_ALPHABET,
   S2C,
   clientEventSchemas,
@@ -32,6 +35,9 @@ const court: Court = {
 
 const allEvents: SimEvent[] = [
   { type: 'hit', playerId: 'p1', team: 0, x: 10, y: 20, power: 1500, touch: 1 },
+  { type: 'bump', playerId: 'p2', x: 90, y: 110 },
+  { type: 'dash', playerId: 'p1', vx: -300, vy: -200 },
+  { type: 'land', playerId: 'p1', x: 35 },
   { type: 'wall', x: 0, y: 30 },
   { type: 'net', x: 74, y: 80 },
   { type: 'cross', toTeam: 1 },
@@ -89,6 +95,11 @@ const serverSamples: { [K in keyof ServerToClientEvents]: unknown } = {
     phaseTicks: 0,
     paused: false,
     ball: { x: 1, y: 2, vx: 3, vy: -4 },
+    ballAngle: -2.5,
+    players: [
+      { id: 'p1', team: 0, x: 35, y: 120, vx: 0, vy: 0, onGround: true, facing: 1, swinging: false },
+      { id: 'p2', team: 1, x: 110, y: 90, vx: -200, vy: 150, onGround: false, facing: -1, swinging: true },
+    ],
     score: [2, 3],
     serving: 1,
     touches: { team: null, count: 0 },
@@ -239,8 +250,75 @@ describe('rejects malformed payloads', () => {
     expect(serverEventSchemas['game:snap'].safeParse({ ...snap, ball: { x: NaN, y: 0, vx: 0, vy: 0 } }).success).toBe(false);
     expect(serverEventSchemas['game:snap'].safeParse({ ...snap, mood: 'grumpy' }).success).toBe(false);
     expect(serverEventSchemas['game:events'].safeParse({ tick: 1, events: [{ type: 'teleport' }] }).success).toBe(false);
+    const fault = { type: 'point', scorer: 0, reason: 'fault', score: [1, 0] };
+    expect(serverEventSchemas['game:events'].safeParse({ tick: 1, events: [fault] }).success).toBe(false);
+    expect(serverEventSchemas['game:events'].safeParse({ tick: 1, events: [{ type: 'land', playerId: '', x: 1 }] }).success).toBe(false);
     expect(serverEventSchemas['game:layout'].safeParse({ court: { ...court, rects: [] } }).success).toBe(false);
     expect(roomJoinAckSchema.safeParse({ ok: false, error: 'nope' }).success).toBe(false);
+  });
+});
+
+describe('snapshot players', () => {
+  const snap = serverSamples['game:snap'] as { players: Record<string, unknown>[] } & Record<string, unknown>;
+  const p0 = snap.players[0] as Record<string, unknown>;
+  const parse = (players: unknown, extra: Record<string, unknown> = {}) =>
+    serverEventSchemas['game:snap'].safeParse({ ...snap, ...extra, players }).success;
+
+  it('accepts 0..4 players and rejects more', () => {
+    expect(parse([])).toBe(true);
+    expect(parse([p0, p0, p0, p0])).toBe(true);
+    expect(parse([p0, p0, p0, p0, p0])).toBe(false);
+  });
+
+  it('rejects bad player fields', () => {
+    for (const bad of [NaN, Infinity, -Infinity, '1']) {
+      expect(parse([{ ...p0, x: bad }])).toBe(false);
+      expect(parse([{ ...p0, vy: bad }])).toBe(false);
+    }
+    expect(parse([{ ...p0, facing: 0 }])).toBe(false);
+    expect(parse([{ ...p0, facing: 2 }])).toBe(false);
+    expect(parse([{ ...p0, team: 2 }])).toBe(false);
+    expect(parse([{ ...p0, swinging: 1 }])).toBe(false);
+    expect(parse([{ ...p0, onGround: undefined }])).toBe(false);
+    expect(parse([{ ...p0, id: '' }])).toBe(false);
+  });
+
+  it('requires a finite ballAngle', () => {
+    expect(parse(snap.players, { ballAngle: NaN })).toBe(false);
+    expect(parse(snap.players, { ballAngle: undefined })).toBe(false);
+  });
+
+  it('toSnapPlayer derives swinging from swingUntil', () => {
+    const body: PlayerBody = {
+      id: 'p1',
+      team: 0,
+      x: 1,
+      y: 2,
+      vx: 3,
+      vy: 4,
+      onGround: false,
+      facing: -1,
+      swingUntil: 100,
+      swingDirX: 0.6,
+      swingDirY: -0.8,
+      swingPower: 0.5,
+    };
+    expect(toSnapPlayer(body, 99)).toEqual({ id: 'p1', team: 0, x: 1, y: 2, vx: 3, vy: 4, onGround: false, facing: -1, swinging: true });
+    expect(toSnapPlayer(body, 100).swinging).toBe(false);
+    expect(toSnapPlayer({ ...body, swingUntil: 0 }, 0).swinging).toBe(false);
+  });
+});
+
+describe('automatic teams', () => {
+  const teams = (n: number) => Array.from({ length: n }, (_, i) => autoTeam(i, n));
+  it('follows the player-count table', () => {
+    expect(teams(1)).toEqual([0]);
+    expect(teams(2)).toEqual([0, 1]);
+    expect(teams(3)).toEqual([0, 1, 1]);
+    expect(teams(4)).toEqual([0, 0, 1, 1]);
+  });
+  it('lists teams_auto as an error code', () => {
+    expect(ERROR_CODES).toContain('teams_auto');
   });
 });
 

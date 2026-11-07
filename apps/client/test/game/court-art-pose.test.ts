@@ -41,9 +41,8 @@ describe('Bloop face and pose', () => {
     for (const m of moods) expect(BALL_FACES[moodFrame(m)]).toBe(m);
   });
 
-  it('sizes the sprite so the visible body diameter is 2 R (R = 11 mm: a volleyball-sized Bloop)', () => {
-    expect(BALL_RADIUS_MM).toBe(11);
-    expect(ballSpriteSize(BALL_RADIUS_MM) * BALL_ART.bodyWidthFraction).toBeCloseTo(22);
+  it('sizes the menu Bloop face sprite so the visible body diameter is 2 R', () => {
+    expect(ballSpriteSize(BALL_RADIUS_MM) * BALL_ART.bodyWidthFraction).toBeCloseTo(2 * BALL_RADIUS_MM);
   });
 
   it('is round at rest and stretches along the velocity at speed, keeping area', () => {

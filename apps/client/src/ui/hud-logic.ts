@@ -18,3 +18,8 @@ export function hudFromEvents(frame: RenderFrame | null, point: PointMark | null
   const showPoint = point !== null && (behind || frame?.phase === 'point');
   return { score, showPoint };
 }
+
+/** Text of the HUD goal pill (no clock in v2). */
+export function goalText(pointsToWin: number): string {
+  return `FIRST TO ${Math.max(1, Math.floor(pointsToWin))}`;
+}

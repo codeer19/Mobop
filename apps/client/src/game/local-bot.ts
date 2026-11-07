@@ -1,46 +1,70 @@
-import { SERVE_HOLD_TICKS, TICK_HZ, type Intent, type SimState } from '@mobop/sim';
+import { BALL_RADIUS_MM, PLAYER_RADIUS_MM, TICK_HZ, type Intent, type SimState } from '@mobop/sim';
 
-/** The bot hits once the falling ball is lower than this (world mm from the top). */
-export const BOT_HIT_BELOW_Y = 60;
-/** Swipe the bot "makes" (before the sim's FLICK_GAIN and clamps): back over the net, high. */
-export const BOT_SWIPE = { vx: 650, vy: -900 } as const;
-/** Closer to the net than this (mm), the bot taps: a tap is tuned to clear the net from any height. */
-export const BOT_TAP_NEAR_NET_MM = 45;
-/** The bot serves after waiting this long (ticks), so the player sees "WAITING FOR SERVE". */
-export const BOT_SERVE_DELAY_TICKS = Math.round(1.2 * TICK_HZ);
-
-/**
- * Practice bot. Serves (a tap) when its team serves, BOT_SERVE_DELAY_TICKS into the serve hold.
- * In the rally: when the ball is over the bot's own phone (not the gap), falling and below
- * BOT_HIT_BELOW_Y, sends it back over the net. Returns null otherwise. The sim still validates it.
+/*
+ * Practice bot (v2): a slime on the invisible second phone. Simple and beatable:
+ * - it only thinks every BOT_THINK_TICKS (a reaction delay),
+ * - when the ball is over its phone it dashes along the floor to stand under the ball, a little on the
+ *   far side so the hit goes toward the net,
+ * - when the ball comes down near its head it swipes up and toward the net (one swing hits once),
+ * - otherwise it walks back to the middle of its phone.
+ * The sim validates every intent like a real player's.
  */
+
+/** The bot decides at most this often (ticks). */
+export const BOT_THINK_TICKS = 6;
+/** Swipe up-and-toward-the-net once the ball centre is this close to the slime centre (mm). */
+export const BOT_HIT_RANGE_MM = PLAYER_RADIUS_MM + BALL_RADIUS_MM + 14;
+/** The hit swipe (mm/s, before swipePower): x toward the net, y up. */
+export const BOT_HIT_SWIPE = { x: 560, y: -1000 } as const;
+/** Stand this far behind the ball (away from the net) so the hit sends it netward (mm). */
+export const BOT_BEHIND_MM = 4;
+/** No dash when already this close to the target x (mm). */
+export const BOT_DEADZONE_MM = 6;
+/** Horizontal dash swipe speed per mm of distance, and its cap (mm/s). */
+const MOVE_GAIN = 14;
+const MOVE_MAX = 900;
+const MOVE_MIN = 200;
+
 export function botIntent(state: SimState, botId: string): Intent | null {
   if (state.phase !== 'rally' || state.paused) return null;
+  if (state.tick % BOT_THINK_TICKS !== 0) return null;
   const rect = state.court.rects.find((r) => r.playerId === botId);
-  if (!rect) return null;
-  const { ball } = state;
-  if (ball.x < rect.x || ball.x > rect.x + rect.w) return null;
+  const me = state.players.find((p) => p.id === botId);
+  if (!rect || !me) return null;
   const until = state.cooldownUntil[botId];
   if (until !== undefined && state.tick < until) return null;
-  const tap: Intent = { kind: 'tap', playerId: botId, touchX: rect.x + rect.w / 2, touchY: state.court.floorY, renderTick: state.tick };
-  if (state.serveHoldTicks > 0) {
-    if (state.serving !== rect.team) return null;
-    return SERVE_HOLD_TICKS - state.serveHoldTicks >= BOT_SERVE_DELAY_TICKS ? tap : null;
-  }
-  if (ball.vy <= 0 || ball.y < BOT_HIT_BELOW_Y) return null;
-  const distance = Math.abs(state.court.netX - ball.x);
-  if (distance < BOT_TAP_NEAR_NET_MM) return tap;
-  const towardNet = rect.x + rect.w / 2 < state.court.netX ? 1 : -1;
-  // Hit a little further when far from the net so the ball still clears it.
-  const reach = Math.min(1.4, 0.8 + distance / Math.max(1, rect.w));
-  return {
+
+  const { ball, court } = state;
+  const towardNet = rect.x + rect.w / 2 < court.netX ? 1 : -1;
+  const over = ball.x >= rect.x && ball.x <= rect.x + rect.w;
+  const swipe = (vx: number, vy: number): Intent => ({
     kind: 'flick',
     playerId: botId,
-    // Where the finger lands does not matter to the sim; use the middle of the bot's phone.
-    touchX: rect.x + rect.w / 2,
-    touchY: state.court.floorY,
-    vx: towardNet * BOT_SWIPE.vx * reach,
-    vy: BOT_SWIPE.vy,
+    // Where the finger lands does not matter to the sim; use the slime.
+    touchX: me.x,
+    touchY: me.y,
+    vx,
+    vy,
     renderTick: state.tick,
-  };
+  });
+
+  const dx = ball.x - me.x;
+  const dy = ball.y - me.y;
+  const near = Math.hypot(dx, dy) < BOT_HIT_RANGE_MM;
+  // ball above the slime (or level with it) and not flying away upward fast
+  if (over && near && dy < PLAYER_RADIUS_MM * 0.5 && ball.vy > -120 && me.onGround) {
+    return swipe(towardNet * BOT_HIT_SWIPE.x, BOT_HIT_SWIPE.y);
+  }
+  if (!me.onGround) return null;
+
+  const target = over ? ball.x - towardNet * BOT_BEHIND_MM : rect.x + rect.w / 2;
+  const d = target - me.x;
+  if (Math.abs(d) <= BOT_DEADZONE_MM) return null;
+  // Don't dash into a ball that is already low and close (the dash swing would hit it sideways).
+  if (over && Math.abs(dx) < PLAYER_RADIUS_MM + BALL_RADIUS_MM && dy > -PLAYER_RADIUS_MM * 3) return null;
+  const speed = Math.min(MOVE_MAX, Math.max(MOVE_MIN, Math.abs(d) * MOVE_GAIN));
+  return swipe(Math.sign(d) * speed, 0);
 }
+
+/** Bot reaction delay in seconds (documentation / tests). */
+export const BOT_REACTION_S = BOT_THINK_TICKS / TICK_HZ;

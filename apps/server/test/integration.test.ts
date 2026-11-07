@@ -74,7 +74,7 @@ describe('multi-client match flow', () => {
     const st = await A.waitFor('room:state', (s) => s.players.length === 4);
     expect(roomStateSchema.parse(st)).toEqual(st);
     expect(st.hostId).toBe(ids.A);
-    expect(st.players.map((p) => p.avatar)).toEqual(['pip', 'splash', 'jam', 'zest']);
+    expect(st.players.map((p) => p.avatar)).toEqual(['pip', 'zest', 'splash', 'jam']);
 
     const E = await client();
     expect(await E.socket.emitWithAck('room:join', { code, name: 'Eve' })).toEqual({ ok: false, error: 'full' });
@@ -83,6 +83,19 @@ describe('multi-client match flow', () => {
       error: 'not_found',
     });
     E.close();
+  });
+
+  it('assigns 2v2 teams by join order and rejects player:team with teams_auto', async () => {
+    const st = A.last('room:state') as RoomState;
+    expect(st.players.map((p) => [p.id, p.team, p.slot])).toEqual([
+      [ids.A, 0, 0],
+      [ids.B, 0, 1],
+      [ids.C, 1, 2],
+      [ids.D, 1, 3],
+    ]);
+    B.socket.emit('player:team', { team: 1 });
+    const err = await B.waitFor('error', (e) => e.code === 'teams_auto', 2000, { onlyNew: true });
+    expect(err.message).toMatch(/automatic/i);
   });
 
   it('drops invalid payloads with an error', async () => {
@@ -99,7 +112,10 @@ describe('multi-client match flow', () => {
     await A.waitFor('room:state', (s) => s.players.every((p) => p.ready && p.device));
     A.socket.emit('game:start');
     const layouts = await Promise.all([A, B, C, D].map((c) => c.waitFor('game:layout')));
-    for (const l of layouts) expect(l.court.rects.map((r) => r.playerId)).toEqual([ids.A, ids.C, ids.B, ids.D]);
+    for (const l of layouts) {
+      expect(l.court.rects.map((r) => r.playerId)).toEqual([ids.A, ids.B, ids.C, ids.D]);
+      expect(l.court.rects.map((r) => r.team)).toEqual([0, 0, 1, 1]);
+    }
 
     for (const c of [A, B, C, D]) c.socket.emit('game:placed');
     await Promise.all([A, B, C, D].map((c) => c.waitFor('room:state', (s) => s.phase === 'playing')));
@@ -121,6 +137,13 @@ describe('multi-client match flow', () => {
     expect(rate).toBeLessThan(33);
     const snaps = A.all('game:snap');
     expect(gameSnapSchema.parse(snaps.at(-1))).toEqual(snaps.at(-1));
+    expect(snaps.at(-1)?.players.map((p) => [p.id, p.team])).toEqual([
+      [ids.A, 0],
+      [ids.B, 0],
+      [ids.C, 1],
+      [ids.D, 1],
+    ]);
+    expect(typeof snaps.at(-1)?.ballAngle).toBe('number');
     const ticks = snaps.map((s) => s.tick);
     expect(ticks.every((t, i) => i === 0 || t > ticks[i - 1]!)).toBe(true);
   });

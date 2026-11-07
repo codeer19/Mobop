@@ -1,6 +1,6 @@
-# design-preview — proposed MOBOP / Slime Volley assets
+# design-preview: MOBOP / Slime Volley assets
 
-> **Status: PROPOSAL, awaiting user approval.** Nothing in this folder may be imported by application code.
+> **Status: APPROVED by the user on 2026-11-07 (visual direction v1, commit 8b7ab45).** App code still imports only the copies in `apps/client/src/assets/`.
 > Regenerate with `npm run forge` in `tools/asset-forge`.
 
 ## mascot
@@ -347,4 +347,64 @@
 | `previews/bloop-model-sheet.png` | PNG | 2600×1720 |
 | `previews/brand-board.png` | PNG | 2400×1350 |
 | `previews/contact-sheet.png` | PNG | 4000×4520 |
+
+## v2 (pending visual review)
+
+> **v2, requested by the user 2026-11-07, pending visual review.** Not covered by the v1 approval and not in `apps/client/src/assets/`.
+
+| File | Format | Size |
+|---|---|---|
+| `v2/ball/volleyball.svg` | SVG | vector |
+| `v2/ball/volleyball.png` | PNG | 256×256 |
+| `v2/ball/volleyball@2x.png` | PNG | 512×512 |
+| `v2/ball/volleyball-32.png` | PNG | 32×32 |
+| `v2/ball/volleyball-spin-8x128.svg` | SVG | vector |
+| `v2/ball/volleyball-spin-8x128.png` | PNG | 1024×128 |
+| `v2/ball/volleyball-spin-8x128@2x.png` | PNG | 2048×256 |
+| `v2/ball/volleyball-hit-4x128.svg` | SVG | vector |
+| `v2/ball/volleyball-hit-4x128.png` | PNG | 512×128 |
+| `v2/ball/volleyball-hit-4x128@2x.png` | PNG | 1024×256 |
+| `v2/ball/volleyball-fast-192x128.svg` | SVG | vector |
+| `v2/ball/volleyball-fast-192x128.png` | PNG | 192×128 |
+| `v2/ball/volleyball-fast-192x128@2x.png` | PNG | 384×256 |
+| `v2/ball/volleyball-trail-256x64.svg` | SVG | vector |
+| `v2/ball/volleyball-trail-256x64.png` | PNG | 256×64 |
+| `v2/ball/volleyball-trail-256x64@2x.png` | PNG | 512×128 |
+| `v2/ball/volleyball-squash-stretch-2x128.svg` | SVG | vector |
+| `v2/ball/volleyball-squash-stretch-2x128.png` | PNG | 256×128 |
+| `v2/ball/volleyball-squash-stretch-2x128@2x.png` | PNG | 512×256 |
+| `v2/characters/sheets/bloop-sheet-11x192.svg` | SVG | vector |
+| `v2/characters/sheets/bloop-sheet-11x192.png` | PNG | 2112×192 |
+| `v2/characters/sheets/bloop-sheet-grid6x2.svg` | SVG | vector |
+| `v2/characters/sheets/bloop-sheet-grid6x2@2x.png` | PNG | 2304×768 |
+| `v2/characters/sheets/pip-sheet-11x192.svg` | SVG | vector |
+| `v2/characters/sheets/pip-sheet-11x192.png` | PNG | 2112×192 |
+| `v2/characters/sheets/pip-sheet-grid6x2.svg` | SVG | vector |
+| `v2/characters/sheets/pip-sheet-grid6x2@2x.png` | PNG | 2304×768 |
+| `v2/characters/sheets/splash-sheet-11x192.svg` | SVG | vector |
+| `v2/characters/sheets/splash-sheet-11x192.png` | PNG | 2112×192 |
+| `v2/characters/sheets/splash-sheet-grid6x2.svg` | SVG | vector |
+| `v2/characters/sheets/splash-sheet-grid6x2@2x.png` | PNG | 2304×768 |
+| `v2/characters/sheets/jam-sheet-11x192.svg` | SVG | vector |
+| `v2/characters/sheets/jam-sheet-11x192.png` | PNG | 2112×192 |
+| `v2/characters/sheets/jam-sheet-grid6x2.svg` | SVG | vector |
+| `v2/characters/sheets/jam-sheet-grid6x2@2x.png` | PNG | 2304×768 |
+| `v2/characters/sheets/zest-sheet-11x192.svg` | SVG | vector |
+| `v2/characters/sheets/zest-sheet-11x192.png` | PNG | 2112×192 |
+| `v2/characters/sheets/zest-sheet-grid6x2.svg` | SVG | vector |
+| `v2/characters/sheets/zest-sheet-grid6x2@2x.png` | PNG | 2304×768 |
+| `v2/markers/team-base-coral.svg` | SVG | vector |
+| `v2/markers/team-base-coral.png` | PNG | 128×32 |
+| `v2/markers/team-base-coral@2x.png` | PNG | 256×64 |
+| `v2/markers/team-base-cyan.svg` | SVG | vector |
+| `v2/markers/team-base-cyan.png` | PNG | 128×32 |
+| `v2/markers/team-base-cyan@2x.png` | PNG | 256×64 |
+| `v2/markers/you-pointer.svg` | SVG | vector |
+| `v2/markers/you-pointer.png` | PNG | 72×52 |
+| `v2/markers/you-pointer@2x.png` | PNG | 144×104 |
+| `v2/screens/gameplay-v2-mock.svg` | SVG | vector |
+| `v2/screens/gameplay-v2-mock.png` | PNG | 390×844 |
+| `v2/screens/gameplay-v2-mock@2x.png` | PNG | 780×1688 |
+| `v2/previews/volleyball-small-size-check.png` | PNG | 900×420 |
+| `previews/v2-ball-and-players.png` | PNG | 2600×2540 |
 

@@ -1,20 +1,27 @@
 import Phaser from 'phaser';
 import { BALL_RADIUS_MM, type Court, type CourtRect, type SimEvent, type Team } from '@mobop/sim';
-import type { GameStateSource, RenderFrame, TimedEvent } from '../net/contract.js';
-import { ASSETS } from '../assets/manifest.js';
+import type { GameStateSource, RenderFrame, RenderPlayer, TimedEvent } from '../net/contract.js';
+import { ASSETS, type AvatarId } from '../assets/manifest.js';
 import { HUD_HEIGHT } from '../ui/tokens.js';
+import { BallActor, preloadBall } from './ball-actor.js';
+import { hitBurstScale } from './ball-view.js';
 import { makeCamera, screenToWorld, type Camera } from './camera.js';
 import { artPlacement, courtArtIndex, netEdge } from './court-art.js';
-import { BALL_ART, ballPose, ballSpriteSize, moodFrame, type Squash } from './ball-pose.js';
 import { PCOLOR, teamColors } from './colors.js';
+import { setSceneSwipeHandler } from './debug-hook.js';
 import { earlyFlick, gestureToIntent, type GestureIntent, type PointerSample } from './gesture.js';
 import { hapticLight } from './haptics.js';
-import { canHitNow } from './play-state.js';
+import { sfx } from './sfx.js';
+import { SlimeActor, preloadSlimes, type SlimeBody } from './slime-actor.js';
+import { SlimePredictor } from './slime-prediction.js';
+import { resultPose, slimeVisible } from './slime-view.js';
 
 export interface CourtSceneOptions {
   source: GameStateSource;
   /** Canvas px per CSS px. */
   dpr: number;
+  /** Avatar of each player id (room order); unknown ids fall back by join order. */
+  avatarOf?: (playerId: string) => AvatarId | undefined;
   /** Called when an event is shown (in sync with the rendered ball). */
   onEvent?: (e: TimedEvent) => void;
 }
@@ -22,27 +29,20 @@ export interface CourtSceneOptions {
 const R = BALL_RADIUS_MM;
 /** Events are released when the rendered tick reaches them, or after this long at the latest. */
 const EVENT_MAX_HOLD_MS = 400;
-/** A server 'hit' by this phone within this window after a predicted local hit plays no second spark. */
-const PREDICTION_WINDOW_MS = 600;
 const FX_FPS = 22;
-/** FX sizes were authored for the original 8 mm Bloop; they scale with the ball. */
-const FX_SCALE = R / 8;
-/** The top-edge marker face keeps its approved size (radius 5 mm) whatever the ball radius. */
-const MARKER_FACE_RADIUS_MM = 5;
-/** Matches the sim's per-player cooldown (250 ms): no second predicted spark inside it. */
-const PREDICT_COOLDOWN_MS = 250;
+/** FX sizes are authored in mm for a 9 mm ball. */
+const FX_SCALE = R / 9;
 /** Touch ripple: outer diameter in CSS px, ring width, fade time. */
 const RIPPLE_DIAMETER_PX = 40;
 const RIPPLE_RING_PX = 6;
 const RIPPLE_MS = 300;
+const FALLBACK_AVATARS: readonly AvatarId[] = ['pip', 'splash', 'jam', 'zest'];
 
 const TEX = {
   court: (i: number) => `court-${i}`,
   netLeft: 'net-left',
   netRight: 'net-right',
-  faces: 'faces',
   spark: (t: Team) => `spark-${t}`,
-  splat: 'splat',
   dust: 'dust',
   sparkle: 'sparkle',
 } as const;
@@ -60,8 +60,9 @@ interface QueuedEvent {
 }
 
 /**
- * Renders this phone's slice of the shared court. Contains no rules: everything comes from the
- * GameStateSource; touches are forwarded as flick / tap intents.
+ * Renders this phone's slice of the shared court: the volleyball and every slime inside this camera.
+ * Contains no rules: everything comes from the GameStateSource; touches are forwarded as flick / tap
+ * intents. The local slime is predicted cosmetically (SlimePredictor) and corrected toward the server.
  */
 export class CourtScene extends Phaser.Scene {
   private readonly opts: CourtSceneOptions;
@@ -70,15 +71,11 @@ export class CourtScene extends Phaser.Scene {
   private cam: Camera | null = null;
   private frame: RenderFrame | null = null;
   private queue: QueuedEvent[] = [];
-  private squash: (Squash & { startedAt: number }) | null = null;
-  private lastPredictedAt = -Infinity;
-
-  private ball!: Phaser.GameObjects.Container;
-  private ballSprite!: Phaser.GameObjects.Sprite;
-  private shadow!: Phaser.GameObjects.Graphics;
-  private marker!: Phaser.GameObjects.Container;
-  private markerFace!: Phaser.GameObjects.Sprite;
-
+  private ball!: BallActor;
+  private readonly slimes = new Map<string, SlimeActor>();
+  private predictor: SlimePredictor | null = null;
+  /** Scorer of the last released point (victory / sad poses during the pause); cleared on serve. */
+  private lastScorer: Team | null = null;
   private down: DownState | null = null;
 
   constructor(opts: CourtSceneOptions) {
@@ -91,34 +88,32 @@ export class CourtScene extends Phaser.Scene {
     this.load.image(TEX.netLeft, ASSETS.court.netHalfLeftEdge.url);
     this.load.image(TEX.netRight, ASSETS.court.netHalfRightEdge.url);
     const s = ASSETS.sprites;
-    this.load.spritesheet(TEX.faces, s.ballFaces.url, { frameWidth: s.ballFaces.frameWidth, frameHeight: s.ballFaces.frameHeight });
     this.load.spritesheet(TEX.spark(0), s.hitSparkCoral.url, { frameWidth: s.hitSparkCoral.frameWidth, frameHeight: s.hitSparkCoral.frameHeight });
     this.load.spritesheet(TEX.spark(1), s.hitSparkCyan.url, { frameWidth: s.hitSparkCyan.frameWidth, frameHeight: s.hitSparkCyan.frameHeight });
-    this.load.spritesheet(TEX.splat, s.splat.url, { frameWidth: s.splat.frameWidth, frameHeight: s.splat.frameHeight });
     this.load.spritesheet(TEX.dust, s.dustPuff.url, { frameWidth: s.dustPuff.frameWidth, frameHeight: s.dustPuff.frameHeight });
     this.load.image(TEX.sparkle, s.sparkle.url);
+    preloadBall(this);
+    preloadSlimes(this);
   }
 
   create(): void {
     this.cameras.main.setBackgroundColor(PCOLOR.skyTop);
-    for (const key of [TEX.spark(0), TEX.spark(1), TEX.splat, TEX.dust]) {
+    for (const key of [TEX.spark(0), TEX.spark(1), TEX.dust]) {
       this.anims.create({ key, frames: this.anims.generateFrameNumbers(key, {}), frameRate: FX_FPS, hideOnComplete: true });
     }
-    this.shadow = this.add.graphics().setDepth(2);
-    this.ballSprite = this.add.sprite(0, 0, TEX.faces, moodFrame('happy')).setOrigin(BALL_ART.originX, BALL_ART.originY);
-    const size = ballSpriteSize(R);
-    this.ballSprite.setDisplaySize(size, size);
-    this.ball = this.add.container(0, 0, [this.ballSprite]).setDepth(5).setVisible(false);
-
-    this.markerFace = this.add.sprite(0, 0, TEX.faces, moodFrame('happy')).setOrigin(0.5, BALL_ART.originY);
-    const arrow = this.add.graphics();
-    this.marker = this.add.container(0, 0, [arrow, this.markerFace]).setDepth(8).setVisible(false);
-    this.marker.setData('arrow', arrow);
+    this.ball = new BallActor(this);
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onDown(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onMove(p));
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.onUp(p));
     this.input.on('pointerupoutside', (p: Phaser.Input.Pointer) => this.onUp(p));
+
+    const swipe = (vx: number, vy: number) => {
+      const me = this.localBody();
+      this.send({ kind: 'flick', touchX: me?.x ?? 0, touchY: me?.y ?? 0, vx, vy });
+    };
+    setSceneSwipeHandler(swipe);
+    this.events.once(Phaser.Scenes.Events.DESTROY, () => setSceneSwipeHandler(null));
   }
 
   override update(): void {
@@ -129,9 +124,22 @@ export class CourtScene extends Phaser.Scene {
     }
     this.updateCamera();
     this.frame = this.opts.source.sample(now);
-    for (const e of this.opts.source.drainEvents()) this.queue.push({ e, at: now });
+    const me = this.opts.source.localPlayerId();
+    for (const e of this.opts.source.drainEvents()) {
+      // the server tick that applied our input: lets the predictor line its history up with the server
+      if (e.event.type === 'dash' && e.event.playerId === me) this.predictor?.ack(e.tick);
+      this.queue.push({ e, at: now });
+    }
     this.releaseEvents(now);
-    this.drawBall(now);
+    const f = this.frame;
+    const court = this.court;
+    if (!f || !court) {
+      this.ball?.hide();
+      for (const s of this.slimes.values()) s.setVisible(false);
+      return;
+    }
+    this.ball.update(f, court, this.cam, this.rect, this.mmPerCss(), now);
+    this.drawSlimes(f, court, now);
   }
 
   // ---------------------------------------------------------------- layout
@@ -144,6 +152,7 @@ export class CourtScene extends Phaser.Scene {
     const rect = court.rects[idx];
     if (!rect) return;
     this.rect = rect;
+    if (rect.playerId === id) this.predictor = new SlimePredictor(court, rect);
     const place = artPlacement(rect, court.floorY);
     // Team floor band continues below the art if this screen is relatively taller than the art.
     const band = teamColors(rect.team).base;
@@ -176,73 +185,54 @@ export class CourtScene extends Phaser.Scene {
     return this.rect?.team ?? 0;
   }
 
-  // ---------------------------------------------------------------- ball
+  // ---------------------------------------------------------------- slimes
 
-  private drawBall(now: number): void {
-    const f = this.frame;
-    const court = this.court;
-    if (!f || !court) {
-      this.ball.setVisible(false);
-      this.marker.setVisible(false);
-      this.shadow.clear();
-      return;
-    }
-    const { x, y, vx, vy } = f.ball;
-    const sq = this.squash ? { ...this.squash, age: (now - this.squash.startedAt) / 1000 } : null;
-    let pose = ballPose(vx, vy, sq);
-    let dy = 0;
-    // Sad puddle while Bloop lies on the floor after a point (approved screen 06).
-    const onFloor = y >= court.floorY - R - 0.5;
-    if (f.phase === 'point' && onFloor && !(sq && sq.age < 0.2)) {
-      pose = { angle: Math.PI / 2, along: 0.72, across: 1.28, tilt: 0 };
-      dy = R * (1 - 0.72);
-    }
-    this.ball.setVisible(true).setPosition(x, y + dy).setRotation(pose.angle).setScale(pose.along, pose.across);
-    this.ballSprite.setRotation(-pose.angle + pose.tilt).setFrame(moodFrame(f.mood));
-
-    // Floor shadow: ink 18%, shrinks with height (same rule as the approved gameplay screen).
-    this.shadow.clear();
-    const height = Math.max(0, court.floorY - (y + R));
-    const rx = Math.max(0.4 * R, 0.99 * R - height / 14);
-    this.shadow.fillStyle(PCOLOR.ink, 0.18);
-    this.shadow.fillEllipse(x, court.floorY + 0.7 * FX_SCALE, rx * 2, 2.5 * FX_SCALE);
-
-    this.drawMarker(f);
+  private avatarFor(id: string): AvatarId {
+    const a = this.opts.avatarOf?.(id);
+    if (a) return a;
+    const i = this.court?.rects.findIndex((r) => r.playerId === id) ?? -1;
+    return FALLBACK_AVATARS[Math.max(0, i) % FALLBACK_AVATARS.length]!;
   }
 
-  /** Bloop is above this screen: show its face and an arrow at the top edge, just under the HUD. */
-  private drawMarker(f: RenderFrame): void {
-    const cam = this.cam;
-    const rect = this.rect;
-    if (!cam || !rect) return;
-    const { x, y } = f.ball;
-    const above = y + R < cam.viewY;
-    const overMe = x >= rect.x - R && x <= rect.x + rect.w + R;
-    if (!above || !overMe) {
-      this.marker.setVisible(false);
-      return;
+  private actorFor(p: RenderPlayer): SlimeActor {
+    let a = this.slimes.get(p.id);
+    if (!a) {
+      a = new SlimeActor(this, p.id, p.team, this.avatarFor(p.id), p.id === this.opts.source.localPlayerId());
+      this.slimes.set(p.id, a);
     }
+    return a;
+  }
+
+  /** The local slime as interpolated by the source (touch position for hook swipes; diagnostics only). */
+  private localBody(): SlimeBody | null {
+    const id = this.opts.source.localPlayerId();
+    return this.frame?.players.find((p) => p.id === id) ?? null;
+  }
+
+  private drawSlimes(f: RenderFrame, court: Court, now: number): void {
+    const me = this.opts.source.localPlayerId();
     const css = this.mmPerCss();
-    const margin = 26 * css;
-    const mx = Math.min(rect.x + rect.w - margin, Math.max(rect.x + margin, x));
-    const my = cam.viewY + (HUD_HEIGHT + 36) * css;
-    // Shrinks a little the further above the screen Bloop is.
-    const k = Math.max(0.75, Math.min(1, 1 - (cam.viewY - y) / 200));
-    this.marker.setVisible(true).setPosition(mx, my).setScale(k);
-    const faceSize = ballSpriteSize(MARKER_FACE_RADIUS_MM);
-    this.markerFace.setDisplaySize(faceSize, faceSize).setFrame(moodFrame(f.mood)).setPosition(0, 0);
-    const arrow = this.marker.getData('arrow') as Phaser.GameObjects.Graphics;
-    const a = 12 * css;
-    const top = -MARKER_FACE_RADIUS_MM - 22 * css;
-    arrow.clear();
-    arrow.lineStyle(3 * css, PCOLOR.ink, 1);
-    arrow.fillStyle(PCOLOR.cream50, 1);
-    arrow.fillTriangle(-a, top + a, a, top + a, 0, top - a * 0.4);
-    arrow.strokeTriangle(-a, top + a, a, top + a, 0, top - a * 0.4);
-  }
-
-  private startSquash(amount: number, angle: number): void {
-    this.squash = { amount, angle, age: 0, startedAt: performance.now() };
+    const seen = new Set<string>();
+    for (const p of f.players) {
+      seen.add(p.id);
+      const actor = this.actorFor(p);
+      let body: SlimeBody = p;
+      let landAt: number | undefined;
+      if (p.id === me && this.predictor) {
+        body = this.predictor.update(now, p, f.tick);
+        landAt = this.predictor.lastLandMs();
+      }
+      const visible = !this.cam || slimeVisible(body.x, body.y, this.cam);
+      actor.setVisible(visible);
+      if (!visible) continue;
+      actor.update(body, court.floorY, now, resultPose(f.phase, p.team, this.lastScorer, f.winner), css, landAt);
+    }
+    for (const [id, a] of this.slimes) {
+      if (!seen.has(id)) {
+        a.destroy();
+        this.slimes.delete(id);
+      }
+    }
   }
 
   // ---------------------------------------------------------------- events + FX
@@ -262,52 +252,70 @@ export class CourtScene extends Phaser.Scene {
     const court = this.court;
     if (!court) return;
     const ball = this.frame?.ball;
+    const me = this.opts.source.localPlayerId();
     switch (e.type) {
       case 'hit': {
         const angle = ball ? Math.atan2(ball.vy, ball.vx) : -Math.PI / 2;
-        this.startSquash(0.3, angle);
-        const mine = e.playerId === this.opts.source.localPlayerId();
-        if (mine && now - this.lastPredictedAt < PREDICTION_WINDOW_MS) break;
-        this.spark(e.x, e.y, e.team);
-        if (mine) hapticLight();
+        this.ball.onHit(e.power, angle);
+        this.slimes.get(e.playerId)?.onHit(now);
+        this.spark(e.x, e.y, e.team, e.power);
+        sfx.hit(e.power);
+        if (e.playerId === me) hapticLight();
         break;
       }
+      case 'bump': {
+        const p = this.frame?.players.find((q) => q.id === e.playerId);
+        this.ball.squashAt(0.16, p ? Math.atan2(e.y - p.y, e.x - p.x) : -Math.PI / 2);
+        sfx.bump();
+        break;
+      }
+      case 'land':
+        if (e.playerId !== me) this.slimes.get(e.playerId)?.onLand(now);
+        this.puff(e.x - 9, court.floorY - 0.5, 0.7);
+        this.puff(e.x + 9, court.floorY - 0.5, 0.7);
+        break;
       case 'wall':
-        this.startSquash(0.22, 0);
+        this.ball.squashAt(0.22, 0);
         this.puff(e.x, e.y, 0.5);
+        sfx.thud();
         break;
       case 'net': {
         const angle = ball ? Math.atan2(ball.y - e.y, ball.x - e.x) : 0;
-        this.startSquash(0.22, angle);
+        this.ball.squashAt(0.22, angle);
         this.puff(e.x, e.y, 0.5);
+        sfx.thud();
         break;
       }
       case 'floor':
-        this.startSquash(0.45, Math.PI / 2);
-        this.splat(e.x, court.floorY);
+        this.ball.squashAt(0.4, Math.PI / 2);
         this.puff(e.x - 11 * FX_SCALE, court.floorY - 1, 0.8);
         this.puff(e.x + 13 * FX_SCALE, court.floorY - 1, 0.9);
+        sfx.floor();
         break;
       case 'point':
+        this.lastScorer = e.scorer;
+        sfx.point(e.scorer === this.localTeam());
         if (e.scorer === this.localTeam()) this.celebrate(e.scorer);
+        break;
+      case 'countdown':
+        sfx.blip();
+        break;
+      case 'serve':
+        this.lastScorer = null;
+        sfx.go();
         break;
       default:
         break;
     }
   }
 
-  private spark(x: number, y: number, team: Team): void {
+  /** Team-coloured hit spark at the contact point; its size shows the hit power. */
+  private spark(x: number, y: number, team: Team, power: number): void {
     const s = this.add.sprite(x, y, TEX.spark(team)).setDepth(6);
-    s.setDisplaySize(30 * FX_SCALE, 30 * FX_SCALE).setRotation(Math.random() * 0.6 - 0.3);
+    // 22 mm at power 0 up to ~30 mm at full power
+    const size = 22 * FX_SCALE * hitBurstScale(power);
+    s.setDisplaySize(size, size).setRotation(Math.random() * 0.6 - 0.3);
     s.play(TEX.spark(team));
-    s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
-  }
-
-  private splat(x: number, floorY: number): void {
-    const size = 34 * FX_SCALE;
-    const s = this.add.sprite(x, floorY + size * 0.12, TEX.splat).setOrigin(0.5, 0.62).setDepth(4);
-    s.setDisplaySize(size, size);
-    s.play(TEX.splat);
     s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
   }
 
@@ -359,11 +367,12 @@ export class CourtScene extends Phaser.Scene {
   // ---------------------------------------------------------------- input
 
   private onDown(p: Phaser.Input.Pointer): void {
+    sfx.unlock();
     if (!this.cam) return;
     const sample = { x: p.x, y: p.y, t: performance.now() };
     const world = screenToWorld(this.cam, p.x, p.y);
     this.down = { p: sample, world, sent: false };
-    // Every touch gets feedback, whether or not it can hit Bloop.
+    // Every touch gets feedback.
     this.ripple(world.x, world.y);
   }
 
@@ -386,29 +395,27 @@ export class CourtScene extends Phaser.Scene {
     const d = this.down;
     if (!d || d.sent || !this.cam || !p.isDown) return;
     const g = earlyFlick(d.p, { x: p.x, y: p.y, t: performance.now() }, this.cam, this.opts.dpr);
-    if (g) this.send(g, d);
+    if (g) {
+      d.sent = true;
+      this.send(g);
+    }
   }
 
   private onUp(p: Phaser.Input.Pointer): void {
     const d = this.down;
     this.down = null;
     if (!d || d.sent || !this.cam) return;
-    this.send(gestureToIntent(d.p, { x: p.x, y: p.y, t: performance.now() }, this.cam, this.opts.dpr), d);
+    d.sent = true;
+    this.send(gestureToIntent(d.p, { x: p.x, y: p.y, t: performance.now() }, this.cam, this.opts.dpr));
   }
 
-  private send(g: GestureIntent, d: DownState): void {
-    d.sent = true;
+  /** Predict the local slime right away (cosmetic), then send the intent. Never sends positions. */
+  private send(g: GestureIntent): void {
     const f = this.frame;
-    const rect = this.rect;
-    const t = performance.now();
-    // Cosmetic prediction only, and only when Bloop is over this phone: hit FX and haptics right away.
-    if (f && rect && canHitNow(f, rect) && t - this.lastPredictedAt >= PREDICT_COOLDOWN_MS) {
-      this.lastPredictedAt = t;
-      this.spark(f.ball.x, f.ball.y, rect.team);
-      this.startSquash(0.3, g.kind === 'flick' ? Math.atan2(g.vy, g.vx) : -Math.PI / 2);
-      hapticLight();
+    if (this.predictor && f) {
+      this.predictor.input(g.kind === 'flick' ? { kind: 'flick', vx: g.vx, vy: g.vy } : { kind: 'tap' }, performance.now(), f.phase, f.paused);
     }
-    if (g.kind === 'flick') this.opts.source.flick({ touchX: d.world.x, touchY: d.world.y, vx: g.vx, vy: g.vy });
-    else this.opts.source.tap({ touchX: d.world.x, touchY: d.world.y });
+    if (g.kind === 'flick') this.opts.source.flick({ touchX: g.touchX, touchY: g.touchY, vx: g.vx, vy: g.vy });
+    else this.opts.source.tap({ touchX: g.touchX, touchY: g.touchY });
   }
 }

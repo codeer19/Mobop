@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Team } from '@mobop/sim';
+import { goalText } from '../hud-logic.js';
 import { DisplayText } from './Text.js';
-import { paint } from './Surfaces.js';
 
 const teamKey = (t: Team) => (t === 0 ? 'coral' : 'cyan');
 
@@ -30,36 +30,22 @@ export function ScorePill({ team, score, width = 84, height = 50, label = true }
   );
 }
 
-/** 8 px wider than the approved 104 so "3:00" / "0:00" keep clear of the clock glyph. */
-export const TIMER_PILL_WIDTH = 112;
+/** Width of the "FIRST TO N" pill in the v2 gameplay mock (1x). */
+export const GOAL_PILL_WIDTH = 118;
 
-/** Match timer pill with the approved clock glyph. */
-export function TimerPill({ text, width = TIMER_PILL_WIDTH, height = 44 }: { text: string; width?: number; height?: number }) {
+/** "FIRST TO N" pill between the score pills (v2 gameplay mock): cream face, cream-300 lip, ink display text. */
+export function GoalPill({ pointsToWin, width = GOAL_PILL_WIDTH, height = 34 }: { pointsToWin: number; width?: number; height?: number }) {
   const style = { '--tw': `${width}px`, '--th': `${height}px` } as CSSProperties;
-  const cy = height / 2;
   return (
-    <div className="timer-pill" style={style} data-testid="timer">
-      <span className="timer-pill__lip" />
-      <span className="timer-pill__face">
-        <svg className="timer-pill__clock" width={28} height={28} viewBox={`8 ${cy - 14} 28 28`} aria-hidden>
-          <circle cx={22} cy={cy} r={10} style={paint('none', 'var(--grape-500)', { strokeWidth: 3.5 })} />
-          <path d={`M22 ${cy - 5}L22 ${cy}L26 ${cy + 2}`} style={paint('none', 'var(--grape-500)', { strokeWidth: 3, strokeLinecap: 'round' })} />
-        </svg>
-        <DisplayText size={26} fill="grape-500" outline={0} drop={0}>
-          {text}
+    <div className="goal-pill" style={style} data-testid="goal-pill">
+      <span className="goal-pill__lip" />
+      <span className="goal-pill__face">
+        <DisplayText size={15} fill="ink" outline={0} drop={0} style={{ letterSpacing: '1.5px' }}>
+          {goalText(pointsToWin)}
         </DisplayText>
       </span>
     </div>
   );
 }
 
-/** Touch counter: 3 pips, filled = touches used by this phone's team in the current possession. */
-export function TouchPips({ used, team }: { used: number; team: Team }) {
-  return (
-    <div className="touch-pips" data-testid="touch-pips" aria-label={`${used} of 3 touches`}>
-      {[0, 1, 2].map((i) => (
-        <span key={i} className={`touch-pip${i < used ? ` touch-pip--on touch-pip--${teamKey(team)}` : ''}`} />
-      ))}
-    </div>
-  );
-}
+

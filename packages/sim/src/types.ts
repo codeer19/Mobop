@@ -2,6 +2,10 @@
  * CONTRACT for @mobop/sim. Owned by the orchestrator: change it only through the orchestrator.
  * Server, protocol and client all compile against these types.
  *
+ * Game (v2, 2026-11-07): every player controls a slime character on their own phone; one shared
+ * volleyball flies across all phones. A swipe dashes your slime; a slime that touches the ball during
+ * its swing hits the ball in the swipe direction. Only the BALL touching the floor scores.
+ *
  * Coordinates: world millimetres, origin at the top-left of the court, +x right, +y DOWN.
  * Velocities in mm/s. One tick = 1/60 s.
  */
@@ -17,7 +21,7 @@ export interface DeviceSlot {
   heightMm: number;
 }
 
-/** The world rectangle a phone shows (its camera). */
+/** The world rectangle a phone shows (its camera). Each player's slime stays inside its own rect. */
 export interface CourtRect {
   playerId: string;
   team: Team;
@@ -46,6 +50,7 @@ export interface Court {
   gapMm: number;
 }
 
+/** The volleyball (one per match). */
 export interface Ball {
   x: number;
   y: number;
@@ -53,64 +58,93 @@ export interface Ball {
   vy: number;
 }
 
+/** A player's slime character. Touching the floor is harmless. */
+export interface PlayerBody {
+  id: string;
+  team: Team;
+  /** Centre of the slime's collision circle (radius PLAYER_RADIUS_MM). */
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  onGround: boolean;
+  /** -1 = facing left, 1 = facing right (drawing only). */
+  facing: -1 | 1;
+  /** The swing of the last swipe can hit the ball while tick < swingUntil (0 = no swing). One hit per swing. */
+  swingUntil: number;
+  /** Unit direction of the active swing (from the swipe). */
+  swingDirX: number;
+  swingDirY: number;
+  /** Normalised swipe power of the active swing, 0..1. */
+  swingPower: number;
+}
+
 /**
- * countdown: frozen, counting down to a serve (match start, after resume).
- * rally:     ball in play.
- * point:     short celebration pause after a point; then the next serve starts a rally.
+ * countdown: frozen, counting down to the first serve (match start, after resume).
+ * rally:     ball in play (it may first hang at the serve point, see serveHoldTicks).
+ * point:     short pause after the ball touched the floor; then players and ball reset.
  * matchEnd:  final; step() is a no-op.
  */
 export type Phase = 'countdown' | 'rally' | 'point' | 'matchEnd';
 
-export type PointReason = 'floor' | 'fault';
+export type PointReason = 'floor';
 
-/** Bloop's mood, derived by the sim so all phones agree. */
+/** Kept for wire compatibility; v2 always reports 'happy' (characters derive expressions from events). */
 export type Mood = 'happy' | 'excited' | 'angry' | 'shocked' | 'sad' | 'mischievous';
 
 export interface SimState {
   tick: number;
-  /** Seeded PRNG state (mulberry32 or similar). Never use Math.random in the sim. */
+  /** Seeded PRNG state. Never use Math.random in the sim. */
   rng: number;
   phase: Phase;
   /** Ticks left in the current countdown / point pause (0 during rally / matchEnd). */
   phaseTicks: number;
-  /**
-   * Rally only: ticks left before the automatic serve toss while Bloop waits, at rest, at the serve
-   * point. 0 when not holding (ball in play, or any other phase).
-   */
+  /** Rally only: ticks the ball still hangs at the serve point (no gravity) before it drops. 0 = ball in play. */
   serveHoldTicks: number;
   paused: boolean;
   court: Court;
   ball: Ball;
-  /** Ball positions of the last LAG_HISTORY_TICKS ticks, newest last (for lag-compensated hit checks). */
+  /** Ball rotation in radians (drawing; spin follows hits and rolling). */
+  ballAngle: number;
+  /** Ball angular velocity in rad/s. */
+  ballSpin: number;
+  /** One slime per player, in court.rects order. */
+  players: PlayerBody[];
+  /** Ball positions of the last LAG_HISTORY_TICKS ticks, newest last. */
   history: Ball[];
   score: [number, number];
+  /** Team that serves next (the team that LOST the last point; random at match start). */
   serving: Team;
-  /** Touches in the current possession. team = null before the first touch of a rally. */
+  /** Informational: hits by the team in possession this rally (no fault rule in v2). */
   touches: { team: Team | null; count: number };
   lastHitBy: string | null;
-  /** Per-player tick at which that player may hit again. */
+  /** Per-player tick before which a new swipe is ignored (input cooldown). */
   cooldownUntil: Record<string, number>;
-  /** Remaining match time in ticks (counts down during rally only). */
+  /** v2: 0 = no time limit (default). */
   clockTicks: number;
-  /** Points needed to win (MatchOptions.pointsToWin ?? POINTS_TO_WIN). Win-by-2 and the cap still apply. */
+  /** First team to reach this many points wins (no win-by-2). Default POINTS_TO_WIN = 5. */
   pointsToWin: number;
+  /** Always false in v2 (wire compatibility). */
   goldenPoint: boolean;
   winner: Team | null;
   mood: Mood;
 }
 
-/** Player intents. Clients never send ball positions. */
+/**
+ * Player intents. Clients never send ball or slime positions.
+ * flick = a swipe: dash/jump the slime in the swipe direction; its swing can hit the ball.
+ * tap   = a short hop straight up with a gentle upward swing.
+ * touchX/touchY are sent for diagnostics only and ignored by the v2 rules.
+ */
 export type Intent =
   | {
       kind: 'flick';
       playerId: string;
-      /** Where the swipe started, in world mm (client converts from its screen). */
       touchX: number;
       touchY: number;
-      /** Swipe velocity in world mm/s. */
+      /** Swipe velocity in world mm/s (screen displacement / duration, converted to mm). */
       vx: number;
       vy: number;
-      /** The sim tick the client was rendering when the touch began (lag compensation). */
       renderTick: number;
     }
   | {
@@ -122,7 +156,10 @@ export type Intent =
     };
 
 export type SimEvent =
-  | { type: 'hit'; playerId: string; team: Team; x: number; y: number; power: number; touch: number }
+  | { type: 'hit'; playerId: string; team: Team; x: number; y: number; /** 0..1 */ power: number; touch: number }
+  | { type: 'bump'; playerId: string; x: number; y: number }
+  | { type: 'dash'; playerId: string; vx: number; vy: number }
+  | { type: 'land'; playerId: string; x: number }
   | { type: 'wall'; x: number; y: number }
   | { type: 'net'; x: number; y: number }
   | { type: 'cross'; toTeam: Team }
@@ -140,7 +177,8 @@ export interface StepResult {
 
 export interface MatchOptions {
   seed: number;
-  /** Overrides for tests. */
+  /** 0 or undefined = no time limit. */
   matchSeconds?: number;
+  /** Default POINTS_TO_WIN (5). */
   pointsToWin?: number;
 }

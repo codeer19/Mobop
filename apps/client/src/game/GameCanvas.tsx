@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Phaser from 'phaser';
+import type { AvatarId } from '../assets/manifest.js';
 import type { GameStateSource, TimedEvent } from '../net/contract.js';
 import { CourtScene } from './court-scene.js';
 import { PCOLOR } from './colors.js';
@@ -7,6 +8,8 @@ import './game-canvas.css';
 
 export interface GameCanvasProps {
   source: GameStateSource;
+  /** Avatar per player id (slime sprite sheet). */
+  avatars?: Readonly<Record<string, AvatarId>>;
   onEvent?: (e: TimedEvent) => void;
 }
 
@@ -16,10 +19,12 @@ export interface GameCanvasProps {
  * mode sizes the canvas to an inner parent that is dpr times the CSS size, and the canvas is
  * shown at 1/dpr with a CSS transform (Phaser maps pointer input through the canvas bounds).
  */
-export function GameCanvas({ source, onEvent }: GameCanvasProps) {
+export function GameCanvas({ source, avatars, onEvent }: GameCanvasProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
+  const avatarsRef = useRef(avatars);
+  avatarsRef.current = avatars;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -35,13 +40,19 @@ export function GameCanvas({ source, onEvent }: GameCanvasProps) {
       inner.style.height = `${Math.round(r.height * dpr)}px`;
     };
     fit();
-    const scene = new CourtScene({ source, dpr, onEvent: (e) => onEventRef.current?.(e) });
+    const scene = new CourtScene({
+      source,
+      dpr,
+      avatarOf: (id) => avatarsRef.current?.[id],
+      onEvent: (e) => onEventRef.current?.(e),
+    });
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent: inner,
       backgroundColor: PCOLOR.skyTop,
       scale: { mode: Phaser.Scale.RESIZE },
       banner: false,
+      // Sound is procedural Web Audio (sfx.ts), not Phaser's audio system.
       audio: { noAudio: true },
       input: { activePointers: 3 },
       render: { antialias: true, roundPixels: false },

@@ -1,26 +1,24 @@
 import {
-  ANGRY_TICKS,
-  BALL_RADIUS_MM,
   COUNTDOWN_TICKS,
-  HIT_COOLDOWN_TICKS,
+  DT,
+  GRAVITY,
   LAG_HISTORY_TICKS,
   MATCH_SECONDS,
-  MAX_TOUCHES,
-  POINT_CAP,
+  MAX_SPEED,
+  MAX_SUBSTEP_MM,
+  MIN_SUBSTEPS,
+  PLAYER_GRAVITY,
+  PLAYER_RADIUS_MM,
   POINT_PAUSE_TICKS,
   POINTS_TO_WIN,
-  POWER_HIT_SPEED,
-  SAD_MOOD_TICKS,
   SERVE_HEIGHT_FRACTION,
   SERVE_HOLD_TICKS,
-  SERVE_TOSS_SPEED,
-  SHOCK_HEIGHT_MM,
-  SHOCK_SPEED,
+  SERVE_OFFSET_MM,
+  SPIN_DECAY,
   TICK_HZ,
-  WIN_BY,
 } from './constants.js';
-import { cooldownEnd, hitVelocity, isValidHit } from './hit.js';
-import { stepBall } from './physics.js';
+import { applyIntent, isAudibleBump, resolveContact } from './hit.js';
+import { ballSubstep, slimeSubstep } from './physics.js';
 import { nextRandom } from './rng.js';
 import type {
   Ball,
@@ -28,7 +26,7 @@ import type {
   CourtRect,
   Intent,
   MatchOptions,
-  PointReason,
+  PlayerBody,
   SimEvent,
   SimState,
   StepResult,
@@ -36,13 +34,15 @@ import type {
 } from './types.js';
 
 /**
- * CONTRACT (implementation: game-engineer).
- * New match: score 0-0, phase 'countdown' (COUNTDOWN_TICKS), serving team chosen by the seeded RNG,
- * ball parked at the serve point, clock = matchSeconds * TICK_HZ.
+ * CONTRACT. New match: score 0-0, phase 'countdown' (COUNTDOWN_TICKS), serving team chosen by the
+ * seeded RNG, slimes on their start spots, ball parked at the serve point.
+ * matchSeconds 0/undefined = no time limit; pointsToWin defaults to POINTS_TO_WIN.
  */
 export function createMatch(court: Court, opts: MatchOptions): SimState {
   const r = nextRandom(opts.seed >>> 0);
   const serving: Team = r.value < 0.5 ? 0 : 1;
+  const seconds = opts.matchSeconds ?? MATCH_SECONDS;
+  const ptw = opts.pointsToWin ?? POINTS_TO_WIN;
   return {
     tick: 0,
     rng: r.rng,
@@ -52,25 +52,27 @@ export function createMatch(court: Court, opts: MatchOptions): SimState {
     paused: false,
     court,
     ball: servePoint(court, serving),
+    ballAngle: 0,
+    ballSpin: 0,
+    players: startPlayers(court),
     history: [],
     score: [0, 0],
     serving,
     touches: { team: null, count: 0 },
     lastHitBy: null,
     cooldownUntil: {},
-    clockTicks: Math.max(0, Math.round((opts.matchSeconds ?? MATCH_SECONDS) * TICK_HZ)),
-    pointsToWin: opts.pointsToWin ?? POINTS_TO_WIN,
+    clockTicks: Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds * TICK_HZ) : 0,
+    pointsToWin: Number.isFinite(ptw) && ptw >= 1 ? Math.floor(ptw) : POINTS_TO_WIN,
     goldenPoint: false,
     winner: null,
-    mood: 'mischievous',
+    mood: 'happy',
   };
 }
 
 /**
- * CONTRACT. Advance exactly one tick (DT). Pure: never mutates `state`, never reads the clock or Math.random.
- * Intents are applied in array order before physics. Invalid intents (ball not over the hitter's phone,
- * cooldown, wrong phase, the receiving team during the serve hold) are ignored silently. When state.paused or phase === 'matchEnd', returns the
- * same state values with tick unchanged and no events.
+ * CONTRACT. Advance exactly one tick (DT). Pure: never mutates `state`, never reads the clock or
+ * Math.random. Intents are applied in array order before physics; invalid ones are ignored silently.
+ * When paused or in 'matchEnd', returns the same state (tick unchanged) and no events.
  */
 export function step(state: SimState, intents: readonly Intent[]): StepResult {
   if (state.paused || state.phase === 'matchEnd') return { state, events: [] };
@@ -81,7 +83,7 @@ export function step(state: SimState, intents: readonly Intent[]): StepResult {
       next = stepCountdown(state, events);
       break;
     case 'point':
-      next = stepPointPause(state, events);
+      next = stepPointPause(state, intents, events);
       break;
     case 'rally':
       next = stepRally(state, intents, events);
@@ -90,11 +92,13 @@ export function step(state: SimState, intents: readonly Intent[]): StepResult {
   return { state: { ...next, tick: state.tick + 1 }, events };
 }
 
-/** CONTRACT. Pause/resume (used by the server on disconnects). Resuming starts a COUNTDOWN_TICKS countdown. */
+/**
+ * CONTRACT. Pause/resume (server, on disconnects). Resuming starts a COUNTDOWN_TICKS countdown with the
+ * slimes back on their start spots and the ball at the serve point of the team that serves next.
+ */
 export function setPaused(state: SimState, paused: boolean): SimState {
   if (state.paused === paused) return { ...state };
   if (paused || state.phase === 'matchEnd') return { ...state, paused };
-  // Resume: the interrupted rally (if any) is replayed with a fresh serve after the countdown.
   return {
     ...state,
     paused: false,
@@ -102,9 +106,11 @@ export function setPaused(state: SimState, paused: boolean): SimState {
     phaseTicks: COUNTDOWN_TICKS,
     serveHoldTicks: 0,
     ball: servePoint(state.court, state.serving),
+    ballSpin: 0,
+    players: startPlayers(state.court),
     history: [],
     touches: { team: null, count: 0 },
-    mood: 'mischievous',
+    mood: 'happy',
   };
 }
 
@@ -118,10 +124,32 @@ export function rectAt(court: Court, x: number): CourtRect | null {
   return court.rects.find((r) => x >= r.x && x <= r.x + r.w) ?? null;
 }
 
+/** Start spot of a slime: centre of its own phone, standing on the floor, facing the net. */
+export function startPlayer(court: Court, rect: CourtRect): PlayerBody {
+  return {
+    id: rect.playerId,
+    team: rect.team,
+    x: rect.x + rect.w / 2,
+    y: court.floorY - PLAYER_RADIUS_MM,
+    vx: 0,
+    vy: 0,
+    onGround: true,
+    facing: rect.team === 0 ? 1 : -1,
+    swingUntil: 0,
+    swingDirX: 0,
+    swingDirY: 0,
+    swingPower: 0,
+  };
+}
+
+export function startPlayers(court: Court): PlayerBody[] {
+  return court.rects.map((r) => startPlayer(court, r));
+}
+
 /**
  * Serve point: at rest, y = SERVE_HEIGHT_FRACTION * height, x = middle of the serving team's half.
- * If that middle falls in a gap between phones (e.g. a team of two phones), the ball would be
- * unhittable, so it moves to the centre of the team's phone nearest to it (ties: the phone nearer the net).
+ * If that middle falls in a gap between phones (a team of two phones), the ball moves to the centre of
+ * the team's phone nearest to it (ties: the phone nearer the net), right above that phone's slime.
  */
 export function servePoint(court: Court, team: Team): Ball {
   const lo = team === 0 ? 0 : court.netX;
@@ -142,7 +170,15 @@ export function servePoint(court: Court, team: Team): Ball {
     }
     if (best) x = best.x + best.w / 2;
   }
+  // Off the slime's centre line, so an untouched serve rolls off its head toward the net instead of
+  // balancing on top forever.
+  x += (team === 0 ? 1 : -1) * SERVE_OFFSET_MM;
   return { x, y: SERVE_HEIGHT_FRACTION * court.height, vx: 0, vy: 0 };
+}
+
+/** First to `pointsToWin` wins (no win-by-2). */
+export function isWin(own: number, pointsToWin: number = POINTS_TO_WIN): boolean {
+  return own >= pointsToWin;
 }
 
 function stepCountdown(state: SimState, events: SimEvent[]): SimState {
@@ -151,21 +187,23 @@ function stepCountdown(state: SimState, events: SimEvent[]): SimState {
   }
   const left = state.phaseTicks - 1;
   if (left <= 0) return startRally(state, events);
-  return { ...state, phaseTicks: left, mood: 'mischievous' };
+  return { ...state, phaseTicks: left };
 }
 
-function stepPointPause(state: SimState, events: SimEvent[]): SimState {
+/** During the point pause the ball rests on the floor; slimes may still hop around (no ball contact). */
+function stepPointPause(state: SimState, intents: readonly Intent[], events: SimEvent[]): SimState {
   const left = state.phaseTicks - 1;
   if (left <= 0) return startRally(state, events);
-  const elapsed = POINT_PAUSE_TICKS - left;
-  const mood = state.mood === 'sad' && elapsed < SAD_MOOD_TICKS ? 'sad' : 'excited';
-  return { ...state, phaseTicks: left, mood };
+  const players = state.players.map((p) => ({ ...p }));
+  const cooldownUntil = { ...state.cooldownUntil };
+  applyIntents(state, players, cooldownUntil, intents, events);
+  const n = substepCount(0, players);
+  const h = DT / n;
+  for (let i = 0; i < n; i++) moveSlimes(state.court, players, h, events);
+  return { ...state, phaseTicks: left, players, cooldownUntil, ballSpin: decaySpin(state.ballSpin) };
 }
 
-/**
- * The rally starts with Bloop waiting at rest at the serve point for SERVE_HOLD_TICKS. A valid hit by
- * a serving-team player serves; otherwise it is tossed up automatically when the hold runs out.
- */
+/** Slimes back to their start spots; the ball hangs at the serving team's serve point, then drops. */
 function startRally(state: SimState, events: SimEvent[]): SimState {
   events.push({ type: 'serve', team: state.serving });
   return {
@@ -174,185 +212,165 @@ function startRally(state: SimState, events: SimEvent[]): SimState {
     phaseTicks: 0,
     serveHoldTicks: SERVE_HOLD_TICKS,
     ball: servePoint(state.court, state.serving),
+    ballSpin: 0,
+    players: startPlayers(state.court),
     history: [],
     touches: { team: null, count: 0 },
     lastHitBy: null,
-    mood: 'mischievous',
+    mood: 'happy',
   };
 }
 
-/** Mutable working copy used inside one rally tick; every nested object is a fresh copy. */
-interface Work {
-  s: SimState;
-  ball: Ball;
-  score: [number, number];
-  touches: { team: Team | null; count: number };
-  cooldownUntil: Record<string, number>;
-  phase: SimState['phase'];
-  phaseTicks: number;
-  serving: Team;
-  lastHitBy: string | null;
-  clockTicks: number;
-  goldenPoint: boolean;
-  winner: Team | null;
-  mood: SimState['mood'];
-}
-
-function stepRally(s: SimState, intents: readonly Intent[], events: SimEvent[]): SimState {
-  const w: Work = {
-    s,
-    ball: { ...s.ball },
-    score: [s.score[0], s.score[1]],
-    touches: { ...s.touches },
-    cooldownUntil: { ...s.cooldownUntil },
-    phase: s.phase,
-    phaseTicks: s.phaseTicks,
-    serving: s.serving,
-    lastHitBy: s.lastHitBy,
-    clockTicks: s.clockTicks,
-    goldenPoint: s.goldenPoint,
-    winner: s.winner,
-    mood: s.mood,
-  };
-  let angry = s.mood === 'angry';
-  /** > 0 while Bloop waits at the serve point. */
-  let hold = s.serveHoldTicks;
-
+function applyIntents(
+  s: SimState,
+  players: PlayerBody[],
+  cooldownUntil: Record<string, number>,
+  intents: readonly Intent[],
+  events: SimEvent[],
+): void {
   for (const intent of intents) {
-    if (w.phase !== 'rally') break;
-    if (!isValidHit(s, intent, w.cooldownUntil)) continue;
-    const rect = s.court.rects.find((r) => r.playerId === intent.playerId)!;
-    // While waiting for the serve, only the serving team can hit; that hit is the serve.
-    if (hold > 0 && rect.team !== s.serving) continue;
-    hold = 0;
-    const v = hitVelocity(intent, w.ball, s.court);
-    w.ball = { ...w.ball, vx: v.vx, vy: v.vy };
-    w.cooldownUntil[intent.playerId] = cooldownEnd(s.tick);
-    w.lastHitBy = intent.playerId;
-    w.touches = w.touches.team === rect.team ? { team: rect.team, count: w.touches.count + 1 } : { team: rect.team, count: 1 };
-    const power = Math.sqrt(v.vx * v.vx + v.vy * v.vy);
-    angry = power >= POWER_HIT_SPEED;
-    events.push({
-      type: 'hit',
-      playerId: intent.playerId,
-      team: rect.team,
-      x: w.ball.x,
-      y: w.ball.y,
-      power,
-      touch: w.touches.count,
-    });
-    if (w.touches.count > MAX_TOUCHES) awardPoint(w, other(rect.team), 'fault', events);
+    const p = players.find((q) => q.id === intent.playerId);
+    if (!p) continue;
+    applyIntent(s.court, p, intent, s.tick, cooldownUntil, events);
   }
-
-  const history = [...s.history, s.ball].slice(-LAG_HISTORY_TICKS);
-
-  if (w.phase === 'rally' && hold > 0) {
-    // Waiting for the serve: Bloop hangs at rest (no gravity) and the match clock is stopped.
-    hold -= 1;
-    if (hold === 0) w.ball = { ...w.ball, vx: 0, vy: -SERVE_TOSS_SPEED };
-    return {
-      ...s,
-      serveHoldTicks: hold,
-      history,
-      cooldownUntil: w.cooldownUntil,
-      mood: 'mischievous',
-      ball: w.ball,
-    };
-  }
-
-  if (w.phase === 'rally') {
-    const tieSide: -1 | 1 = w.touches.team === 1 ? -1 : 1;
-    const physEvents: SimEvent[] = [];
-    const res = stepBall(s.court, w.ball, tieSide, physEvents);
-    w.ball = res.ball;
-    for (const ev of physEvents) {
-      events.push(ev);
-      if (ev.type === 'cross') w.touches = { team: null, count: 0 };
-    }
-    if (res.floorX !== null) {
-      const landed = sideOf(s.court, res.floorX);
-      events.push({ type: 'floor', x: res.floorX, team: landed });
-      awardPoint(w, other(landed), 'floor', events);
-    }
-  }
-
-  if (w.phase === 'rally') {
-    if (w.clockTicks > 0) w.clockTicks -= 1;
-    if (w.clockTicks === 0 && !w.goldenPoint) {
-      if (w.score[0] !== w.score[1]) {
-        endMatch(w, w.score[0] > w.score[1] ? 0 : 1, events);
-      } else {
-        w.goldenPoint = true;
-        events.push({ type: 'goldenPoint' });
-      }
-    }
-  }
-
-  if (w.phase === 'rally') w.mood = rallyMood(s, w, angry);
-
-  return {
-    ...s,
-    phase: w.phase,
-    phaseTicks: w.phaseTicks,
-    serveHoldTicks: 0,
-    ball: w.ball,
-    history,
-    score: w.score,
-    serving: w.serving,
-    touches: w.touches,
-    lastHitBy: w.lastHitBy,
-    cooldownUntil: w.cooldownUntil,
-    clockTicks: w.clockTicks,
-    goldenPoint: w.goldenPoint,
-    winner: w.winner,
-    mood: w.mood,
-  };
 }
 
-function rallyMood(s: SimState, w: Work, angry: boolean): SimState['mood'] {
-  if (angry && w.lastHitBy !== null) {
-    const until = w.cooldownUntil[w.lastHitBy];
-    const hitTick = until === undefined ? -Infinity : until - HIT_COOLDOWN_TICKS;
-    if (s.tick + 1 - hitTick <= ANGRY_TICKS) return 'angry';
+/** Enough substeps that ball and slimes move at most MAX_SUBSTEP_MM relative to each other. */
+function substepCount(ballSpeed: number, players: readonly PlayerBody[]): number {
+  let slime = 0;
+  for (const p of players) slime = Math.max(slime, Math.sqrt(p.vx * p.vx + p.vy * p.vy));
+  // the ball can be hit or bumped up to MAX_SPEED mid-tick, so budget for that
+  const rel = Math.max(ballSpeed, MAX_SPEED) + slime + (GRAVITY + PLAYER_GRAVITY) * DT;
+  return Math.max(MIN_SUBSTEPS, Math.ceil((rel * DT) / MAX_SUBSTEP_MM));
+}
+
+function moveSlimes(court: Court, players: PlayerBody[], h: number, events: SimEvent[]): void {
+  for (let k = 0; k < players.length; k++) {
+    const rect = court.rects[k];
+    const p = players[k]!;
+    if (rect) slimeSubstep(court, rect, p, h, events);
   }
-  const gapToFloor = s.court.floorY - (w.ball.y + BALL_RADIUS_MM);
-  if (w.ball.vy > SHOCK_SPEED && gapToFloor <= SHOCK_HEIGHT_MM) return 'shocked';
-  return 'happy';
 }
 
-function awardPoint(w: Work, scorer: Team, reason: PointReason, events: SimEvent[]): void {
-  w.score[scorer] += 1;
-  events.push({ type: 'point', scorer, reason, score: [w.score[0], w.score[1]] });
-  w.ball = { ...w.ball, vx: 0, vy: 0 };
-  w.serving = other(scorer);
-  if (isWin(w.score[scorer], w.score[other(scorer)], w.goldenPoint, w.s.pointsToWin)) {
-    endMatch(w, scorer, events);
-    return;
-  }
-  w.phase = 'point';
-  w.phaseTicks = POINT_PAUSE_TICKS;
-  w.mood = reason === 'floor' ? 'sad' : 'excited';
+function decaySpin(spin: number): number {
+  const s = spin * Math.max(0, 1 - SPIN_DECAY * DT);
+  return Math.abs(s) < 1e-4 ? 0 : s;
 }
 
-/**
- * First to `pointsToWin` with a WIN_BY lead; reaching the cap wins outright (cap = POINT_CAP, or
- * pointsToWin itself when that is higher); in golden point any point wins.
- */
-export function isWin(own: number, opp: number, goldenPoint: boolean, pointsToWin: number = POINTS_TO_WIN): boolean {
-  if (goldenPoint) return true;
-  if (own >= Math.max(POINT_CAP, pointsToWin)) return true;
-  return own >= pointsToWin && own - opp >= WIN_BY;
-}
-
-function endMatch(w: Work, winner: Team, events: SimEvent[]): void {
-  w.phase = 'matchEnd';
-  w.phaseTicks = 0;
-  w.winner = winner;
-  w.mood = 'excited';
-  w.ball = { ...w.ball, vx: 0, vy: 0 };
-  events.push({ type: 'matchEnd', winner, score: [w.score[0], w.score[1]] });
+function wrapAngle(a: number): number {
+  const t = 2 * Math.PI;
+  const r = a % t;
+  return r < 0 ? r + t : r;
 }
 
 function other(t: Team): Team {
   return t === 0 ? 1 : 0;
+}
+
+function stepRally(s: SimState, intents: readonly Intent[], events: SimEvent[]): SimState {
+  const court = s.court;
+  const players = s.players.map((p) => ({ ...p }));
+  const cooldownUntil = { ...s.cooldownUntil };
+  const ball: Ball = { ...s.ball };
+  let spin = s.ballSpin;
+  let touches = { ...s.touches };
+  let lastHitBy = s.lastHitBy;
+  let hold = s.serveHoldTicks;
+  const heldAtStart = hold > 0;
+
+  applyIntents(s, players, cooldownUntil, intents, events);
+
+  const n = substepCount(Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy), players);
+  const h = DT / n;
+  const bumped = new Set<string>();
+  let floorX: number | null = null;
+
+  for (let i = 0; i < n && floorX === null; i++) {
+    moveSlimes(court, players, h, events);
+    const tieSide: -1 | 1 = touches.team === 1 ? -1 : 1;
+    for (let k = 0; k < players.length; k++) {
+      const p = players[k]!;
+      const contactEvents: SimEvent[] = [];
+      const c = resolveContact(court, court.rects[k], p, ball, spin, s.tick, tieSide, contactEvents);
+      for (const ev of contactEvents) {
+        events.push(ev);
+        if (ev.type === 'cross') touches = { team: null, count: 0 };
+      }
+      if (!c) continue;
+      hold = 0; // any slime touch releases the serve hold
+      spin = c.spin;
+      if (c.kind === 'hit') {
+        touches = touches.team === p.team ? { team: p.team, count: touches.count + 1 } : { team: p.team, count: 1 };
+        lastHitBy = p.id;
+        events.push({ type: 'hit', playerId: p.id, team: p.team, x: ball.x, y: ball.y, power: p.swingPower, touch: touches.count });
+      } else if (isAudibleBump(c) && !bumped.has(p.id)) {
+        bumped.add(p.id);
+        events.push({ type: 'bump', playerId: p.id, x: ball.x, y: ball.y });
+      }
+    }
+    if (hold === 0) {
+      const tie: -1 | 1 = touches.team === 1 ? -1 : 1;
+      const physEvents: SimEvent[] = [];
+      floorX = ballSubstep(court, ball, h, tie, physEvents);
+      for (const ev of physEvents) {
+        events.push(ev);
+        if (ev.type === 'cross') touches = { team: null, count: 0 };
+      }
+    }
+  }
+  if (hold > 0) hold -= 1;
+  spin = decaySpin(spin);
+  const history = [...s.history, s.ball].slice(-LAG_HISTORY_TICKS);
+
+  const base: SimState = {
+    ...s,
+    serveHoldTicks: hold,
+    ball,
+    ballSpin: spin,
+    ballAngle: wrapAngle(s.ballAngle + spin * DT),
+    players,
+    history,
+    touches,
+    lastHitBy,
+    cooldownUntil,
+    mood: 'happy',
+  };
+
+  if (floorX !== null) return awardFloorPoint(base, floorX, events);
+
+  // optional match clock: runs only while the ball is in play (not during the serve hold)
+  if (s.clockTicks > 0 && !heldAtStart) {
+    const clockTicks = s.clockTicks - 1;
+    if (clockTicks === 0) {
+      if (s.score[0] !== s.score[1]) return endMatch({ ...base, clockTicks }, s.score[0] > s.score[1] ? 0 : 1, events);
+      // tie when time runs out: the next point wins
+      return { ...base, clockTicks, pointsToWin: Math.max(s.score[0], s.score[1]) + 1 };
+    }
+    return { ...base, clockTicks };
+  }
+  return base;
+}
+
+function awardFloorPoint(s: SimState, floorX: number, events: SimEvent[]): SimState {
+  const landed = sideOf(s.court, floorX);
+  const scorer = other(landed);
+  events.push({ type: 'floor', x: floorX, team: landed });
+  const score: [number, number] = [s.score[0], s.score[1]];
+  score[scorer] += 1;
+  events.push({ type: 'point', scorer, reason: 'floor', score: [score[0], score[1]] });
+  const next: SimState = {
+    ...s,
+    score,
+    serving: landed,
+    ball: { ...s.ball, vx: 0, vy: 0 },
+    ballSpin: 0,
+    serveHoldTicks: 0,
+  };
+  if (isWin(score[scorer], s.pointsToWin)) return endMatch(next, scorer, events);
+  return { ...next, phase: 'point', phaseTicks: POINT_PAUSE_TICKS };
+}
+
+function endMatch(s: SimState, winner: Team, events: SimEvent[]): SimState {
+  events.push({ type: 'matchEnd', winner, score: [s.score[0], s.score[1]] });
+  return { ...s, phase: 'matchEnd', phaseTicks: 0, serveHoldTicks: 0, winner, ball: { ...s.ball, vx: 0, vy: 0 } };
 }

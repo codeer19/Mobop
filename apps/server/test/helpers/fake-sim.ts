@@ -57,18 +57,34 @@ export function createFakeSim(matchEndAtTick = Infinity): FakeSim {
         paused: false,
         court,
         ball: { x: court.netX / 2, y: 40, vx: 0, vy: 0 },
+        ballAngle: 0,
+        ballSpin: 0,
+        players: court.rects.map((r) => ({
+          id: r.playerId,
+          team: r.team,
+          x: r.x + r.w / 2,
+          y: court.floorY - 9,
+          vx: 0,
+          vy: 0,
+          onGround: true,
+          facing: r.team === 0 ? 1 : -1,
+          swingUntil: 0,
+          swingDirX: 0,
+          swingDirY: 0,
+          swingPower: 0,
+        })),
         history: [],
         score: [0, 0],
         serving: 0,
         touches: { team: null, count: 0 },
         lastHitBy: null,
         cooldownUntil: {},
-        clockTicks: 180 * 60,
+        clockTicks: (opts.matchSeconds ?? 0) * 60,
         goldenPoint: false,
         winner: null,
-        mood: 'mischievous',
-        pointsToWin: opts.pointsToWin ?? 7,
-    serveHoldTicks: 0,
+        mood: 'happy',
+        pointsToWin: opts.pointsToWin ?? 5,
+        serveHoldTicks: 0,
       };
     },
 
@@ -76,15 +92,24 @@ export function createFakeSim(matchEndAtTick = Infinity): FakeSim {
       if (state.paused || state.phase === 'matchEnd') return { state, events: [] };
       const tick = state.tick + 1;
       const events: SimEvent[] = [];
+      const players = state.players.map((p) => ({ ...p }));
       for (const i of intents) {
         fake.intents.push(i);
         const rect = state.court.rects.find((r) => r.playerId === i.playerId);
-        events.push({ type: 'hit', playerId: i.playerId, team: rect?.team ?? 0, x: i.touchX, y: i.touchY, power: 1000, touch: 1 });
+        events.push({ type: 'hit', playerId: i.playerId, team: rect?.team ?? 0, x: i.touchX, y: i.touchY, power: 1, touch: 1 });
+        const p = players.find((b) => b.id === i.playerId);
+        if (p) p.swingUntil = tick + 21; // 0.35 s swing
       }
-      let next: SimState = { ...state, tick, ball: { ...state.ball, x: state.ball.x + 1 } };
+      let next: SimState = {
+        ...state,
+        tick,
+        ball: { ...state.ball, x: state.ball.x + 1 },
+        ballAngle: state.ballAngle + 0.1,
+        players,
+      };
       if (tick >= fake.matchEndAtTick) {
-        next = { ...next, phase: 'matchEnd', winner: 0, score: [7, 2] };
-        events.push({ type: 'matchEnd', winner: 0, score: [7, 2] });
+        next = { ...next, phase: 'matchEnd', winner: 0, score: [5, 2] };
+        events.push({ type: 'matchEnd', winner: 0, score: [5, 2] });
       }
       return { state: next, events };
     },

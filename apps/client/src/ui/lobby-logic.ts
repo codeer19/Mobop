@@ -36,7 +36,7 @@ export function lobbyHint(room: RoomState, meId: string | null): string {
       return others.length > 1 ? `Waiting for ${others.length} players to get ready…` : `Waiting for ${first.name} to get ready…`;
     }
     case 'team_empty':
-      return 'Both teams need a player. Tap a team chip to switch.';
+      return 'Teams are picked automatically. Waiting for the server…';
     case 'missing_device':
       return 'Measuring screens…';
     default:
@@ -51,6 +51,44 @@ export function readyCount(room: RoomState): number {
 /** Players sorted for the lobby list (left-to-right slot order). */
 export function playersInSlotOrder(room: RoomState): RoomPlayer[] {
   return [...room.players].sort((a, b) => a.slot - b.slot);
+}
+
+/** Match format from the (automatic) teams: "1V1", "1V2", "2V2"; null with fewer than 2 players or an empty team. */
+export function matchFormat(players: readonly Pick<RoomPlayer, 'team'>[]): string | null {
+  const coral = players.filter((p) => p.team === 0).length;
+  const cyan = players.length - coral;
+  if (coral === 0 || cyan === 0) return null;
+  return `${coral}V${cyan}`;
+}
+
+export interface DiagramPhone {
+  id: string;
+  slot: number;
+  team: Team;
+  you: boolean;
+}
+
+export interface CourtDiagram {
+  /** Phones left to right (slot order). */
+  phones: DiagramPhone[];
+  /** The net sits after this many phones (the number of coral phones); null when a team is empty. */
+  netAfter: number | null;
+}
+
+/** The phone row as it will lie on the table: left to right by slot, team colours, the net, YOU. */
+export function courtDiagram(room: Pick<RoomState, 'players'>, meId: string | null): CourtDiagram {
+  const phones = [...room.players]
+    .sort((a, b) => a.slot - b.slot)
+    .map((p) => ({ id: p.id, slot: p.slot, team: p.team, you: p.id === meId }));
+  const coral = phones.filter((p) => p.team === 0).length;
+  return { phones, netAfter: coral > 0 && coral < phones.length ? coral : null };
+}
+
+/** Slime avatar per player id from the room roster (the server assigns them in join order). */
+export function avatarMap(players: readonly Pick<RoomPlayer, 'id' | 'avatar'>[]): Record<string, RoomPlayer['avatar']> {
+  const out: Record<string, RoomPlayer['avatar']> = {};
+  for (const p of players) out[p.id] = p.avatar;
+  return out;
 }
 
 export function otherTeam(t: Team): Team {

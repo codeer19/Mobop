@@ -1,3 +1,4 @@
+import { POINTS_TO_WIN } from '@mobop/sim';
 import type { MatchOverrides } from './room.js';
 
 /** Dev/test overrides read from the environment. Every value is a validated integer or absent. */
@@ -55,4 +56,15 @@ export function parseEnvOverrides(env: EnvSource): { overrides: EnvOverrides; er
     if (matchSeconds !== undefined) overrides.match.matchSeconds = matchSeconds;
   }
   return { overrides, errors };
+}
+
+/**
+ * The match rules every room uses (gameplay-rules.md v2): first to POINTS_TO_WIN from the sim
+ * (default 5) unless the env overrides it; no time limit unless MATCH_SECONDS is set.
+ */
+export function matchConfig(overrides: EnvOverrides): MatchOverrides & { pointsToWin: number } {
+  return {
+    pointsToWin: overrides.match?.pointsToWin ?? POINTS_TO_WIN,
+    ...(overrides.match?.matchSeconds !== undefined ? { matchSeconds: overrides.match.matchSeconds } : {}),
+  };
 }

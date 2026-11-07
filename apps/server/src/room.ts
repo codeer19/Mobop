@@ -2,6 +2,8 @@ import {
   AVATARS,
   MAX_PLAYERS,
   MIN_PLAYERS,
+  autoTeam,
+  toSnapPlayer,
   type Avatar,
   type DeviceInfo,
   type ErrorCode,
@@ -165,14 +167,12 @@ export class Room {
     if (this.phase !== 'lobby') return { ok: false, error: 'in_game' };
     if (this.seats.size >= MAX_PLAYERS) return { ok: false, error: 'full' };
 
-    const counts = this.teamCounts();
-    const team: Team = counts[1] < counts[0] ? 1 : 0;
     const used = new Set([...this.seats.values()].map((s) => s.avatar));
     const avatar = AVATARS.find((a) => !used.has(a)) ?? AVATARS[0];
     const seat: Seat = {
       id: newPlayerId(this.d.random),
       name,
-      team,
+      team: 0,
       ready: false,
       connected: true,
       placed: false,
@@ -183,6 +183,7 @@ export class Room {
     };
     this.seats.set(seat.id, seat);
     if (!this.hostId || !this.seats.has(this.hostId)) this.hostId = seat.id;
+    this.rebalanceTeams();
     return { ok: true, playerId: seat.id, seatToken: seat.seatToken, reclaimed: false };
   }
 
@@ -246,13 +247,10 @@ export class Room {
     return true;
   }
 
-  setTeam(playerId: string, team: Team): boolean {
-    const seat = this.seats.get(playerId);
-    if (!seat) return false;
-    if (this.phase !== 'lobby') return this.fail(playerId, 'wrong_phase', 'Teams can only change in the lobby.');
-    seat.team = team;
-    this.broadcastState();
-    return true;
+  /** v2: teams follow the player count (rebalanceTeams); a manual switch is always rejected. */
+  setTeam(playerId: string, _team: Team): boolean {
+    if (!this.seats.has(playerId)) return false;
+    return this.fail(playerId, 'teams_auto', 'Teams are picked automatically from the number of players.');
   }
 
   start(playerId: string): boolean {
@@ -411,6 +409,7 @@ export class Room {
       s.ready = false;
       s.placed = false;
     }
+    this.rebalanceTeams();
     this.d.log.info('room back to lobby', { room: this.code, reason });
     this.broadcastState();
   }
@@ -433,6 +432,25 @@ export class Room {
     this.seats.delete(playerId);
     this.rematchVotes.delete(playerId);
     this.migrateHostIfNeeded();
+    // Outside the lobby the caller resets to the lobby, which rebalances.
+    if (this.phase === 'lobby') this.rebalanceTeams();
+  }
+
+  /**
+   * Automatic teams (gameplay-rules.md v2) by join order, host first:
+   * 2 players → Coral, Cyan; 3 → Coral, Cyan, Cyan; 4 → Coral, Coral, Cyan, Cyan.
+   * Only changes teams in the lobby; a running match keeps the teams it started with.
+   */
+  private rebalanceTeams(): void {
+    if (this.phase !== 'lobby') return;
+    const all = [...this.seats.values()];
+    // Slimes match their team: Coral plays Pip then Zest, Cyan plays Splash then Jam.
+    const byTeam: Record<Team, Avatar[]> = { 0: ['pip', 'zest'], 1: ['splash', 'jam'] };
+    const used: Record<Team, number> = { 0: 0, 1: 0 };
+    all.forEach((s, i) => {
+      s.team = autoTeam(i, all.length);
+      s.avatar = byTeam[s.team][used[s.team]++] ?? s.avatar;
+    });
   }
 
   private checkEmpty(): void {
@@ -521,6 +539,8 @@ export class Room {
       phaseTicks: s.phaseTicks,
       paused: s.paused,
       ball: { x: s.ball.x, y: s.ball.y, vx: s.ball.vx, vy: s.ball.vy },
+      ballAngle: s.ballAngle,
+      players: s.players.slice(0, MAX_PLAYERS).map((p) => toSnapPlayer(p, s.tick)),
       score: [s.score[0], s.score[1]],
       serving: s.serving,
       touches: { team: s.touches.team, count: s.touches.count },

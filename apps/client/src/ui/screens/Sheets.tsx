@@ -206,7 +206,7 @@ export function SettingsSheet({ name, pxPerMm, detectedPxPerMm, manualPxPerMm, s
 /** One-screen tutorial (product pillar: understood in five seconds). */
 export function HowToSheet({ onDismiss }: { onDismiss: () => void }) {
   const top = 330;
-  const lines = ['Flick Bloop when it is on your phone.', 'Tap Bloop for a soft bump to a teammate.', 'Max 3 touches per side. Keep Bloop', 'off your floor, land it on theirs!'];
+  const lines = ['Swipe to dash your slime. Swipe up to jump.', 'Swipe into the ball to hit it that way.', 'Tap for a small hop. Keep the ball', 'off your floor, land it on theirs!'];
   return (
     <Sheet top={top} onDismiss={onDismiss} testId="sheet-howto">
       <Title x={28} y={64} size={30} anchor="start" fill="grape-500" outline={0} drop={0}>

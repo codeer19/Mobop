@@ -42,11 +42,30 @@ export interface NetView {
   lastError: { code: string; message: string } | null;
 }
 
+/** A slime as drawn (interpolated like the ball). */
+export interface RenderPlayer {
+  id: string;
+  team: Team;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  onGround: boolean;
+  facing: -1 | 1;
+  /** True while the slime's swing can still hit the ball. */
+  swinging: boolean;
+}
+
 /** One interpolated frame for rendering. */
 export interface RenderFrame {
   /** Fractional sim tick being shown (server tick minus the interpolation delay). */
   tick: number;
+  /** The volleyball. */
   ball: Ball;
+  /** Ball rotation in radians. */
+  ballAngle: number;
+  /** Every player's slime (all phones' slimes; each phone draws the ones inside its rect). */
+  players: RenderPlayer[];
   phase: Phase;
   phaseTicks: number;
   paused: boolean;

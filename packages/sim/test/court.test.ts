@@ -19,12 +19,20 @@ describe('buildCourt', () => {
     expect(c.netTopY).toBeCloseTo(c.floorY - NET_HEIGHT_FRACTION * 150, 9);
   });
 
-  it('lays out 3 phones (2 v 1) with the net between the 2nd and 3rd phone', () => {
+  it('lays out 3 phones (1 v 2: Coral x1, Cyan x2) with the net between the 1st and 2nd phone', () => {
     const c = buildCourt(slots(3));
-    expect(c.rects.map((r) => r.team)).toEqual([0, 0, 1]);
+    expect(c.rects.map((r) => r.team)).toEqual([0, 1, 1]);
     expect(c.rects.map((r) => r.x)).toEqual([0, 78, 156]);
-    expect(c.netX).toBe(152);
+    expect(c.netX).toBe(74);
     expect(c.width).toBe(226);
+  });
+
+  it('lays out 4 phones (2 v 2: Coral x2, Cyan x2) with the net in the centre gap', () => {
+    const c = buildCourt(slots(4));
+    expect(c.rects.map((r) => r.team)).toEqual([0, 0, 1, 1]);
+    expect(c.rects.map((r) => r.x)).toEqual([0, 78, 156, 234]);
+    expect(c.netX).toBe(152);
+    expect(c.width).toBe(304);
   });
 
   it('lays out 4 phones (2 v 2) using x_i = sum(w_j + gap) with a custom gap', () => {

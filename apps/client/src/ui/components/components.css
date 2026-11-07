@@ -407,23 +407,6 @@
 .team-chip--cyan {
   background: var(--cyan-500);
 }
-/* Invisible 82 x 56 touch target around the 70 x 24 chip; the margin keeps the chip in place. */
-.team-chip-hit {
-  display: flex;
-  padding: 16px 6px;
-  margin: -16px -6px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-.team-chip-hit:disabled {
-  cursor: default;
-}
-.team-chip-hit:active:not(:disabled) .team-chip {
-  transform: translateY(2px);
-}
 
 .player-row {
   position: relative;
@@ -605,13 +588,14 @@
   color: color-mix(in srgb, var(--ink) 75%, transparent);
 }
 
-.timer-pill {
+/* "FIRST TO N" pill (v2 gameplay mock): cream face, 4 px cream-300 lip, centred ink display text. */
+.goal-pill {
   position: relative;
   width: var(--tw);
   height: calc(var(--th) + 4px);
 }
-.timer-pill__lip,
-.timer-pill__face {
+.goal-pill__lip,
+.goal-pill__face {
   position: absolute;
   left: 0;
   width: var(--tw);
@@ -619,49 +603,19 @@
   border-radius: calc(var(--th) / 2);
   border: var(--line) solid var(--ink);
 }
-.timer-pill__lip {
+.goal-pill__lip {
   top: 4px;
   background: var(--cream-300);
 }
-.timer-pill__face {
+.goal-pill__face {
   top: 0;
   background: var(--cream-50);
-}
-.timer-pill__clock {
-  position: absolute;
-  left: calc(8px - var(--line));
-  top: calc(var(--th) / 2 - 14px - var(--line));
-}
-/* Text starts a fixed 8 px after the clock glyph (outer edge at x = 34) instead of being centred,
-   so wide times like 3:00 never touch the glyph; the pill is wide enough for 0:00 with
-   right padding of about half its height. */
-.timer-pill__face .dt {
-  position: absolute;
-  left: calc(42px - var(--line));
-  top: calc(var(--th) * 0.72 - 26px * 0.8 - var(--line));
-  font-variant-numeric: tabular-nums;
-}
-
-.touch-pips {
   display: flex;
-  gap: 3px;
+  align-items: center;
+  justify-content: center;
 }
-.touch-pip {
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  border: 3px solid var(--ink);
-  background: var(--cream-50);
-  opacity: 0.8;
-}
-.touch-pip--on {
-  opacity: 1;
-}
-.touch-pip--coral {
-  background: var(--coral-500);
-}
-.touch-pip--cyan {
-  background: var(--cyan-500);
+.goal-pill__face .dt {
+  margin-top: 2px;
 }
 
 /* ---------- toast ---------- */
@@ -732,4 +686,63 @@
     transform: translateY(12px);
     opacity: 0;
   }
+}
+
+/* ---------- lobby court row (v2: automatic teams) ---------- */
+.court-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.court-row__phone {
+  --base: var(--coral-500);
+  --shade: var(--coral-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 40px;
+  border-radius: 12px;
+  border: var(--line) solid var(--ink);
+  background: var(--base);
+  box-shadow:
+    0 4px 0 calc(var(--line) * -1) var(--shade),
+    0 4px 0 0 var(--ink);
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--cream-50);
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+}
+.court-row__phone--cyan {
+  --base: var(--cyan-500);
+  --shade: var(--cyan-700);
+}
+.court-row__phone--you {
+  font-size: 13px;
+  letter-spacing: 1px;
+  -webkit-text-stroke-width: 3px;
+}
+.court-row__net {
+  position: relative;
+  width: 4px;
+  height: 42px;
+  margin: 4px 2px 0;
+  background-image: radial-gradient(circle, var(--ink) 1.5px, transparent 2px);
+  background-size: 4px 8px;
+  background-repeat: repeat-y;
+}
+.court-row__net::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--sunny-500);
+  box-sizing: border-box;
 }

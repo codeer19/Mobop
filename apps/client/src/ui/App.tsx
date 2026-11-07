@@ -5,7 +5,8 @@ import './screens/screens.css';
 import type { RoomState } from '@mobop/protocol';
 import { JoinError, type NetClient } from '../net/contract.js';
 import { debugHookEnabled, installDebugHook } from '../game/debug-hook.js';
-import { LocalGameSource } from '../game/local-source.js';
+import { LocalGameSource, PRACTICE_AVATARS } from '../game/local-source.js';
+import { readSound, sfx, writeSound } from '../game/sfx.js';
 import { ToastStack } from './components/Toast.js';
 import { useStageLayout } from './components/Stage.js';
 import { SERVER_URL_PARAM, checkServer, getServerUrl, joinLinkFor, normalizeServerUrl } from '../net/index.js';
@@ -85,7 +86,7 @@ function OnlineApp() {
   const [manualPxPerMm, setManualPxPerMm] = useState(() => readStoredPxPerMm(storage()));
   const detectedPxPerMm = useNativePxPerMm();
   const pxPerMm = effectivePxPerMm(manualPxPerMm, detectedPxPerMm ?? null);
-  const [sound, setSound] = useState(true);
+  const [sound, setSound] = useState(() => readSound(storage()));
   const [result, setResult] = useState<MatchResult | null>(null);
   const { toasts, push, clearRoster } = useToasts();
   const online = view.status === 'connected';
@@ -245,7 +246,6 @@ function OnlineApp() {
         onLeave={() => net.leaveRoom()}
         onShare={() => void share()}
         onReady={(r) => net.setReady(r)}
-        onTeam={(t) => net.setTeam(t)}
         onStart={() => net.startGame()}
       />
     );
@@ -336,7 +336,13 @@ function OnlineApp() {
         onSettings={() => setSheet('settings')}
         onHowTo={() => setSheet('howto')}
         soundOn={sound}
-        onToggleSound={() => setSound((s) => !s)}
+        onToggleSound={() => {
+          const next = !sound;
+          writeSound(storage(), next);
+          setSound(next);
+          // the toggle tap is a user gesture: unlock audio for the game now
+          if (next) sfx.unlock();
+        }}
       >
         {overlay}
       </MenuScreen>
@@ -401,5 +407,5 @@ function PracticeGame({ pointsToWin, bot, pxPerMm }: { pointsToWin?: number; bot
       />
     );
   }
-  return <GameScreen source={source} myName={readName()} onResult={setResult} />;
+  return <GameScreen source={source} myName={readName()} onResult={setResult} avatars={PRACTICE_AVATARS} {...(pointsToWin !== undefined ? { pointsToWin } : {})} />;
 }

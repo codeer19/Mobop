@@ -1,4 +1,6 @@
-// Production asset manifest. Every asset here was copied from design-preview/ at commit 8b7ab45
+// Production asset manifest. The v2 entries (ball, characters.sheets, sprites.teamBase, sprites.youPointer)
+// were promoted from design-preview/v2 by tools/asset-forge/src/promote-v2.mjs because the user requested this art for the v2 gameplay on 2026-11-07; visual review is still PENDING.
+// Every asset here was copied from design-preview/ at commit 8b7ab45
 // (M1 visual direction v1, approved by the user on 2026-11-07). App code must load art only
 // through this file. Pixel sizes below were read from the PNG headers, not guessed.
 //
@@ -59,6 +61,22 @@ import iconReplay from './ui/icons/replay.svg';
 import iconShare from './ui/icons/share.svg';
 import iconSound from './ui/icons/sound.svg';
 
+// v2 (volleyball + slime players)
+import volleyball from './sprites/volleyball@2x.png';
+import volleyballSpin8x128 from './sprites/volleyball-spin-8x128@2x.png';
+import volleyballHit4x128 from './sprites/volleyball-hit-4x128@2x.png';
+import volleyballFast192x128 from './sprites/volleyball-fast-192x128@2x.png';
+import volleyballTrail256x64 from './sprites/volleyball-trail-256x64@2x.png';
+import volleyballSquashStretch2x128 from './sprites/volleyball-squash-stretch-2x128@2x.png';
+import teamBaseCoral from './sprites/team-base-coral@2x.png';
+import teamBaseCyan from './sprites/team-base-cyan@2x.png';
+import youPointer from './sprites/you-pointer@2x.png';
+import bloopSheetGrid6x2 from './characters/sheets/bloop-sheet-grid6x2@2x.png';
+import pipSheetGrid6x2 from './characters/sheets/pip-sheet-grid6x2@2x.png';
+import splashSheetGrid6x2 from './characters/sheets/splash-sheet-grid6x2@2x.png';
+import jamSheetGrid6x2 from './characters/sheets/jam-sheet-grid6x2@2x.png';
+import zestSheetGrid6x2 from './characters/sheets/zest-sheet-grid6x2@2x.png';
+
 /** A single image. */
 export interface ImageAsset {
   readonly url: string;
@@ -78,6 +96,48 @@ export interface SheetAsset {
   readonly frames?: readonly string[];
 }
 
+// v2 (volleyball + slime players): requested by the user 2026-11-07, visual review PENDING.
+export const SLIME_ANIMS = ['idle', 'dash', 'jump', 'fall', 'land', 'hit', 'sad', 'victory'] as const;
+export type SlimeAnim = (typeof SLIME_ANIMS)[number];
+
+/**
+ * A slime player sheet: a grid of square cells read row-major (Phaser spritesheet frame order).
+ * Every cell faces right (mirror for left) and has the feet at (anchorX, anchorY). No floor
+ * shadow is baked in; draw the team base under the feet instead.
+ */
+export interface CharacterSheetAsset {
+  readonly url: string;
+  readonly frameWidth: number;
+  readonly frameHeight: number;
+  readonly frameCount: number;
+  readonly columns: number;
+  readonly scale: number;
+  /** Frame indices per animation. */
+  readonly frames: Readonly<Record<SlimeAnim, readonly number[]>>;
+  /** Feet position inside a cell, px of this file. */
+  readonly anchorX: number;
+  readonly anchorY: number;
+  /** Width of the slime body in the rest pose, px of this file (map PLAYER_RADIUS_MM onto this). */
+  readonly bodyWidth: number;
+}
+
+/** Ball sprite: `diameter` is the outlined silhouette in px of this file (map 2 × BALL_RADIUS_MM onto it). */
+export interface BallImageAsset extends ImageAsset { readonly diameter: number }
+export interface BallSheetAsset extends SheetAsset { readonly diameter: number; readonly scale: number }
+export interface BallAssets {
+  readonly main: BallImageAsset;
+  /** Seams rolling about the ball's own axis, 15° per frame; the pattern loops after the last frame. */
+  readonly spin: BallSheetAsset;
+  /** Hit from the left: squash, rebound, burst ring. Ball centre = cell centre. */
+  readonly hit: BallSheetAsset;
+  /** Moving towards +x (rotate to the velocity); the ball centre is at 130/192 of the width. */
+  readonly fast: BallImageAsset;
+  /** Ribbon with its head on the right edge; rotate to the velocity, head at the ball centre. */
+  readonly trail: ImageAsset;
+  /** Frame 0 = squash (floor bounce), frame 1 = stretch, both vertical. */
+  readonly squash: BallSheetAsset;
+}
+
 /** Bloop's in-game face atlas; frame index = position in `BALL_FACES`. */
 export const BALL_FACES = ['neutral', 'happy', 'excited', 'angry', 'shocked', 'sad', 'mischievous'] as const;
 export type BallFace = (typeof BALL_FACES)[number];
@@ -89,6 +149,14 @@ export const ASSETS = {
     gameIconSlimeVolley: { url: gameIconSlimeVolley, width: 512, height: 512, scale: 1 },
   },
   characters: {
+    /** v2 slime player sheets (one per avatar). */
+    sheets: {
+      bloop: { url: bloopSheetGrid6x2, frameWidth: 384, frameHeight: 384, frameCount: 11, columns: 6, scale: 2, frames: { idle: [0, 1, 2], dash: [3, 4], jump: [5], fall: [6], land: [7], hit: [8], sad: [9], victory: [10] }, anchorX: 192, anchorY: 356, bodyWidth: 222 },
+      pip: { url: pipSheetGrid6x2, frameWidth: 384, frameHeight: 384, frameCount: 11, columns: 6, scale: 2, frames: { idle: [0, 1, 2], dash: [3, 4], jump: [5], fall: [6], land: [7], hit: [8], sad: [9], victory: [10] }, anchorX: 192, anchorY: 356, bodyWidth: 222 },
+      splash: { url: splashSheetGrid6x2, frameWidth: 384, frameHeight: 384, frameCount: 11, columns: 6, scale: 2, frames: { idle: [0, 1, 2], dash: [3, 4], jump: [5], fall: [6], land: [7], hit: [8], sad: [9], victory: [10] }, anchorX: 192, anchorY: 356, bodyWidth: 222 },
+      jam: { url: jamSheetGrid6x2, frameWidth: 384, frameHeight: 384, frameCount: 11, columns: 6, scale: 2, frames: { idle: [0, 1, 2], dash: [3, 4], jump: [5], fall: [6], land: [7], hit: [8], sad: [9], victory: [10] }, anchorX: 192, anchorY: 356, bodyWidth: 222 },
+      zest: { url: zestSheetGrid6x2, frameWidth: 384, frameHeight: 384, frameCount: 11, columns: 6, scale: 2, frames: { idle: [0, 1, 2], dash: [3, 4], jump: [5], fall: [6], land: [7], hit: [8], sad: [9], victory: [10] }, anchorX: 192, anchorY: 356, bodyWidth: 222 },
+    },
     avatars: {
       bloop: { url: avatarBloop, width: 256, height: 256, scale: 2 },
       pip: { url: avatarPip, width: 256, height: 256, scale: 2 },
@@ -106,6 +174,13 @@ export const ASSETS = {
     splash: { url: splashFull, width: 512, height: 512, scale: 1 },
   },
   sprites: {
+    /** v2: flat ellipse drawn under each slime's feet, in its team colour. */
+    teamBase: {
+      coral: { url: teamBaseCoral, width: 256, height: 64, scale: 2 },
+      cyan: { url: teamBaseCyan, width: 256, height: 64, scale: 2 },
+    },
+    /** v2: "YOU" pointer shown above the local player's slime; tip at bottom-centre. */
+    youPointer: { url: youPointer, width: 144, height: 104, scale: 2 },
     /** Bloop as the ball, front view, no floor shadow. 7 frames of 256 × 256 (1792 × 256). */
     ballFaces: { url: ballFaces, frameWidth: 256, frameHeight: 256, frameCount: 7, frames: BALL_FACES },
     /** 8-frame bounce loop with floor shadow (2048 × 256). */
@@ -122,6 +197,14 @@ export const ASSETS = {
     confettiTile: { url: confettiTile, width: 512, height: 512, scale: 1 },
     cloud: { url: cloud, width: 440, height: 220, scale: 2 },
     flickHint: { url: flickHint, width: 240, height: 240, scale: 1 },
+  },
+  ball: {
+    main: { url: volleyball, width: 512, height: 512, scale: 2, diameter: 500 },
+    spin: { url: volleyballSpin8x128, frameWidth: 256, frameHeight: 256, frameCount: 8, diameter: 248, scale: 2 },
+    hit: { url: volleyballHit4x128, frameWidth: 256, frameHeight: 256, frameCount: 4, diameter: 168, scale: 2 },
+    fast: { url: volleyballFast192x128, width: 384, height: 256, scale: 2, diameter: 200 },
+    trail: { url: volleyballTrail256x64, width: 512, height: 128, scale: 2 },
+    squash: { url: volleyballSquashStretch2x128, frameWidth: 256, frameHeight: 256, frameCount: 2, diameter: 200, scale: 2 },
   },
   court: {
     /** Full-phone backgrounds (sky, hills, floor, team band), index 0 = leftmost phone. 780 × 1688 each. */
@@ -160,8 +243,9 @@ export const ASSETS = {
   },
 } as const satisfies {
   brand: Record<string, ImageAsset>;
-  characters: { avatars: Record<string, ImageAsset> } & Record<string, ImageAsset | Record<string, ImageAsset>>;
-  sprites: Record<string, ImageAsset | SheetAsset>;
+  characters: { avatars: Record<string, ImageAsset>; sheets: Record<string, CharacterSheetAsset> } & Record<string, ImageAsset | Record<string, ImageAsset> | Record<string, CharacterSheetAsset>>;
+  sprites: Record<string, ImageAsset | SheetAsset | Record<string, ImageAsset>>;
+  ball: BallAssets;
   court: { phones: readonly ImageAsset[] } & Record<string, ImageAsset | readonly ImageAsset[]>;
   ui: { icons: Record<string, string> } & Record<string, ImageAsset | Record<string, string>>;
 };

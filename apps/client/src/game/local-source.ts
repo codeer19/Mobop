@@ -3,15 +3,20 @@ import {
   createMatch,
   step,
   TICK_HZ,
+  type Ball,
   type Court,
   type Intent,
+  type PlayerBody,
   type SimState,
 } from '@mobop/sim';
-import type { GameStateSource, RenderFrame, TimedEvent } from '../net/contract.js';
+import type { AvatarId } from '../assets/manifest.js';
+import type { GameStateSource, RenderFrame, RenderPlayer, TimedEvent } from '../net/contract.js';
 import { botIntent } from './local-bot.js';
 
 export const PRACTICE_PLAYER_ID = 'practice-you';
 export const PRACTICE_BOT_ID = 'practice-bot';
+/** Practice avatars: you are Bloop, the bot is Splash. */
+export const PRACTICE_AVATARS: Readonly<Record<string, AvatarId>> = { [PRACTICE_PLAYER_ID]: 'bloop', [PRACTICE_BOT_ID]: 'splash' };
 /** Never simulate more than this many ticks per sample (tab was hidden, debugger...). */
 const MAX_CATCH_UP_TICKS = 12;
 
@@ -27,14 +32,15 @@ export interface LocalGameOptions {
 }
 
 /**
- * Practice mode: runs @mobop/sim in the browser on a 2-phone court (you = coral, bot = cyan).
- * Implements the same GameStateSource the network layer provides, so the court scene cannot tell
- * the difference. sample() advances the sim in fixed 1/60 s steps from the caller's clock.
+ * Practice mode: runs @mobop/sim in the browser on a 2-phone court (you = coral, bot = cyan on an
+ * invisible second phone). Implements the same GameStateSource the network layer provides, so the
+ * court scene cannot tell the difference. sample() advances the sim in fixed 1/60 s steps from the
+ * caller's clock and interpolates between the last two ticks.
  */
 export class LocalGameSource implements GameStateSource {
   private readonly courtValue: Court;
   private state: SimState;
-  private prevBall: SimState['ball'];
+  private prev: SimState;
   private lastMs: number | null = null;
   private accMs = 0;
   private pending: Intent[] = [];
@@ -47,13 +53,13 @@ export class LocalGameSource implements GameStateSource {
       { playerId: PRACTICE_BOT_ID, team: 1, widthMm: opts.widthMm, heightMm: opts.heightMm },
     ]);
     this.state = this.newMatch();
-    this.prevBall = this.state.ball;
+    this.prev = this.state;
   }
 
   /** Start a fresh match (rematch in practice). */
   restart(): void {
     this.state = this.newMatch();
-    this.prevBall = this.state.ball;
+    this.prev = this.state;
     this.pending = [];
     this.events = [];
     this.lastMs = null;
@@ -75,13 +81,17 @@ export class LocalGameSource implements GameStateSource {
     if (n === MAX_CATCH_UP_TICKS) this.accMs = 0;
     const alpha = Math.min(1, this.accMs / stepMs);
     const s = this.state;
-    const b = s.ball;
-    const p = this.prevBall;
+    const p = this.prev;
+    // A reset (new rally, slimes back on their spots) must not be blended across.
+    const jump = s.phase !== p.phase;
+    const k = jump ? 1 : alpha;
     this.lastFrame = frameOf(s, Math.max(0, s.tick - 1 + alpha), {
-      x: p.x + (b.x - p.x) * alpha,
-      y: p.y + (b.y - p.y) * alpha,
-      vx: b.vx,
-      vy: b.vy,
+      ball: lerpBall(p.ball, s.ball, k),
+      ballAngle: lerpAngle(p.ballAngle, s.ballAngle, k),
+      players: s.players.map((b) => {
+        const a = p.players.find((q) => q.id === b.id) ?? b;
+        return renderPlayer(lerpBody(a, b, k), s.tick);
+      }),
     });
     return this.lastFrame;
   }
@@ -89,7 +99,7 @@ export class LocalGameSource implements GameStateSource {
   /** The current authoritative sim state as a frame (no interpolation, no clock advance). */
   latest(): RenderFrame {
     const s = this.state;
-    return frameOf(s, s.tick, { ...s.ball });
+    return frameOf(s, s.tick, { ball: { ...s.ball }, ballAngle: s.ballAngle, players: s.players.map((b) => renderPlayer(b, s.tick)) });
   }
 
   /** The last frame returned by sample() (debug hook). */
@@ -130,29 +140,50 @@ export class LocalGameSource implements GameStateSource {
     this.pending = [];
     const bot = this.opts.bot === false ? null : botIntent(this.state, PRACTICE_BOT_ID);
     if (bot) intents.push(bot);
-    this.prevBall = this.state.ball;
+    this.prev = this.state;
     const r = step(this.state, intents);
     this.state = r.state;
     for (const event of r.events) this.events.push({ tick: r.state.tick, event });
   }
 
   private newMatch(): SimState {
-    return createLocalMatch(this.courtValue, this.opts);
+    return createMatch(this.courtValue, {
+      seed: this.opts.seed ?? 1,
+      ...(this.opts.pointsToWin !== undefined ? { pointsToWin: this.opts.pointsToWin } : {}),
+      ...(this.opts.matchSeconds !== undefined ? { matchSeconds: this.opts.matchSeconds } : {}),
+    });
   }
 }
 
-function createLocalMatch(court: Court, o: LocalGameOptions): SimState {
-  return createMatch(court, {
-    seed: o.seed ?? 1,
-    ...(o.pointsToWin !== undefined ? { pointsToWin: o.pointsToWin } : {}),
-    ...(o.matchSeconds !== undefined ? { matchSeconds: o.matchSeconds } : {}),
-  });
+export function renderPlayer(p: PlayerBody, tick: number): RenderPlayer {
+  return { id: p.id, team: p.team, x: p.x, y: p.y, vx: p.vx, vy: p.vy, onGround: p.onGround, facing: p.facing, swinging: tick < p.swingUntil };
 }
 
-function frameOf(s: SimState, tick: number, ball: SimState['ball']): RenderFrame {
+function lerp(a: number, b: number, k: number): number {
+  return a + (b - a) * k;
+}
+
+function lerpBall(a: Ball, b: Ball, k: number): Ball {
+  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), vx: b.vx, vy: b.vy };
+}
+
+function lerpBody(a: PlayerBody, b: PlayerBody, k: number): PlayerBody {
+  return { ...b, x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) };
+}
+
+/** Shortest-way angle blend (ballAngle wraps at 2 pi). */
+export function lerpAngle(a: number, b: number, k: number): number {
+  const t = 2 * Math.PI;
+  let d = (b - a) % t;
+  if (d > Math.PI) d -= t;
+  else if (d < -Math.PI) d += t;
+  return a + d * k;
+}
+
+function frameOf(s: SimState, tick: number, moving: Pick<RenderFrame, 'ball' | 'ballAngle' | 'players'>): RenderFrame {
   return {
     tick,
-    ball,
+    ...moving,
     phase: s.phase,
     phaseTicks: s.phaseTicks,
     paused: s.paused,

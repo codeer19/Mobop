@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { BALL_RADIUS_MM, GRAVITY, type Court } from '@mobop/sim';
-import type { GameSnap } from '@mobop/protocol';
+import { BALL_RADIUS_MM, GRAVITY, PLAYER_RADIUS_MM, type Court } from '@mobop/sim';
+import type { GameSnap, SnapPlayer } from '@mobop/protocol';
 import {
   EVENT_FLUSH_TICKS,
   INTERP_DELAY_TICKS,
   MAX_EXTRAPOLATE_TICKS,
   SnapshotInterpolator,
   clampBallToCourt,
+  clampPlayerToCourt,
+  interpolatePlayers,
+  lerpAngle,
 } from '../../src/net/interpolation.js';
 
 const MS_PER_TICK = 1000 / 60;
@@ -22,6 +25,8 @@ function snap(tick: number, over: Partial<GameSnap> = {}): GameSnap {
     phaseTicks: 0,
     paused: false,
     ball: { x: 0, y: 50, vx: 0, vy: 0 },
+    ballAngle: 0,
+    players: [],
     score: [0, 0],
     serving: 0,
     touches: { team: null, count: 0 },
@@ -283,6 +288,102 @@ describe('ball clamping to the court (QA-7)', () => {
   });
 });
 
+function slime(id: string, over: Partial<SnapPlayer> = {}): SnapPlayer {
+  return { id, team: 0, x: 35, y: COURT.floorY - PLAYER_RADIUS_MM, vx: 0, vy: 0, onGround: true, facing: 1, swinging: false, ...over };
+}
+
+describe('slimes and ball angle (v2)', () => {
+  it('lerps slime position and velocity; onGround, facing and swinging come from the older snapshot', () => {
+    const it = make();
+    it.pushSnapshot(snap(100, { players: [slime('a', { x: 10, y: 100, vx: 100, vy: -200, onGround: false, facing: 1, swinging: true }), slime('b', { team: 1 })] }), 0);
+    it.pushSnapshot(snap(102, { players: [slime('a', { x: 20, y: 90, vx: 300, vy: 0, onGround: true, facing: -1, swinging: false }), slime('b', { team: 1, x: 39 })] }), 0);
+    const f = it.sample(nowFor(101.5));
+    const a = f?.players.find((p) => p.id === 'a');
+    expect(a?.x).toBeCloseTo(17.5, 6);
+    expect(a?.y).toBeCloseTo(92.5, 6);
+    expect(a?.vx).toBeCloseTo(250, 6);
+    expect(a?.vy).toBeCloseTo(-50, 6);
+    expect([a?.onGround, a?.facing, a?.swinging]).toEqual([false, 1, true]);
+    expect(f?.players.map((p) => [p.id, p.team])).toEqual([
+      ['a', 0],
+      ['b', 1],
+    ]);
+    expect(f?.players[1]?.x).toBeCloseTo(38, 6);
+  });
+
+  it('holds a slime missing from the newer snapshot and snaps a reset jump instead of sliding', () => {
+    const it = make();
+    it.pushSnapshot(snap(100, { players: [slime('a', { x: 10 }), slime('b', { x: 100 })] }), 0);
+    it.pushSnapshot(snap(102, { players: [slime('b', { x: 60 })] }), 0);
+    expect(it.frameAt(100.5)?.players.map((p) => [p.id, p.x])).toEqual([
+      ['a', 10],
+      ['b', 100],
+    ]);
+    expect(it.frameAt(100.9)?.players[1]?.x).toBe(100);
+    expect(it.frameAt(101.1)?.players[1]?.x).toBe(60);
+  });
+
+  it('snaps slimes and the ball angle together with the ball at a serve reset', () => {
+    const it = make();
+    it.pushSnapshot(snap(100, { phase: 'point', ballAngle: 2, players: [slime('a', { x: 5 })] }), 0);
+    it.pushSnapshot(snap(104, { ballAngle: 0, players: [slime('a', { x: 20 })] }), 0);
+    it.pushEvents(102, [{ type: 'serve', team: 0 }]);
+    expect(it.frameAt(101.5)).toMatchObject({ ballAngle: 2, players: [{ x: 5 }] });
+    expect(it.frameAt(102)).toMatchObject({ ballAngle: 0, players: [{ x: 20 }] });
+  });
+
+  it('holds slimes and the ball angle while extrapolating the ball', () => {
+    const it = make();
+    it.pushSnapshot(snap(100, { ball: { x: 40, y: 50, vx: 60, vy: 0 }, ballAngle: 1.25, players: [slime('a', { x: 30, vx: 400 })] }), 0);
+    const f = it.frameAt(103);
+    expect(f?.ball.x).toBeGreaterThan(40);
+    expect(f?.ballAngle).toBe(1.25);
+    expect(f?.players[0]?.x).toBe(30);
+  });
+
+  it('interpolates the ball angle along the shortest arc', () => {
+    const it = make();
+    it.pushSnapshot(snap(100, { ballAngle: 3.0 }), 0);
+    it.pushSnapshot(snap(102, { ballAngle: -3.0 }), 0); // +0.283 rad across ±π, not −6 rad
+    const mid = it.frameAt(101)?.ballAngle ?? NaN;
+    expect(mid).toBeCloseTo(3.0 + (2 * Math.PI - 6) / 2, 6);
+    expect(lerpAngle(0, 1, 0.25)).toBeCloseTo(0.25, 9);
+    expect(lerpAngle(-3, 3, 0.5)).toBeCloseTo(-3 - (2 * Math.PI - 6) / 2, 9);
+    expect(lerpAngle(10, 10 + 4 * Math.PI, 0.5)).toBeCloseTo(10, 9); // whole turns are no motion
+  });
+
+  it('clamps slimes to the floor surface only (sky and walls untouched)', () => {
+    const it = make();
+    it.setCourt(COURT);
+    it.pushSnapshot(snap(100, { players: [slime('a', { y: 500 }), slime('b', { x: -50, y: -40 })] }), 0);
+    const f = it.frameAt(100);
+    expect(f?.players[0]?.y).toBe(COURT.floorY - PLAYER_RADIUS_MM);
+    expect(f?.players[1]).toMatchObject({ x: -50, y: -40 });
+    const p = { id: 'a', team: 0 as const, x: 1, y: 2, vx: 0, vy: 0, onGround: false, facing: 1 as const, swinging: false };
+    expect(clampPlayerToCourt(p, COURT)).toBe(p);
+    expect(clampPlayerToCourt({ ...p, y: 999 }, null).y).toBe(999);
+  });
+
+  it('latest() includes the newest slimes and ball angle, and frames are copies', () => {
+    const it = make();
+    const s = snap(100, { ballAngle: 0.5, players: [slime('a', { x: 12 })] });
+    it.pushSnapshot(s, 0);
+    const f = it.latest();
+    expect(f?.ballAngle).toBe(0.5);
+    expect(f?.players).toEqual([{ ...slime('a', { x: 12 }) }]);
+    f!.players[0]!.x = 999;
+    expect(s.players[0]?.x).toBe(12);
+    expect(it.latest()?.players[0]?.x).toBe(12);
+  });
+
+  it('interpolatePlayers with k = 0 and k = 1 returns the endpoints', () => {
+    const a = [slime('a', { x: 0, vx: 0 })];
+    const b = [slime('a', { x: 10, vx: 100 })];
+    expect(interpolatePlayers(a, b, 0)[0]).toMatchObject({ x: 0, vx: 0 });
+    expect(interpolatePlayers(a, b, 1)[0]).toMatchObject({ x: 10, vx: 100 });
+  });
+});
+
 describe('latest() (QA-2)', () => {
   it('returns null before the first snapshot', () => {
     expect(make().latest()).toBeNull();
@@ -319,7 +420,7 @@ describe('latest() (QA-2)', () => {
   it('uses the newest point event for the score and marks the phase as point', () => {
     const it = make();
     it.pushSnapshot(snap(200, { score: [3, 3] }), 0);
-    it.pushEvents(203, [{ type: 'point', scorer: 0, reason: 'fault', score: [4, 3] }]);
+    it.pushEvents(203, [{ type: 'point', scorer: 0, reason: 'floor', score: [4, 3] }]);
     const f = it.latest();
     expect(f?.score).toEqual([4, 3]);
     expect(f?.phase).toBe('point');

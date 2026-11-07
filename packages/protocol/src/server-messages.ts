@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Ball, Court, CourtRect, Mood, Phase, SimEvent, SimState } from '@mobop/sim';
+import type { Ball, Court, CourtRect, Mood, Phase, PlayerBody, SimEvent, SimState } from '@mobop/sim';
 import { ERROR_MESSAGE_MAX_LENGTH, MAX_PLAYERS } from './constants.js';
 import {
   avatarSchema,
@@ -40,7 +40,20 @@ export const ballSchema = z.object({ x: finite, y: finite, vx: finite, vy: finit
 
 export const simPhaseSchema = z.enum(['countdown', 'rally', 'point', 'matchEnd']);
 export const moodSchema = z.enum(['happy', 'excited', 'angry', 'shocked', 'sad', 'mischievous']);
-export const pointReasonSchema = z.enum(['floor', 'fault']);
+export const pointReasonSchema = z.enum(['floor']);
+
+/** A slime as sent in snapshots. `swinging` = the sim's `tick < swingUntil`. */
+export const snapPlayerSchema = z.object({
+  id: playerIdSchema,
+  team: teamSchema,
+  x: finite,
+  y: finite,
+  vx: finite,
+  vy: finite,
+  onGround: z.boolean(),
+  facing: z.union([z.literal(-1), z.literal(1)]),
+  swinging: z.boolean(),
+});
 
 export const simEventSchema = z.discriminatedUnion('type', [
   z.object({
@@ -52,6 +65,9 @@ export const simEventSchema = z.discriminatedUnion('type', [
     power: finite,
     touch: z.number().int().min(0),
   }),
+  z.object({ type: z.literal('bump'), playerId: playerIdSchema, x: finite, y: finite }),
+  z.object({ type: z.literal('dash'), playerId: playerIdSchema, vx: finite, vy: finite }),
+  z.object({ type: z.literal('land'), playerId: playerIdSchema, x: finite }),
   z.object({ type: z.literal('wall'), x: finite, y: finite }),
   z.object({ type: z.literal('net'), x: finite, y: finite }),
   z.object({ type: z.literal('cross'), toTeam: teamSchema }),
@@ -98,6 +114,10 @@ export const gameSnapSchema = z.object({
   phaseTicks: tick,
   paused: z.boolean(),
   ball: ballSchema,
+  /** Ball rotation in radians. */
+  ballAngle: finite,
+  /** Every slime, in court.rects order. */
+  players: z.array(snapPlayerSchema).max(MAX_PLAYERS),
   score: scoreSchema,
   serving: teamSchema,
   touches: z.object({ team: teamSchema.nullable(), count: z.number().int().min(0) }),
@@ -132,6 +152,7 @@ export type RoomPlayer = z.output<typeof roomPlayerSchema>;
 export type RoomState = z.output<typeof roomStateSchema>;
 export type GameLayout = z.output<typeof gameLayoutSchema>;
 export type GameSnap = z.output<typeof gameSnapSchema>;
+export type SnapPlayer = z.output<typeof snapPlayerSchema>;
 export type GameEvents = z.output<typeof gameEventsSchema>;
 export type GamePaused = z.output<typeof gamePausedSchema>;
 export type ErrorMessage = z.output<typeof errorMessageSchema>;
@@ -143,6 +164,7 @@ export const SNAP_FIELDS = [
   'phaseTicks',
   'paused',
   'ball',
+  'ballAngle',
   'score',
   'serving',
   'touches',
@@ -153,6 +175,19 @@ export const SNAP_FIELDS = [
 ] as const satisfies readonly (keyof SimState)[];
 type SnapFields = (typeof SNAP_FIELDS)[number];
 
+/** The PlayerBody fields copied into every snapshot (plus the derived `swinging`). */
+export const SNAP_PLAYER_FIELDS = [
+  'id',
+  'team',
+  'x',
+  'y',
+  'vx',
+  'vy',
+  'onGround',
+  'facing',
+] as const satisfies readonly (keyof PlayerBody)[];
+type SnapPlayerFields = (typeof SNAP_PLAYER_FIELDS)[number];
+
 // Compile-time checks: the wire shapes are exactly the sim contract types.
 export type _CourtRectMatchesSim = Assert<Mutual<z.output<typeof courtRectSchema>, CourtRect>>;
 export type _CourtMatchesSim = Assert<Mutual<z.output<typeof courtSchema>, Court>>;
@@ -160,6 +195,24 @@ export type _BallMatchesSim = Assert<Mutual<z.output<typeof ballSchema>, Ball>>;
 export type _PhaseMatchesSim = Assert<Mutual<z.output<typeof simPhaseSchema>, Phase>>;
 export type _MoodMatchesSim = Assert<Mutual<z.output<typeof moodSchema>, Mood>>;
 export type _EventMatchesSim = Assert<Mutual<z.output<typeof simEventSchema>, SimEvent>>;
-export type _SnapMatchesSim = Assert<
-  Mutual<GameSnap, Pick<SimState, SnapFields> & { serverTime: number }>
+export type _PlayerMatchesSim = Assert<
+  Mutual<SnapPlayer, Pick<PlayerBody, SnapPlayerFields> & { swinging: boolean }>
 >;
+export type _SnapMatchesSim = Assert<
+  Mutual<GameSnap, Pick<SimState, SnapFields> & { serverTime: number; players: SnapPlayer[] }>
+>;
+
+/** Wire form of one slime: the drawing fields plus `swinging` (tick < swingUntil). */
+export function toSnapPlayer(p: PlayerBody, tick: number): SnapPlayer {
+  return {
+    id: p.id,
+    team: p.team,
+    x: p.x,
+    y: p.y,
+    vx: p.vx,
+    vy: p.vy,
+    onGround: p.onGround,
+    facing: p.facing,
+    swinging: tick < p.swingUntil,
+  };
+}

@@ -1,113 +1,122 @@
 import { describe, expect, it } from 'vitest';
-import { COUNTDOWN_TICKS, DT, SERVE_HOLD_TICKS } from '../src/constants.js';
+import { BALL_RADIUS_MM, DT, PLAYER_RADIUS_MM, SERVE_HOLD_TICKS } from '../src/constants.js';
 import { createMatch, servePoint, sideOf, step } from '../src/match.js';
 import type { SimState } from '../src/types.js';
-import { court4, flick, rallyState, tap } from './helpers.js';
+import { court4, rallyState, swipe, withPlayer } from './helpers.js';
 
 // The sim tsconfig has no DOM/node types on purpose; tests only need console.log.
 declare const console: { log(...args: unknown[]): void };
 
 /**
- * Feel targets from gameplay-rules.md and docs/decisions/0004-physics-tuning.md, measured on the
- * 4-phone court of 70 x 150 mm phones with an 8 mm gap. y = 0 is the top edge of the screens.
- * Rects: p0 0..70, p1 78..148 (coral), p2 156..226, p3 234..304 (cyan); netX 152; floorY 132.
+ * Feel targets (gameplay-rules.md v2, decision 0004), measured on 4 phones of 70 x 150 mm, gap 8.
+ * y = 0 is the top edge of the screens. Rects: p0 0..70, p1 78..148 (coral), p2 156..226, p3 234..304
+ * (cyan); netX 152, netTopY 69, floorY 132. Mid height = 75.
  */
 const c = court4();
 const PHONE_W = 70;
+const RR = PLAYER_RADIUS_MM + BALL_RADIUS_MM;
+const MID = c.height / 2;
 
 interface Flight {
+  hit: boolean;
   seconds: number;
   minY: number;
   maxStepMm: number;
   landedX: number;
   netHits: number;
+  wallHits: number;
 }
 
-function flight(s0: SimState): Flight {
-  let s = s0;
+/**
+ * Free flight until the ball lands: no defenders. The players array is cut after the hitter
+ * (players[i] belongs to rects[i]), and coral teammates left of it are parked at the outer wall.
+ */
+function flight(s0: SimState, hitter: string, hit: boolean): Flight {
+  const keep = Math.max(0, s0.players.findIndex((p) => p.id === hitter)) + 1;
+  let s: SimState = {
+    ...s0,
+    players: s0.players.slice(0, hitter ? keep : 0).map((p, i) => (p.id === hitter ? p : { ...p, x: c.rects[i]!.x + PLAYER_RADIUS_MM })),
+  };
   let minY = s.ball.y;
   let maxStep = 0;
   let ticks = 0;
   let netHits = 0;
+  let wallHits = 0;
   while (s.phase === 'rally' && ticks < 2000) {
     const r = step(s, []);
-    const next = r.state;
     netHits += r.events.filter((e) => e.type === 'net').length;
-    maxStep = Math.max(maxStep, Math.hypot(next.ball.x - s.ball.x, next.ball.y - s.ball.y));
-    minY = Math.min(minY, next.ball.y);
-    s = next;
+    wallHits += r.events.filter((e) => e.type === 'wall').length;
+    maxStep = Math.max(maxStep, Math.hypot(r.state.ball.x - s.ball.x, r.state.ball.y - s.ball.y));
+    minY = Math.min(minY, r.state.ball.y);
+    s = r.state;
     ticks++;
   }
-  return { seconds: ticks * DT, minY, maxStepMm: maxStep, landedX: s.ball.x, netHits };
+  return { hit, seconds: ticks * DT, minY, maxStepMm: maxStep, landedX: s.ball.x, netHits, wallHits };
 }
 
-const ownerOf = (x: number) => c.rects.find((r) => x >= r.x && x <= r.x + r.w)!.playerId;
-
-/** Ball at rest at (x, y), hit by the owner of that phone with a swipe of (vx, vy) mm/s. */
-function hitFrom(x: number, y: number, vx: number, vy: number): SimState {
-  const s = rallyState(c, { x, y });
-  const r = step(s, [flick(ownerOf(x), s.ball, vx, vy, s.tick)]);
-  expect(r.events.some((e) => e.type === 'hit')).toBe(true);
-  return r.state;
+/**
+ * Slime p1 (inner coral phone) in the air at (sx, sy); the ball at rest just touching it in the swipe
+ * direction; p1 swipes with (vx, vy) mm/s. The slime dashes into the ball and its swing hits it.
+ */
+function swipeHit(sx: number, sy: number, vx: number, vy: number): Flight {
+  const l = Math.hypot(vx, vy);
+  const bx = sx + (vx / l) * (RR - 0.5);
+  const by = sy + (vy / l) * (RR - 0.5);
+  let s = withPlayer(rallyState(c, { x: bx, y: by }), 'p1', { x: sx, y: sy, onGround: false });
+  const r = step(s, [swipe('p1', vx, vy)]);
+  s = r.state;
+  const f = flight(s, 'p1', r.events.some((e) => e.type === 'hit'));
+  return { ...f, seconds: f.seconds + DT };
 }
 
-/** Ball at rest at (x, y), tapped by the owner of that phone (touch far from Bloop, at the bottom). */
-function tapFrom(x: number, y: number): SimState {
-  const s = rallyState(c, { x, y });
-  const r = step(s, [{ ...tap(ownerOf(x), s.ball, s.tick), touchY: 140 }]);
-  expect(r.events.some((e) => e.type === 'hit')).toBe(true);
-  return r.state;
-}
+/** Ball centre at mid height: the slime sits below-left of it by the contact distance. */
+const medium = swipeHit(113 - RR * Math.SQRT1_2, MID + RR * Math.SQRT1_2, 590, -590); // |v| 834 -> power 0.51
+const mediumFromOuterEdge = swipeHit(95 - RR * Math.SQRT1_2, MID + RR * Math.SQRT1_2, 590, -590);
+const gentleUp = swipeHit(113, MID + RR, 0, -300); // power 0.11
+const gentleUpFromFloor = swipeHit(113, c.floorY - PLAYER_RADIUS_MM, 30, -300);
+const strongest = swipeHit(113, MID + RR, 0, -5000); // full power straight up from mid height
+const strongestFromTop = swipeHit(113, PLAYER_RADIUS_MM, 0, -5000); // slime jumped to the top edge
+const smash = swipeHit(100, 40, 1500, 1500); // full-power diagonal down from high on the inner coral phone
+const flatDrive = swipeHit(100, 40, 5000, 0); // full power, horizontal, high on the screen
 
 function untouchedServe(team: 0 | 1): Flight {
-  let s: SimState = { ...createMatch(c, { seed: 1 }), serving: team, ball: servePoint(c, team) };
-  for (let i = 0; i < COUNTDOWN_TICKS + SERVE_HOLD_TICKS; i++) s = step(s, []).state;
-  expect(s.phase).toBe('rally');
-  expect(s.serveHoldTicks).toBe(0);
-  return flight(s);
+  let s: SimState = { ...createMatch(c, { seed: 1 }), serving: team };
+  s = { ...s, phase: 'rally', phaseTicks: 0, serveHoldTicks: SERVE_HOLD_TICKS, ball: servePoint(c, team) };
+  let ticks = 0;
+  while (s.serveHoldTicks > 0) {
+    s = step(s, []).state;
+    ticks++;
+  }
+  const f = flight(s, '', false);
+  return { ...f, seconds: f.seconds + ticks * DT };
 }
+const serve0 = untouchedServe(0);
+const serve1 = untouchedServe(1);
 
 describe('tuning targets (4 phones, 70 x 150 mm, gap 8)', () => {
-  // Inner coral phone, a steep swipe toward the net (the net body is 19 mm from the ball centre now
-  // that R = 11, so a flat swipe from 20 mm in front of the net clips it: see netClip below).
-  const typical = flight(hitFrom(113, 100, 300, -900));
-  const outer = flight(hitFrom(35, 100, 500, -900)); // outer coral phone, brisk swipe
-  const lob = flight(hitFrom(113, 100, 200, -600)); // soft swipe
-  const power = flight(hitFrom(35, 100, 3000, -3000)); // full power
-  const netClip = flight(hitFrom(113, 100, 500, -900)); // flat swipe close to the net: reported only
-  const tapInner = flight(tapFrom(113, 90)); // a tap on the inner coral phone, lower half of the screen
-  const tapInnerHigh = flight(tapFrom(113, 80));
-  const tapInnerLow = flight(tapFrom(113, 115));
-  const tapInnerCyan = flight(tapFrom(191, 90)); // mirror: inner cyan phone
-  const tapOuter = flight(tapFrom(35, 90)); // outer phone
-  const serveTap = flight(tapFrom(servePoint(c, 0).x, servePoint(c, 0).y)); // a tap serve from the serve point: reported only
-  const serve0 = untouchedServe(0);
-  const serve1 = untouchedServe(1);
-
   it('reports the measurements', () => {
     const fmt = (f: Flight) => ({
+      hit: f.hit,
       seconds: +f.seconds.toFixed(3),
       apexAboveTopMm: +(-f.minY).toFixed(1),
       maxStepMm: +f.maxStepMm.toFixed(2),
       landedX: +f.landedX.toFixed(1),
       landedSide: sideOf(c, f.landedX) === 0 ? 'coral' : 'cyan',
       netHits: f.netHits,
+      wallHits: f.wallHits,
     });
     console.log(
       'TUNING',
       JSON.stringify(
         {
-          typicalHit_113_100_swipe300_m900: fmt(typical),
-          outerPhoneHit_35_100_swipe500_m900: fmt(outer),
-          softLob_113_100_swipe200_m600: fmt(lob),
-          fullPower_35_100_swipe3000_m3000: fmt(power),
-          netClip_113_100_swipe500_m900: fmt(netClip),
-          tap_113_80: fmt(tapInnerHigh),
-          tap_113_90: fmt(tapInner),
-          tap_113_115: fmt(tapInnerLow),
-          tap_191_90: fmt(tapInnerCyan),
-          tap_35_90: fmt(tapOuter),
-          serveTap_113_37_5: fmt(serveTap),
+          mediumDiagonal_p1_mid_590_m590: fmt(medium),
+          mediumDiagonal_p1_outerEdge: fmt(mediumFromOuterEdge),
+          gentleUp_p1_mid_0_m300: fmt(gentleUp),
+          gentleUp_p1_floor_30_m300: fmt(gentleUpFromFloor),
+          strongestUp_p1_mid: fmt(strongest),
+          strongestUp_p1_topEdge: fmt(strongestFromTop),
+          smashDown_p1: fmt(smash),
+          flatDrive_p1_y40: fmt(flatDrive),
           untouchedServeCoral: fmt(serve0),
           untouchedServeCyan: fmt(serve1),
           fortyPercentOfPhoneMm: 0.4 * PHONE_W,
@@ -118,40 +127,37 @@ describe('tuning targets (4 phones, 70 x 150 mm, gap 8)', () => {
     );
   });
 
-  it('a typical swipe toward the net from y = 100 crosses it and lands in 1.2-1.8 s', () => {
-    for (const f of [typical, outer]) {
+  it('every scripted swipe really hits the ball', () => {
+    for (const f of [medium, mediumFromOuterEdge, gentleUp, gentleUpFromFloor, strongest, strongestFromTop, smash, flatDrive]) {
+      expect(f.hit).toBe(true);
+    }
+  });
+
+  it('a medium diagonal swipe from the inner coral phone at mid height clears the net and lands on cyan in 1.0-2.0 s', () => {
+    for (const f of [medium, mediumFromOuterEdge]) {
       expect(sideOf(c, f.landedX)).toBe(1);
-      expect(f.seconds).toBeGreaterThanOrEqual(1.2);
-      expect(f.seconds).toBeLessThanOrEqual(1.8);
+      expect(f.seconds).toBeGreaterThanOrEqual(1.0);
+      expect(f.seconds).toBeLessThanOrEqual(2.0);
     }
   });
 
-  it('a tap from the lower half of the inner phone arcs over the net onto the other side', () => {
-    for (const f of [tapInnerHigh, tapInner, tapInnerLow]) {
-      expect(sideOf(c, f.landedX)).toBe(1);
-      expect(f.netHits).toBe(0);
-      expect(f.seconds).toBeGreaterThanOrEqual(1.2);
-      expect(f.seconds).toBeLessThanOrEqual(1.8);
-    }
-    expect(sideOf(c, tapInnerCyan.landedX)).toBe(0);
-    expect(tapInnerCyan.netHits).toBe(0);
-    // from the outer phone a tap also clears the net
-    expect(sideOf(c, tapOuter.landedX)).toBe(1);
+  it('a gentle swipe up keeps the ball on your side', () => {
+    // (it may fall back onto the hitter's own head and bump around, but it stays on coral)
+    for (const f of [gentleUp, gentleUpFromFloor]) expect(sideOf(c, f.landedX)).toBe(0);
   });
 
-  it('the apex of any clean hit from the lower half is at most 60 mm above the top edge', () => {
-    for (const f of [typical, outer, lob, power, tapInnerHigh, tapInner, tapInnerLow, tapOuter]) {
-      expect(f.minY).toBeGreaterThanOrEqual(-60);
-    }
+  it('the apex of the strongest hit is at most 60 mm above the top edge', () => {
+    for (const f of [strongest, strongestFromTop, medium, flatDrive]) expect(f.minY).toBeGreaterThanOrEqual(-60);
   });
 
-  it('an untouched serve toss gives at least 1.2 s before it hits the floor', () => {
-    expect(serve0.seconds).toBeGreaterThanOrEqual(1.2);
-    expect(serve1.seconds).toBeGreaterThanOrEqual(1.2);
+  it('an untouched serve hangs 1.5 s and then falls onto the serving side', () => {
+    expect(sideOf(c, serve0.landedX)).toBe(0);
+    expect(sideOf(c, serve1.landedX)).toBe(1);
+    expect(serve0.seconds).toBeGreaterThan(1.5);
   });
 
-  it('per-frame travel stays under 40% of the phone width', () => {
-    for (const f of [typical, outer, lob, power, tapInner, tapOuter, serve0, serve1]) {
+  it('per-frame travel stays under 40% of the phone width (28 mm)', () => {
+    for (const f of [medium, gentleUp, strongest, strongestFromTop, smash, flatDrive, serve0, serve1]) {
       expect(f.maxStepMm).toBeLessThanOrEqual(0.4 * PHONE_W);
     }
   });

@@ -241,6 +241,7 @@ class SocketNetClient implements NetClient {
     if (this.canSend()) this.socket?.emit('player:ready', { ready });
   }
 
+  /** v2: teams are automatic; the server answers `player:team` with error 'teams_auto'. Kept for the contract. */
   setTeam(team: Team): void {
     if (!teamSchema.safeParse(team).success) return;
     if (this.canSend()) this.socket?.emit('player:team', { team });

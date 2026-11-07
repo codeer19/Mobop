@@ -310,28 +310,6 @@ img.art {
   inset: 0;
   pointer-events: none;
 }
-.play-prompt {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.play-prompt--bounce {
-  animation: prompt-bounce 0.9s ease-in-out infinite;
-}
-@keyframes prompt-bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .play-prompt--bounce {
-    animation: none;
-  }
-}
 .point-tint--coral {
   background: color-mix(in srgb, var(--coral-500) 12%, transparent);
 }

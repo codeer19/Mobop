@@ -10,6 +10,8 @@ function frame(o: Partial<RenderFrame> = {}): RenderFrame {
   return {
     tick: 100,
     ball: { x: 0, y: 0, vx: 0, vy: 0 },
+    ballAngle: 0,
+    players: [],
     phase: 'rally',
     phaseTicks: 0,
     paused: false,

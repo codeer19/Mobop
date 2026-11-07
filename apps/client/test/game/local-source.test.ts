@@ -1,40 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { COUNTDOWN_TICKS, SERVE_HOLD_TICKS, createMatch, buildCourt, type SimState } from '@mobop/sim';
-import { BOT_HIT_BELOW_Y, BOT_SERVE_DELAY_TICKS, BOT_TAP_NEAR_NET_MM, botIntent } from '../../src/game/local-bot.js';
-import { LocalGameSource, PRACTICE_BOT_ID, PRACTICE_PLAYER_ID } from '../../src/game/local-source.js';
+import { COUNTDOWN_TICKS, PLAYER_RADIUS_MM, buildCourt, createMatch, type PlayerBody, type SimState } from '@mobop/sim';
+import { BOT_HIT_RANGE_MM, BOT_THINK_TICKS, botIntent } from '../../src/game/local-bot.js';
+import { LocalGameSource, PRACTICE_AVATARS, PRACTICE_BOT_ID, PRACTICE_PLAYER_ID, lerpAngle } from '../../src/game/local-source.js';
 
 const court = buildCourt([
   { playerId: PRACTICE_PLAYER_ID, team: 0, widthMm: 70, heightMm: 150 },
   { playerId: PRACTICE_BOT_ID, team: 1, widthMm: 70, heightMm: 150 },
 ]);
 const botRect = court.rects[1]!;
+const botStart = (): PlayerBody => createMatch(court, { seed: 1 }).players[1]!;
 
-function rally(ball: SimState['ball']): SimState {
-  return { ...createMatch(court, { seed: 1 }), phase: 'rally', phaseTicks: 0, ball };
+/** A rally state on a "thinking" tick with the bot slime and the ball placed. */
+function rally(ball: SimState['ball'], bot: Partial<PlayerBody> = {}): SimState {
+  const s = createMatch(court, { seed: 1 });
+  return {
+    ...s,
+    tick: BOT_THINK_TICKS * 50,
+    phase: 'rally',
+    phaseTicks: 0,
+    serveHoldTicks: 0,
+    ball,
+    players: [s.players[0]!, { ...botStart(), ...bot }],
+  };
 }
 
-describe('practice bot', () => {
-  it('taps a falling ball close to the net (a tap always clears it)', () => {
-    const s = rally({ x: court.netX + BOT_TAP_NEAR_NET_MM - 5, y: BOT_HIT_BELOW_Y + 10, vx: 0, vy: 120 });
-    expect(botIntent(s, PRACTICE_BOT_ID)?.kind).toBe('tap');
+describe('practice bot (v2 slime)', () => {
+  it('dashes along the floor to get under a ball that is over its phone', () => {
+    const me = botStart();
+    const s = rally({ x: botRect.x + 8, y: 30, vx: 0, vy: 50 });
+    const i = botIntent(s, PRACTICE_BOT_ID);
+    expect(i?.kind).toBe('flick');
+    if (i?.kind !== 'flick') return;
+    expect(i.vy).toBe(0); // a run, not a jump
+    expect(Math.sign(i.vx)).toBe(Math.sign(botRect.x + 8 - me.x));
   });
 
-  it('serves (a tap) when cyan serves, after a short wait; never serves for coral', () => {
-    const waiting = (serving: 0 | 1, heldTicks: number): SimState => ({
-      ...createMatch(court, { seed: 1 }),
-      phase: 'rally',
-      serving,
-      serveHoldTicks: SERVE_HOLD_TICKS - heldTicks,
-      ball: { x: botRect.x + botRect.w / 2, y: 37.5, vx: 0, vy: 0 },
-    });
-    expect(botIntent(waiting(1, BOT_SERVE_DELAY_TICKS - 1), PRACTICE_BOT_ID)).toBeNull();
-    expect(botIntent(waiting(1, BOT_SERVE_DELAY_TICKS), PRACTICE_BOT_ID)?.kind).toBe('tap');
-    const coral = { ...waiting(0, 100), ball: { x: 37, y: 37.5, vx: 0, vy: 0 } };
-    expect(botIntent(coral, PRACTICE_BOT_ID)).toBeNull();
-  });
-
-  it('flicks a falling ball over its phone back toward the net', () => {
-    const s = rally({ x: botRect.x + 50, y: BOT_HIT_BELOW_Y + 10, vx: 0, vy: 120 });
+  it('swipes up and toward the net when the ball comes down near its head', () => {
+    const me = botStart();
+    const s = rally({ x: me.x + 3, y: me.y - BOT_HIT_RANGE_MM + 4, vx: 0, vy: 120 });
     const i = botIntent(s, PRACTICE_BOT_ID);
     expect(i?.kind).toBe('flick');
     if (i?.kind !== 'flick') return;
@@ -43,42 +46,50 @@ describe('practice bot', () => {
     expect(i.renderTick).toBe(s.tick);
   });
 
-  it('waits while the ball rises, is still high, or is over the other phone or the gap', () => {
-    expect(botIntent(rally({ x: botRect.x + 30, y: 90, vx: 0, vy: -50 }), PRACTICE_BOT_ID)).toBeNull();
-    expect(botIntent(rally({ x: botRect.x + 30, y: BOT_HIT_BELOW_Y - 5, vx: 0, vy: 50 }), PRACTICE_BOT_ID)).toBeNull();
-    expect(botIntent(rally({ x: 30, y: 90, vx: 0, vy: 50 }), PRACTICE_BOT_ID)).toBeNull();
-    expect(botIntent(rally({ x: botRect.x - 2, y: 90, vx: 0, vy: 50 }), PRACTICE_BOT_ID)).toBeNull();
+  it('walks back to the middle of its phone while the ball is on the other side', () => {
+    const s = rally({ x: 30, y: 60, vx: 0, vy: 50 }, { x: botRect.x + botRect.w - PLAYER_RADIUS_MM });
+    const i = botIntent(s, PRACTICE_BOT_ID);
+    expect(i?.kind === 'flick' && i.vx < 0 && i.vy === 0).toBe(true);
+    // already in the middle: nothing to do
+    expect(botIntent(rally({ x: 30, y: 60, vx: 0, vy: 50 }), PRACTICE_BOT_ID)).toBeNull();
   });
 
-  it('does nothing outside a rally', () => {
-    const s = { ...rally({ x: botRect.x + 30, y: 90, vx: 0, vy: 50 }), phase: 'countdown' as const };
-    expect(botIntent(s, PRACTICE_BOT_ID)).toBeNull();
+  it('is beatable: it only thinks every BOT_THINK_TICKS, never outside a rally, never in the air, never in cooldown', () => {
+    const base = rally({ x: botRect.x + 8, y: 30, vx: 0, vy: 50 });
+    expect(botIntent({ ...base, tick: base.tick + 1 }, PRACTICE_BOT_ID)).toBeNull();
+    expect(botIntent({ ...base, phase: 'countdown' }, PRACTICE_BOT_ID)).toBeNull();
+    expect(botIntent({ ...base, paused: true }, PRACTICE_BOT_ID)).toBeNull();
+    expect(botIntent({ ...base, cooldownUntil: { [PRACTICE_BOT_ID]: base.tick + 3 } }, PRACTICE_BOT_ID)).toBeNull();
+    expect(botIntent(rally({ x: botRect.x + 8, y: 30, vx: 0, vy: 50 }, { onGround: false, y: 80 }), PRACTICE_BOT_ID)).toBeNull();
   });
 
   it('returns the ball over the net in the real sim', () => {
-    const src = new LocalGameSource({ widthMm: 70, heightMm: 150, seed: 3 });
-    let crossedToCoral = false;
-    let botHit = false;
-    for (let i = 0; i < 60 * 20 && !crossedToCoral; i++) {
-      src.advance();
-      for (const { event } of src.drainEvents()) {
-        if (event.type === 'hit' && event.playerId === PRACTICE_BOT_ID) botHit = true;
-        if (event.type === 'cross' && event.toTeam === 0 && botHit) crossedToCoral = true;
+    let ok = false;
+    for (let seed = 1; seed <= 6 && !ok; seed++) {
+      const src = new LocalGameSource({ widthMm: 70, heightMm: 150, seed });
+      let botHit = false;
+      for (let i = 0; i < 60 * 30 && !ok; i++) {
+        src.advance();
+        for (const { event } of src.drainEvents()) {
+          if (event.type === 'hit' && event.playerId === PRACTICE_BOT_ID) botHit = true;
+          if (event.type === 'cross' && event.toTeam === 0 && botHit) ok = true;
+        }
       }
     }
-    expect(botHit).toBe(true);
-    expect(crossedToCoral).toBe(true);
+    expect(ok).toBe(true);
   });
 });
 
 describe('LocalGameSource', () => {
-  it('exposes a 2-phone court with the player on coral', () => {
+  it('exposes a 2-phone court with the player on coral (Bloop) and the bot on cyan (Splash)', () => {
     const src = new LocalGameSource({ widthMm: 70, heightMm: 150 });
     expect(src.localPlayerId()).toBe(PRACTICE_PLAYER_ID);
     expect(src.court().rects.map((r) => [r.playerId, r.team])).toEqual([
       [PRACTICE_PLAYER_ID, 0],
       [PRACTICE_BOT_ID, 1],
     ]);
+    expect(PRACTICE_AVATARS[PRACTICE_PLAYER_ID]).toBe('bloop');
+    expect(PRACTICE_AVATARS[PRACTICE_BOT_ID]).toBe('splash');
   });
 
   it('advances in fixed 1/60 s steps from the sample clock and returns each event once', () => {
@@ -95,51 +106,60 @@ describe('LocalGameSource', () => {
     expect(src.drainEvents()).toEqual([]);
   });
 
-  it('accepts a player flick that starts at the ball', () => {
+  it('frames carry every slime and the ball angle, interpolated between ticks', () => {
+    const src = new LocalGameSource({ widthMm: 70, heightMm: 150, bot: false });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) src.advance();
+    src.flick({ touchX: 0, touchY: 0, vx: 1500, vy: 0 });
+    src.advance();
+    src.advance();
+    const a = src.simState().players[0]!.x;
+    src.sample(0);
+    const f = src.sample(1000 / 60 / 2)!; // half a tick in: between the last two states
+    const me = f.players.find((p) => p.id === PRACTICE_PLAYER_ID)!;
+    expect(f.players.map((p) => p.id)).toEqual([PRACTICE_PLAYER_ID, PRACTICE_BOT_ID]);
+    expect(me.x).toBeLessThan(a);
+    expect(me.vx).toBeGreaterThan(0);
+    expect(me.swinging).toBe(true);
+    expect(typeof f.ballAngle).toBe('number');
+    const l = src.latest();
+    expect(l.players[0]!.x).toBe(a);
+    expect(l.ballAngle).toBe(src.simState().ballAngle);
+  });
+
+  it('a swipe dashes the practice player (dash event) and a swipe up under the ball hits it', () => {
+    // with the bot on, the ball keeps coming back to our side
     const src = new LocalGameSource({ widthMm: 70, heightMm: 150, seed: 2 });
+    let dashed = false;
     let hit = false;
     for (let i = 0; i < 60 * 30 && !hit; i++) {
       const s = src.simState();
-      const mine = s.ball.x < court.rects[0]!.x + court.rects[0]!.w;
-      if (s.phase === 'rally' && mine && s.ball.vy > 0) src.flick({ touchX: s.ball.x, touchY: s.ball.y, vx: 600, vy: -900 });
-      src.advance();
-      hit = src.drainEvents().some((e) => e.event.type === 'hit' && e.event.playerId === PRACTICE_PLAYER_ID);
-    }
-    expect(hit).toBe(true);
-  });
-
-  it('the practice player serves for coral with a tap anywhere on the phone; the bot serves for cyan', () => {
-    const servedBy = new Map<0 | 1, string>();
-    for (let seed = 1; seed <= 12 && servedBy.size < 2; seed++) {
-      const src = new LocalGameSource({ widthMm: 70, heightMm: 150, seed });
-      for (let i = 0; i < COUNTDOWN_TICKS; i++) src.advance();
-      const s = src.simState();
-      expect(s.phase).toBe('rally');
-      expect(s.serveHoldTicks).toBe(SERVE_HOLD_TICKS);
-      if (s.serving === 0) src.tap({ touchX: 5, touchY: 140 }); // bottom-left corner, far from Bloop
-      let hit: string | null = null;
-      for (let i = 0; i < SERVE_HOLD_TICKS && !hit; i++) {
-        src.advance();
-        const h = src.drainEvents().find((e) => e.event.type === 'hit');
-        if (h && h.event.type === 'hit') hit = h.event.playerId;
+      const me = s.players[0]!;
+      if (s.phase === 'rally' && s.ball.x < court.rects[0]!.x + court.rects[0]!.w && s.ball.vy > 0 && me.onGround) {
+        const dx = s.ball.x - me.x;
+        const dy = s.ball.y - me.y;
+        if (Math.hypot(dx, dy) < 45) src.flick({ touchX: me.x, touchY: me.y, vx: 300, vy: -1200 });
+        else if (Math.abs(dx) > 6) src.flick({ touchX: me.x, touchY: me.y, vx: Math.sign(dx) * 600, vy: 0 });
       }
-      if (hit) servedBy.set(s.serving, hit);
+      src.advance();
+      for (const { event } of src.drainEvents()) {
+        if (event.type === 'dash' && event.playerId === PRACTICE_PLAYER_ID) dashed = true;
+        if (event.type === 'hit' && event.playerId === PRACTICE_PLAYER_ID) hit = true;
+      }
     }
-    expect(servedBy.get(0)).toBe(PRACTICE_PLAYER_ID);
-    expect(servedBy.get(1)).toBe(PRACTICE_BOT_ID);
+    expect(dashed).toBe(true);
+    expect(hit).toBe(true);
   });
 
   it('latest() is the current authoritative state with no interpolation and no clock advance', () => {
     const src = new LocalGameSource({ widthMm: 70, heightMm: 150, pointsToWin: 1 });
     src.sample(0);
-    src.sample(1000 / 60 * 2.5); // 2 ticks plus half a tick of interpolation
+    src.sample((1000 / 60) * 2.5); // 2 ticks plus half a tick of interpolation
     const s = src.simState();
     const l = src.latest();
     expect(l.tick).toBe(s.tick);
     expect(l.ball).toEqual(s.ball);
     expect(src.lastSampled()?.tick).toBeLessThan(l.tick);
     expect(src.simState().tick).toBe(s.tick); // latest() does not step the sim
-    // At match end it reports the final score and winner straight away.
     for (let i = 0; i < 60 * 120 && src.simState().phase !== 'matchEnd'; i++) src.advance();
     const end = src.latest();
     expect(end.phase).toBe('matchEnd');
@@ -147,7 +167,7 @@ describe('LocalGameSource', () => {
     expect(end.score).toEqual([src.simState().score[0], src.simState().score[1]]);
   });
 
-  it('ends a first-to-1 match (an idle player loses the point) and restarts cleanly', () => {
+  it('ends a first-to-1 match and restarts cleanly', () => {
     const src = new LocalGameSource({ widthMm: 70, heightMm: 150, pointsToWin: 1 });
     let end = null;
     for (let i = 0; i < 60 * 120 && !end; i++) {
@@ -159,5 +179,10 @@ describe('LocalGameSource', () => {
     src.restart();
     expect(src.simState().phase).toBe('countdown');
     expect(src.simState().score).toEqual([0, 0]);
+  });
+
+  it('blends angles the short way round', () => {
+    expect(lerpAngle(0.1, 2 * Math.PI - 0.1, 0.5)).toBeCloseTo(0);
+    expect(lerpAngle(1, 2, 0.5)).toBeCloseTo(1.5);
   });
 });

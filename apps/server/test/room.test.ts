@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ROOM_CODE_REGEX, type DeviceInfo } from '@mobop/protocol';
+import { ROOM_CODE_REGEX, gameSnapSchema, type DeviceInfo } from '@mobop/protocol';
 import { cryptoRandom, silentLogger, type SimApi } from '../src/deps.js';
 import { Room } from '../src/room.js';
 import { RoomRegistry, randomRoomCode } from '../src/room-registry.js';
@@ -69,19 +69,83 @@ beforeEach(() => {
 });
 
 describe('joining', () => {
-  it('assigns avatars in join order, alternates teams, coral slots first, creator is host', () => {
+  it('assigns avatars in join order, 2v2 teams by join order, coral slots first, creator is host', () => {
     const room = makeRoom();
     const [a, b, c, d] = ['Ana', 'Ben', 'Cy', 'Dee'].map((n) => seat(room, n));
     const st = room.state();
     expect(st.hostId).toBe(a);
     expect(st.players.map((p) => [p.name, p.avatar, p.team, p.slot])).toEqual([
       ['Ana', 'pip', 0, 0],
-      ['Ben', 'splash', 1, 2],
-      ['Cy', 'jam', 0, 1],
-      ['Dee', 'zest', 1, 3],
+      ['Ben', 'zest', 0, 1],
+      ['Cy', 'splash', 1, 2],
+      ['Dee', 'jam', 1, 3],
     ]);
     expect(new Set([a, b, c, d]).size).toBe(4);
     expect(sink.last('room:state')?.players).toHaveLength(4);
+  });
+
+  it('recomputes automatic teams on every join: 1 → C, 2 → C|Y, 3 → C|YY, 4 → CC|YY', () => {
+    const room = makeRoom();
+    const teamsAndSlots = () => room.state().players.map((p) => [p.team, p.slot]);
+    seat(room, 'A');
+    expect(teamsAndSlots()).toEqual([[0, 0]]);
+    seat(room, 'B');
+    expect(teamsAndSlots()).toEqual([
+      [0, 0],
+      [1, 1],
+    ]);
+    seat(room, 'C');
+    expect(teamsAndSlots()).toEqual([
+      [0, 0],
+      [1, 1],
+      [1, 2],
+    ]);
+    seat(room, 'D');
+    expect(teamsAndSlots()).toEqual([
+      [0, 0],
+      [0, 1],
+      [1, 2],
+      [1, 3],
+    ]);
+    // Every change is broadcast with the new teams.
+    expect(sink.last('room:state')?.players.map((p) => p.team)).toEqual([0, 0, 1, 1]);
+  });
+
+  it('recomputes teams when a player leaves or a lobby seat expires', () => {
+    const room = makeRoom();
+    const [a, b, c, d] = ['A', 'B', 'C', 'D'].map((n) => seat(room, n));
+    room.leave(b!); // 4 → 3: A coral, C and D cyan
+    expect(room.state().players.map((p) => [p.id, p.team, p.slot])).toEqual([
+      [a, 0, 0],
+      [c, 1, 1],
+      [d, 1, 2],
+    ]);
+    expect(sink.last('room:state')?.players.map((p) => p.team)).toEqual([0, 1, 1]);
+    room.disconnect(a!); // host leaves by timeout: C becomes host and Coral (1v1)
+    time.advance(HOLD);
+    expect(room.state().hostId).toBe(c);
+    expect(room.state().players.map((p) => [p.id, p.team, p.slot])).toEqual([
+      [c, 0, 0],
+      [d, 1, 1],
+    ]);
+  });
+
+  it('a disconnected (held) lobby seat keeps its team until it expires', () => {
+    const room = makeRoom();
+    const [, b] = ['A', 'B', 'C'].map((n) => seat(room, n));
+    room.disconnect(b!);
+    expect(room.state().players.map((p) => p.team)).toEqual([0, 1, 1]);
+  });
+
+  it('rejects manual team switches with teams_auto in every phase', () => {
+    const { room, ids } = readyRoom(2);
+    expect(room.setTeam(ids[1]!, 0)).toBe(false);
+    expect(sink.last('error', ids[1])?.code).toBe('teams_auto');
+    expect(room.state().players.map((p) => p.team)).toEqual([0, 1]);
+    room.start(ids[0]!);
+    expect(room.setTeam(ids[0]!, 1)).toBe(false);
+    expect(sink.last('error', ids[0])?.code).toBe('teams_auto');
+    expect(room.setTeam('nobody', 1)).toBe(false);
   });
 
   it('rejects a 5th player with full', () => {
@@ -101,7 +165,10 @@ describe('joining', () => {
     room.leave(b!);
     const e = seat(room, 'E');
     const p = room.state().players.find((x) => x.id === e)!;
-    expect(p.avatar).toBe('splash');
+    // Avatars follow the team (Coral: pip, zest; Cyan: splash, jam): E is the second Cyan player.
+    expect(p.avatar).toBe('jam');
+    // A, C, E: 1v2 by join order, E joined last.
+    expect(room.state().players.map((x) => x.team)).toEqual([0, 1, 1]);
     expect(p.team).toBe(1);
   });
 
@@ -129,7 +196,7 @@ describe('host', () => {
 });
 
 describe('start', () => {
-  it('validates host, player count, readiness, devices and teams', () => {
+  it('validates host, player count, readiness and devices', () => {
     const room = makeRoom();
     const a = seat(room, 'A');
     room.setDevice(a, PHONE);
@@ -149,21 +216,22 @@ describe('start', () => {
     expect(sink.last('error', a)?.code).toBe('missing_device');
 
     room.setDevice(b, PHONE);
-    room.setTeam(b, 0);
-    expect(room.start(a)).toBe(false);
-    expect(sink.last('error', a)?.code).toBe('team_empty');
-
-    room.setTeam(b, 1);
     expect(room.start(a)).toBe(true);
     expect(room.phase).toBe('arranging');
   });
 
-  it('builds the court from slots in coral-first order and broadcasts the layout', () => {
-    const { room, ids } = readyRoom(4);
+  it.each([
+    [2, [0, 1]],
+    [3, [0, 1, 1]],
+    [4, [0, 0, 1, 1]],
+  ])('builds the %i-phone court in join order with teams %j and broadcasts the layout', (n, teams) => {
+    const { room, ids } = readyRoom(n);
     room.start(ids[0]!);
     const layout = sink.last('game:layout', null);
-    expect(layout?.court.rects.map((r) => r.playerId)).toEqual([ids[0], ids[2], ids[1], ids[3]]);
-    expect(layout?.court.rects.map((r) => r.x)).toEqual([0, 78, 156, 234]);
+    expect(layout?.court.rects.map((r) => r.playerId)).toEqual(ids);
+    expect(layout?.court.rects.map((r) => r.team)).toEqual(teams);
+    expect(layout?.court.rects.map((r) => r.x)).toEqual([0, 78, 156, 234].slice(0, n));
+    expect(room.state().players.map((p) => p.slot)).toEqual(ids.map((_, i) => i));
   });
 
   it('stays in the lobby and reports sim_error when the sim throws', () => {
@@ -220,6 +288,27 @@ describe('arranging and playing', () => {
     expect(sim.intents.map((i) => i.playerId)).toEqual([ids[1]]);
     const ev = sink.last('game:events');
     expect(ev?.events[0]).toMatchObject({ type: 'hit', playerId: ids[1] });
+  });
+
+  it('snapshots carry every slime (with swinging) and the ball angle, and validate against the protocol', () => {
+    const { room, ids } = playing(3);
+    sink.clear();
+    room.input({ kind: 'flick', playerId: ids[2]!, touchX: 1, touchY: 2, vx: 300, vy: -400, renderTick: 0 });
+    room.tick();
+    room.tick();
+    const snap = sink.last('game:snap');
+    expect(snap).toBeDefined();
+    expect(gameSnapSchema.safeParse(snap).success).toBe(true);
+    expect(snap?.ballAngle).toBeCloseTo(0.2);
+    expect(snap?.players.map((p) => [p.id, p.team, p.swinging])).toEqual([
+      [ids[0], 0, false],
+      [ids[1], 1, false],
+      [ids[2], 1, true],
+    ]);
+    expect(snap?.players[0]).not.toHaveProperty('swingUntil');
+    // The swing ends at its swingUntil tick.
+    for (let i = 0; i < 24; i++) room.tick();
+    expect(sink.last('game:snap')?.players[2]?.swinging).toBe(false);
   });
 
   it('ignores input from unknown players and outside play', () => {
