@@ -28,6 +28,7 @@ import {
 import { RoomRegistry } from './room-registry.js';
 import type { Room, RoomSink } from './room.js';
 import { TokenBucket } from './token-bucket.js';
+import { clientDistFromEnv, createStaticHandler } from './static-files.js';
 
 export interface GameServerOptions {
   /** 0 = ephemeral port. */
@@ -45,6 +46,26 @@ export interface GameServerOptions {
   random?: Random;
   /** Max input events (flick + tap) per socket per second. */
   inputsPerSecond?: number;
+  /**
+   * Folder with the built web client to serve over HTTP (SPA fallback to index.html).
+   * Default: env CLIENT_DIST, else apps/client/dist. `null` disables static serving.
+   */
+  clientDist?: string | null;
+}
+
+/** Origins of the Capacitor app's bundled web view (androidScheme 'http'; the others cover config changes and iOS). */
+export const APP_ORIGINS: readonly string[] = ['http://localhost', 'https://localhost', 'capacitor://localhost'];
+
+/** An explicit origin list always also admits the Android app; '*' already admits everything. */
+export function withAppOrigins(origin: string | string[]): string | string[] {
+  if (origin === '*') return '*';
+  const list = Array.isArray(origin) ? origin : [origin];
+  return [...new Set([...list, ...APP_ORIGINS])];
+}
+
+export function isOriginAllowed(origin: string, allowed: string | string[]): boolean {
+  if (allowed === '*') return true;
+  return (Array.isArray(allowed) ? allowed : [allowed]).includes(origin);
 }
 
 export interface GameServer {
@@ -82,16 +103,35 @@ export async function startGameServer(opts: GameServerOptions = {}): Promise<Gam
   const serverTime: Clock = () => now() - t0;
   const inputsPerSecond = opts.inputsPerSecond ?? 30;
 
+  const corsOrigin = withAppOrigins(opts.corsOrigin ?? '*');
+  const clientDist = opts.clientDist === undefined ? clientDistFromEnv() : opts.clientDist;
+  const serveStatic = clientDist === null ? null : createStaticHandler({ root: clientDist, log });
+  serveStatic?.ready(); // logs the build hint once at startup when the dist folder is missing
+
   const http = createServer((req, res) => {
-    if (req.method === 'GET' && req.url === '/health') {
-      res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
-      return;
+    const pathname = (req.url ?? '/').split('?')[0];
+    if (pathname === '/health') {
+      const origin = req.headers.origin;
+      const headers: Record<string, string> = { 'content-type': 'text/plain', 'cache-control': 'no-store' };
+      if (origin !== undefined && isOriginAllowed(origin, corsOrigin)) {
+        headers['access-control-allow-origin'] = corsOrigin === '*' ? '*' : origin;
+        headers.vary = 'Origin';
+      }
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, { ...headers, 'access-control-allow-methods': 'GET' }).end();
+        return;
+      }
+      if (req.method === 'GET' || req.method === 'HEAD') {
+        res.writeHead(200, headers).end(req.method === 'HEAD' ? undefined : 'ok');
+        return;
+      }
     }
+    if (serveStatic?.(req, res)) return;
     res.writeHead(404, { 'content-type': 'text/plain' }).end('not found');
   });
 
   const io = new Server<ClientToServerEvents, ServerToClientEvents>(http, {
-    cors: { origin: opts.corsOrigin ?? '*' },
+    cors: { origin: corsOrigin },
     serveClient: false,
     maxHttpBufferSize: 16 * 1024,
   });

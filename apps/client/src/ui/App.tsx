@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import '../assets/fonts.css';
 import './components/components.css';
 import './screens/screens.css';
@@ -8,9 +8,11 @@ import { installDebugHook } from '../game/debug-hook.js';
 import { LocalGameSource } from '../game/local-source.js';
 import { ToastStack } from './components/Toast.js';
 import { useStageLayout } from './components/Stage.js';
-import { joinUrl, parseJoinCode, parsePractice } from './deep-link.js';
-import { computeMetrics, readPxPerMm, writePxPerMm } from './device-metrics.js';
-import { rosterChanges } from './lobby-logic.js';
+import { SERVER_URL_PARAM, checkServer, getServerUrl, joinLinkFor, normalizeServerUrl } from '../net/index.js';
+import { parseJoinCode, parsePractice } from './deep-link.js';
+import { computeMetrics, effectivePxPerMm, readStoredPxPerMm, writePxPerMm } from './device-metrics.js';
+import { visibleToasts, rosterChanges } from './lobby-logic.js';
+import { useNativePxPerMm } from './native-metrics.js';
 import { ArrangeScreen } from './screens/ArrangeScreen.js';
 import { GameScreen, type MatchResult } from './screens/GameScreen.js';
 import { LobbyScreen } from './screens/LobbyScreen.js';
@@ -18,7 +20,7 @@ import { MenuScreen } from './screens/MenuScreen.js';
 import { PlaySheet } from './screens/PlaySheet.js';
 import { ResultsScreen } from './screens/ResultsScreen.js';
 import { HowToSheet, NameSheet, SettingsSheet } from './screens/Sheets.js';
-import { getNetClient, readName, useRoom, writeName } from './use-room.js';
+import { changeServer, getNetClient, readName, useRoom, writeName } from './use-room.js';
 import { useToasts } from './use-toasts.js';
 import type { ToastItem } from './components/Toast.js';
 
@@ -36,12 +38,22 @@ export function App() {
   return practice.practice ? <PracticeApp {...(practice.pointsToWin !== undefined ? { pointsToWin: practice.pointsToWin } : {})} bot={practice.bot !== false} /> : <OnlineApp />;
 }
 
-/** Toasts and connection notices, drawn above every screen at the stage scale. */
+/** `?server=` was in the address at page load (read before net consumes and strips it). */
+const SERVER_FROM_LINK = (() => {
+  try {
+    return new URL(window.location.href).searchParams.has(SERVER_URL_PARAM);
+  } catch {
+    return false;
+  }
+})();
+
+/** Toasts and connection notices: a 390 x 844 frame placed exactly like the stage frame, above everything. */
 function TopLayer({ items }: { items: readonly ToastItem[] }) {
-  const { scale, extraTop } = useStageLayout();
+  const { scale, extraTop, extraBottom } = useStageLayout();
+  const style = { '--stage-scale': String(scale), top: `calc(50% + ${(extraTop - extraBottom) / 2}px)` } as CSSProperties;
   return (
-    <div className="top-layer" style={{ top: extraTop, transform: `translateX(-50%) scale(${scale})` }}>
-      <ToastStack items={items} />
+    <div className="top-layer" style={style}>
+      <ToastStack items={visibleToasts(items)} />
     </div>
   );
 }
@@ -58,15 +70,20 @@ const JOIN_ERRORS: Record<string, string> = {
 type SheetId = 'none' | 'play' | 'name' | 'settings' | 'howto';
 
 function OnlineApp() {
+  // null until a game server is known (APK first run); recreated when the server changes.
   const net = getNetClient();
   const view = useRoom();
   const deepCode = useMemo(() => parseJoinCode(window.location.href), []);
-  const [sheet, setSheet] = useState<SheetId>(deepCode ? 'play' : 'none');
+  const [sheet, setSheet] = useState<SheetId>(() => (deepCode ? (net ? 'play' : 'settings') : 'none'));
+  /** Settings was opened because no server is known: focus the server field, then continue to PLAY. */
+  const [serverPrompt, setServerPrompt] = useState(() => Boolean(deepCode) && !net);
   const [code, setCode] = useState(deepCode ?? '');
   const [name, setName] = useState(readName);
   const [pending, setPending] = useState<'create' | 'join' | null>(null);
   const [busy, setBusy] = useState(false);
-  const [pxPerMm, setPxPerMm] = useState(() => readPxPerMm(storage()));
+  const [manualPxPerMm, setManualPxPerMm] = useState(() => readStoredPxPerMm(storage()));
+  const detectedPxPerMm = useNativePxPerMm();
+  const pxPerMm = effectivePxPerMm(manualPxPerMm, detectedPxPerMm ?? null);
   const [sound, setSound] = useState(true);
   const [result, setResult] = useState<MatchResult | null>(null);
   const { toasts, push } = useToasts();
@@ -76,14 +93,46 @@ function OnlineApp() {
   const meId = session?.playerId ?? null;
   const me = room?.players.find((p) => p.id === meId) ?? null;
 
-  // Physical screen size: on join, on reconnect, on resize and after calibration.
+  // Physical screen size: on join, on reconnect, on resize and after calibration (once native detection is done).
   useEffect(() => {
-    if (!session || view.status !== 'connected') return;
+    if (!net || !session || view.status !== 'connected' || detectedPxPerMm === undefined) return;
     const send = () => net.sendDevice(computeMetrics(window.innerWidth, window.innerHeight, pxPerMm));
     send();
     window.addEventListener('resize', send);
     return () => window.removeEventListener('resize', send);
-  }, [net, session, view.status, pxPerMm]);
+  }, [net, session, view.status, pxPerMm, detectedPxPerMm]);
+
+  // A `?server=` link was opened: net stored it; confirm it to the player.
+  useEffect(() => {
+    const url = getServerUrl();
+    if (SERVER_FROM_LINK && url) push({ text: `Game server: ${url.replace(/^https?:\/\//, '')}` });
+  }, [push]);
+
+  const askForServer = useCallback(() => {
+    setServerPrompt(true);
+    setSheet('settings');
+  }, []);
+
+  const saveServer = useCallback(
+    async (raw: string): Promise<boolean> => {
+      if (!raw.trim()) {
+        changeServer(null);
+        return true;
+      }
+      const url = normalizeServerUrl(raw);
+      if (!url) {
+        push({ text: 'That is not a server address.', error: true });
+        return false;
+      }
+      const ok = await checkServer(url);
+      if (ok) {
+        changeServer(url);
+        push({ text: 'Game server found!' });
+      } else push({ text: `Can't reach ${url.replace(/^https?:\/\//, '')}`, error: true });
+      return ok;
+    },
+    [push],
+  );
 
   // Join / leave toasts.
   const prevRoom = useRef<RoomState | null>(null);
@@ -107,10 +156,14 @@ function OnlineApp() {
     prevPhase.current = room?.phase;
   }, [room?.phase]);
 
-  useEffect(() => (import.meta.env.DEV ? installDebugHook(net.game) : undefined), [net]);
+  useEffect(() => (import.meta.env.DEV && net ? installDebugHook(net.game) : undefined), [net]);
 
   const run = useCallback(
     async (action: 'create' | 'join', who: string) => {
+      if (!net) {
+        askForServer();
+        return;
+      }
       setBusy(true);
       try {
         if (action === 'create') await net.createRoom(who);
@@ -123,7 +176,7 @@ function OnlineApp() {
         setBusy(false);
       }
     },
-    [net, code, push],
+    [net, code, push, askForServer],
   );
 
   const withName = (action: 'create' | 'join') => {
@@ -135,7 +188,7 @@ function OnlineApp() {
 
   const share = async () => {
     if (!room) return;
-    const url = joinUrl(room.code);
+    const url = joinLinkFor(room.code);
     try {
       if (navigator.share) await navigator.share({ title: 'Play Slime Volley with me', url });
       else {
@@ -148,7 +201,7 @@ function OnlineApp() {
   };
 
   let screen;
-  if (session && room && room.phase === 'lobby') {
+  if (net && session && room && room.phase === 'lobby') {
     screen = (
       <LobbyScreen
         room={room}
@@ -161,11 +214,11 @@ function OnlineApp() {
         onStart={() => net.startGame()}
       />
     );
-  } else if (session && room && room.phase === 'arranging') {
+  } else if (net && session && room && room.phase === 'arranging') {
     screen = <ArrangeScreen room={room} meId={meId} online={online} onPlaced={() => net.confirmPlaced()} />;
-  } else if (session && room && room.phase === 'playing') {
+  } else if (net && session && room && room.phase === 'playing') {
     screen = <GameScreen source={net.game} myName={me?.name ?? name} players={room.players} paused={view.paused} onResult={setResult} />;
-  } else if (session && room && room.phase === 'results') {
+  } else if (net && session && room && room.phase === 'results') {
     const last = net.game.sample(performance.now());
     const final = result ?? { winner: last?.winner ?? null, score: last?.score ?? [0, 0] };
     const voters = room.players.filter((p) => p.connected).length;
@@ -208,22 +261,32 @@ function OnlineApp() {
         <SettingsSheet
           name={name}
           pxPerMm={pxPerMm}
+          detectedPxPerMm={detectedPxPerMm ?? null}
+          manualPxPerMm={manualPxPerMm !== null}
+          serverUrl={getServerUrl()}
+          serverPrompt={serverPrompt}
           onName={(n) => {
             writeName(n);
             setName(n);
           }}
           onPxPerMm={(v) => {
             writePxPerMm(storage(), v);
-            setPxPerMm(v);
+            setManualPxPerMm(v);
           }}
-          onDismiss={() => setSheet('none')}
+          onServer={saveServer}
+          onDismiss={() => {
+            // Opened from PLAY without a server: continue to the play sheet once one is set.
+            const next = serverPrompt && getServerUrl() !== null ? 'play' : 'none';
+            setServerPrompt(false);
+            setSheet(next);
+          }}
         />
       );
     } else if (sheet === 'howto') {
       overlay = <HowToSheet onDismiss={() => setSheet('none')} />;
     }
     screen = (
-      <MenuScreen onPlay={() => setSheet('play')} onSettings={() => setSheet('settings')} onHowTo={() => setSheet('howto')} soundOn={sound} onToggleSound={() => setSound((s) => !s)}>
+      <MenuScreen onPlay={() => (getServerUrl() === null ? askForServer() : setSheet('play'))} onSettings={() => setSheet('settings')} onHowTo={() => setSheet('howto')} soundOn={sound} onToggleSound={() => setSound((s) => !s)}>
         {overlay}
       </MenuScreen>
     );
@@ -237,8 +300,8 @@ function OnlineApp() {
   return (
     <>
       {screen}
-      <TopLayer items={[...notice, ...toasts]} />
-      {session && view.status === 'offline' ? (
+      <TopLayer items={[...toasts, ...notice]} />
+      {net && session && view.status === 'offline' ? (
         <button type="button" className="rejoin" onClick={() => void net.joinRoom(session.code, me?.name ?? name).catch(() => net.leaveRoom())}>
           REJOIN
         </button>
@@ -247,9 +310,16 @@ function OnlineApp() {
   );
 }
 
-function PracticeApp({ pointsToWin, bot }: { pointsToWin?: number; bot: boolean }) {
+/** Practice sizes its court from the screen, so it waits for native detection (instant on the web). */
+function PracticeApp(props: { pointsToWin?: number; bot: boolean }) {
+  const detected = useNativePxPerMm();
+  if (detected === undefined) return null;
+  return <PracticeGame {...props} pxPerMm={effectivePxPerMm(readStoredPxPerMm(storage()), detected)} />;
+}
+
+function PracticeGame({ pointsToWin, bot, pxPerMm }: { pointsToWin?: number; bot: boolean; pxPerMm: number }) {
   const [source] = useState(() => {
-    const m = computeMetrics(window.innerWidth, window.innerHeight, readPxPerMm(storage()));
+    const m = computeMetrics(window.innerWidth, window.innerHeight, pxPerMm);
     return new LocalGameSource({ widthMm: m.widthMm, heightMm: m.heightMm, seed: 7, bot, ...(pointsToWin !== undefined ? { pointsToWin } : {}) });
   });
   const [result, setResult] = useState<MatchResult | null>(null);
@@ -280,5 +350,5 @@ function PracticeApp({ pointsToWin, bot }: { pointsToWin?: number; bot: boolean 
       />
     );
   }
-  return <GameScreen source={source} myName={readName() || 'You'} onResult={setResult} />;
+  return <GameScreen source={source} myName={readName()} onResult={setResult} />;
 }

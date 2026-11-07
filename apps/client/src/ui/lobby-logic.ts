@@ -85,3 +85,16 @@ export function formatClock(clockTicks: number): string {
   const s = Math.max(0, Math.ceil(clockTicks / 60));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+/** In-game name pill: "YOU" when no real name is set (empty or the "You" placeholder), else "Name · YOU". */
+export function namePillText(name: string): string {
+  const n = name.trim();
+  return n === '' || n.toLowerCase() === 'you' ? 'YOU' : `${n} · YOU`;
+}
+
+/** Toasts drawn at once (newest last). */
+export const MAX_VISIBLE_TOASTS = 2;
+
+export function visibleToasts<T>(items: readonly T[]): T[] {
+  return items.slice(-MAX_VISIBLE_TOASTS);
+}

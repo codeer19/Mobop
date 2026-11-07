@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ToastItem } from './components/Toast.js';
 
 const TOAST_MS = 2600;
-const MAX_TOASTS = 3;
+const MAX_TOASTS = 2;
 
 export function useToasts(): { toasts: ToastItem[]; push: (t: Omit<ToastItem, 'id'>) => void } {
   const [toasts, setToasts] = useState<ToastItem[]>([]);

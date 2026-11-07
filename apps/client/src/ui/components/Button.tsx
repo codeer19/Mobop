@@ -68,13 +68,14 @@ export interface IconButtonProps {
   className?: string;
   style?: CSSProperties;
   children?: ReactNode;
+  testId?: string;
 }
 
 /** Round icon button with a 5 px lip. */
-export function IconButton({ icon, size = 56, kind = 'secondary', label, ariaLabel, onClick, disabled, className, style }: IconButtonProps) {
+export function IconButton({ icon, size = 56, kind = 'secondary', label, ariaLabel, onClick, disabled, className, style, testId }: IconButtonProps) {
   const vars = { '--d': `${size}px`, ...style } as CSSProperties;
   return (
-    <button type="button" className={`ibtn ibtn--${kind}${className ? ` ${className}` : ''}`} style={vars} aria-label={ariaLabel} onClick={onClick} disabled={disabled}>
+    <button type="button" className={`ibtn ibtn--${kind}${className ? ` ${className}` : ''}`} style={vars} aria-label={ariaLabel} onClick={onClick} disabled={disabled} data-testid={testId}>
       <span className="ibtn__lip" />
       <span className="ibtn__face">
         <span className="ibtn__light" />

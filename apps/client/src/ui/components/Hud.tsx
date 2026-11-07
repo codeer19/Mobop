@@ -30,8 +30,11 @@ export function ScorePill({ team, score, width = 84, height = 50, label = true }
   );
 }
 
+/** 8 px wider than the approved 104 so "3:00" / "0:00" keep clear of the clock glyph. */
+export const TIMER_PILL_WIDTH = 112;
+
 /** Match timer pill with the approved clock glyph. */
-export function TimerPill({ text, width = 104, height = 44 }: { text: string; width?: number; height?: number }) {
+export function TimerPill({ text, width = TIMER_PILL_WIDTH, height = 44 }: { text: string; width?: number; height?: number }) {
   const style = { '--tw': `${width}px`, '--th': `${height}px` } as CSSProperties;
   const cy = height / 2;
   return (

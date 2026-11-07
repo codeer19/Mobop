@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { RoomPlayer, RoomState } from '@mobop/protocol';
-import { joinUrl, parseJoinCode, parsePractice, sanitizeCode } from '../../src/ui/deep-link.js';
-import { DEFAULT_PX_PER_MM, PX_PER_MM_KEY, computeMetrics, readPxPerMm } from '../../src/ui/device-metrics.js';
-import { formatClock, lobbyHint, outcomeFor, rosterChanges, startBlock } from '../../src/ui/lobby-logic.js';
+import { parseJoinCode, parsePractice, sanitizeCode } from '../../src/ui/deep-link.js';
+import { DEFAULT_PX_PER_MM, PX_PER_MM_KEY, computeMetrics, effectivePxPerMm, readPxPerMm, readStoredPxPerMm } from '../../src/ui/device-metrics.js';
+import { formatClock, lobbyHint, namePillText, outcomeFor, rosterChanges, startBlock, visibleToasts } from '../../src/ui/lobby-logic.js';
+import { pxPerMmFromNative } from '../../src/ui/native-metrics.js';
 import { stageLayout } from '../../src/ui/stage-layout.js';
 import { tokenVarName } from '../../src/ui/theme.js';
 
@@ -17,7 +18,8 @@ describe('deep links', () => {
   it('reads ?join=CODE and /j/CODE', () => {
     expect(parseJoinCode('https://x.test/?join=kzpw')).toBe('KZPW');
     expect(parseJoinCode('https://mobop.app/j/KZPW')).toBe('KZPW');
-    expect(parseJoinCode(joinUrl('ABCD'))).toBe('ABCD');
+    // The QR / share link from net's joinLinkFor().
+    expect(parseJoinCode('http://192.168.1.20:3001/?join=ABCD')).toBe('ABCD');
   });
 
   it('rejects codes with ambiguous letters or the wrong length', () => {
@@ -54,6 +56,21 @@ describe('device metrics', () => {
     expect(readPxPerMm(store('nope'))).toBe(DEFAULT_PX_PER_MM);
     expect(readPxPerMm(store('99'))).toBe(DEFAULT_PX_PER_MM);
     expect(readPxPerMm(null)).toBe(DEFAULT_PX_PER_MM);
+    expect(readStoredPxPerMm(store(null))).toBeNull();
+    expect(readStoredPxPerMm(store('6.25'))).toBe(6.25);
+  });
+
+  it('uses the native value unless the user moved the slider', () => {
+    expect(effectivePxPerMm(null, 6.31)).toBe(6.31);
+    expect(effectivePxPerMm(5.9, 6.31)).toBe(5.9);
+    expect(effectivePxPerMm(null, null)).toBe(DEFAULT_PX_PER_MM);
+  });
+
+  it('reads cssPxPerMm from the DeviceMetrics plugin result', () => {
+    expect(pxPerMmFromNative({ xdpi: 420, ydpi: 420, density: 2.625, widthPx: 1080, heightPx: 2340, cssPxPerMm: 6.3 })).toBe(6.3);
+    expect(pxPerMmFromNative({ cssPxPerMm: 'x' })).toBeNull();
+    expect(pxPerMmFromNative({ cssPxPerMm: 42 })).toBeNull();
+    expect(pxPerMmFromNative(null)).toBeNull();
   });
 });
 
@@ -88,6 +105,18 @@ describe('results and HUD helpers', () => {
     expect(outcomeFor(0, [7, 5], 0)).toBe('win');
     expect(outcomeFor(0, [7, 5], 1)).toBe('lose');
     expect(outcomeFor(null, [3, 4], 1)).toBe('win');
+  });
+
+  it('labels the in-game name pill without "You · YOU"', () => {
+    expect(namePillText('')).toBe('YOU');
+    expect(namePillText('  ')).toBe('YOU');
+    expect(namePillText('You')).toBe('YOU');
+    expect(namePillText('Mia')).toBe('Mia · YOU');
+  });
+
+  it('shows at most 2 toasts, newest last', () => {
+    expect(visibleToasts([1, 2, 3])).toEqual([2, 3]);
+    expect(visibleToasts([1])).toEqual([1]);
   });
 
   it('formats the match clock', () => {

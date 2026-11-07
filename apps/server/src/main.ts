@@ -1,17 +1,26 @@
 import { startGameServer } from './game-server.js';
 import { consoleLogger } from './deps.js';
+import { lanUrls } from './lan.js';
+import { clientDistFromEnv } from './static-files.js';
 
 const port = Number.parseInt(process.env.PORT ?? '3001', 10);
+const host = process.env.HOST?.trim() || '0.0.0.0';
 const corsEnv = process.env.CORS_ORIGIN?.trim();
 const corsOrigin = corsEnv ? corsEnv.split(',').map((s) => s.trim()) : '*';
+const clientDist = clientDistFromEnv();
 
 const server = await startGameServer({
   port: Number.isFinite(port) ? port : 3001,
-  host: process.env.HOST,
+  host,
   corsOrigin,
+  clientDist,
   log: consoleLogger,
 });
-consoleLogger.info(`listening on :${server.port}`, { cors: corsOrigin });
+consoleLogger.info(`listening on ${host}:${server.port}`, { cors: corsOrigin, clientDist });
+
+const urls = host === '0.0.0.0' || host === '::' ? lanUrls(server.port) : [`http://${host}:${server.port}`];
+if (urls.length === 0) console.log(`MOBOP server: http://localhost:${server.port} (no LAN IPv4 address found)`);
+for (const u of urls) console.log(`MOBOP server: ${u}`);
 
 const shutdown = (): void => {
   consoleLogger.info('shutting down');

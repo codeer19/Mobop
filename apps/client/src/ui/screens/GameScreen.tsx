@@ -6,10 +6,10 @@ import { ASSETS } from '../../assets/manifest.js';
 import { GameCanvas } from '../../game/GameCanvas.js';
 import { makeCamera } from '../../game/camera.js';
 import { netEdge } from '../../game/court-art.js';
-import { ScorePill, TimerPill, TouchPips } from '../components/Hud.js';
+import { ScorePill, TIMER_PILL_WIDTH, TimerPill, TouchPips } from '../components/Hud.js';
 import { Box, Title, UiText } from '../components/Layout.js';
 import { Banner, BANNER_PAD, Panel, teamBannerTone } from '../components/Surfaces.js';
-import { formatClock, teamName } from '../lobby-logic.js';
+import { formatClock, namePillText, teamName } from '../lobby-logic.js';
 import { SCREEN } from '../tokens.js';
 
 const W = SCREEN.width;
@@ -98,7 +98,7 @@ export function GameScreen({ source, myName, players, paused, onResult }: GameSc
           <ScorePill team={1} score={frame?.score[1] ?? 0} />
         </Box>
         {showTimer ? (
-          <Box x={W / 2 - 52} y={43}>
+          <Box x={W / 2 - TIMER_PILL_WIDTH / 2} y={43}>
             <TimerPill text={formatClock(frame?.clockTicks ?? 0)} />
           </Box>
         ) : null}
@@ -134,7 +134,7 @@ export function GameScreen({ source, myName, players, paused, onResult }: GameSc
       </div>
 
       <div className="name-pill" style={{ top: floorPx + 22 * s, left: 16 * s, transform: `scale(${s})` }} data-testid="name-pill">
-        {`${myName} · YOU`}
+        {namePillText(myName)}
       </div>
 
       {paused?.paused ? <PauseOverlay paused={paused} nameOf={nameOf} scale={s} /> : null}

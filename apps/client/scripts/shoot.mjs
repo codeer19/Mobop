@@ -124,6 +124,19 @@ async function main() {
     await a.goto(base + '/');
     await a.getByTestId('btn-play').waitFor();
     await shot(a, '01-menu');
+    // Settings: game server field, checked against /health (failed, then OK toast).
+    await a.getByRole('button', { name: 'Settings' }).click();
+    await a.getByTestId('server-input').fill('http://127.0.0.1:1');
+    await a.getByTestId('btn-server-check').click();
+    await a.getByTestId('toast').first().waitFor({ timeout: 8000 });
+    await shot(a, '01b-settings-server-failed');
+    await a.getByTestId('server-input').fill(`127.0.0.1:${serverPort}`);
+    await a.getByTestId('btn-server-check').click();
+    await a.locator('.name-input--ok').waitFor({ timeout: 8000 });
+    await shot(a, '01c-settings-server-ok');
+    await a.getByTestId('btn-settings-done').click();
+    await a.getByTestId('sheet-settings').waitFor({ state: 'detached' });
+    await sleep(2800); // let the toasts expire
     await a.getByTestId('btn-play').click();
     await a.getByTestId('code-input').fill('KZ');
     await shot(a, '02-play-sheet');
@@ -142,13 +155,15 @@ async function main() {
     const ctxB = await browser.newContext(phone);
     const b = await ctxB.newPage();
     b.on('pageerror', (e) => console.error('[B]', e.message));
-    await b.goto(`${base}/?join=${code}`);
+    // Join link as a QR code would carry it, plus a `?server=` deep link for the server address.
+    await b.goto(`${base}/?join=${code}&server=${encodeURIComponent(`http://127.0.0.1:${serverPort}`)}`);
     await b.getByTestId('btn-join').click();
     await b.getByTestId('name-input').fill('Leo');
     await b.getByTestId('btn-name-ok').click();
     await b.getByTestId('screen-lobby').waitFor();
     await a.getByTestId('btn-ready').click();
     await sleep(400);
+    // "Leo joined the room!" toast is still up: it must sit above the button, clear of the ROOM header.
     await shot(a, '04b-lobby-host-waiting');
     await b.getByTestId('btn-ready').click();
     await sleep(400);

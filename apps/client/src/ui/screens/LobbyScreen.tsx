@@ -6,7 +6,7 @@ import { Box, Title, UiText } from '../components/Layout.js';
 import { EmptySeat, PlayerRow } from '../components/Players.js';
 import { Panel } from '../components/Surfaces.js';
 import { Stage } from '../components/Stage.js';
-import { joinUrl } from '../deep-link.js';
+import { joinLinkFor } from '../../net/index.js';
 import { MAX_SEATS, lobbyHint, otherTeam, playersInSlotOrder, readyCount, startBlock } from '../lobby-logic.js';
 import { SCREEN } from '../tokens.js';
 
@@ -81,7 +81,7 @@ export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onT
           it in Join Room.
         </UiText>
         <Box x={w - 140 - 3} y={146 - 128 - 3}>
-          <QrCard text={joinUrl(room.code)} size={126} />
+          <QrCard text={joinLinkFor(room.code)} size={126} />
         </Box>
       </Panel>
 

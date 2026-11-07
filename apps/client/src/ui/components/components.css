@@ -620,11 +620,14 @@
   left: calc(8px - var(--line));
   top: calc(var(--th) / 2 - 14px - var(--line));
 }
+/* Text starts a fixed 8 px after the clock glyph (outer edge at x = 34) instead of being centred,
+   so wide times like 3:00 never touch the glyph; the pill is wide enough for 0:00 with
+   right padding of about half its height. */
 .timer-pill__face .dt {
   position: absolute;
-  left: calc(50% + 12px);
+  left: calc(42px - var(--line));
   top: calc(var(--th) * 0.72 - 26px * 0.8 - var(--line));
-  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
 }
 
 .touch-pips {
@@ -650,16 +653,20 @@
 }
 
 /* ---------- toast ---------- */
+/* Bottom-anchored above the primary button row, growing upward, so it never covers screen
+   titles or back buttons. Bottom edge (lip included) at y = 692: 12 px above the highest bottom
+   lobby primary button (y = 704; arrange's is at 724). Toasts never take pointer events. */
 .toast-stack {
   position: absolute;
   left: 0;
   right: 0;
-  top: 54px;
+  bottom: calc(844px - 692px + 6px);
   z-index: 50;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
   pointer-events: none;
 }
 .toast {
@@ -702,7 +709,7 @@
 }
 @keyframes toast-in {
   from {
-    transform: translateY(-12px);
+    transform: translateY(12px);
     opacity: 0;
   }
 }

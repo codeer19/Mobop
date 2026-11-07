@@ -12,13 +12,27 @@ export const CARD_WIDTH_MM = 85.6;
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
 export function readPxPerMm(store: Store | null): number {
+  return readStoredPxPerMm(store) ?? DEFAULT_PX_PER_MM;
+}
+
+/** The manual calibration, or null when the user never moved the slider. */
+export function readStoredPxPerMm(store: Store | null): number | null {
   try {
     const v = Number.parseFloat(store?.getItem(PX_PER_MM_KEY) ?? '');
-    if (Number.isFinite(v) && v >= PX_PER_MM_RANGE.min && v <= PX_PER_MM_RANGE.max) return v;
+    if (isPxPerMm(v)) return v;
   } catch {
     // storage unavailable
   }
-  return DEFAULT_PX_PER_MM;
+  return null;
+}
+
+export function isPxPerMm(v: unknown): v is number {
+  return typeof v === 'number' && Number.isFinite(v) && v >= PX_PER_MM_RANGE.min && v <= PX_PER_MM_RANGE.max;
+}
+
+/** Manual calibration wins, then the native DisplayMetrics value, then the 5.6 default. */
+export function effectivePxPerMm(manual: number | null, detected: number | null): number {
+  return manual ?? detected ?? DEFAULT_PX_PER_MM;
 }
 
 export function writePxPerMm(store: Store | null, v: number): void {

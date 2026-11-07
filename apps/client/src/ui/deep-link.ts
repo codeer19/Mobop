@@ -1,10 +1,5 @@
 import { ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from '@mobop/protocol';
 
-/** The URL a room QR code encodes. */
-export function joinUrl(code: string): string {
-  return `https://mobop.app/j/${code}`;
-}
-
 /** Upper-cases and keeps only room-code letters (A–Z without I, L, O), max 4. */
 export function sanitizeCode(raw: string): string {
   let out = '';

@@ -35,6 +35,9 @@ img.art {
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* clip, not just hidden: focusing an input must never scroll the stage (the calibration bar and
+     the sheet dim reach past the frame). */
+  overflow: clip;
   background: var(--grape-500);
 }
 .stage__bg {
@@ -51,12 +54,13 @@ img.art {
   height: 844px;
   transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
 }
+/* Same 390 x 844 frame as .stage__frame, above every screen and sheet. */
 .top-layer {
   position: fixed;
   left: 50%;
   width: 390px;
-  height: 200px;
-  transform-origin: 50% 0;
+  height: 844px;
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
   pointer-events: none;
   z-index: 100;
 }
@@ -161,6 +165,19 @@ img.art {
 }
 .name-input:focus {
   border-color: var(--lime-700);
+}
+.server-input {
+  padding: 0 16px;
+  font-size: 17px;
+}
+.name-input--ok,
+.name-input--ok:focus {
+  border-color: var(--lime-700);
+  background: var(--lime-100);
+}
+.name-input--bad,
+.name-input--bad:focus {
+  border-color: var(--grape-500);
 }
 .name-input::placeholder {
   color: color-mix(in srgb, var(--ink) 35%, transparent);
