@@ -87,6 +87,8 @@ export interface SimState {
   cooldownUntil: Record<string, number>;
   /** Remaining match time in ticks (counts down during rally only). */
   clockTicks: number;
+  /** Points needed to win (MatchOptions.pointsToWin ?? POINTS_TO_WIN). Win-by-2 and the cap still apply. */
+  pointsToWin: number;
   goldenPoint: boolean;
   winner: Team | null;
   mood: Mood;

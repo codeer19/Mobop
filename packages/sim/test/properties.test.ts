@@ -1,7 +1,19 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { BALL_RADIUS_MM, COUNTDOWN_TICKS, MAX_SPEED, MAX_TOUCHES } from '../src/constants.js';
+import {
+  BALL_RADIUS_MM,
+  COUNTDOWN_TICKS,
+  MAX_SPEED,
+  MAX_TOUCHES,
+  MAX_UP_SPEED,
+  MIN_UP_SPEED,
+  TICK_HZ,
+} from '../src/constants.js';
 import { buildCourt } from '../src/court.js';
+import { clampHit } from '../src/hit.js';
+
+// The sim tsconfig has no DOM/node types on purpose; tests only need console.log.
+declare const console: { log(...args: unknown[]): void };
 import { createMatch, rectAt, setPaused, step } from '../src/match.js';
 import type { Court, DeviceSlot, Intent, SimEvent, SimState, Team } from '../src/types.js';
 import { deepClone } from './helpers.js';
@@ -188,5 +200,48 @@ describe('properties', () => {
       cfg,
     );
     expect(hits).toBeGreaterThan(50); // the generator really produces hits
+  });
+
+  it('readability: the ball never moves more than 40% of a 70 mm phone (28 mm) in one tick', () => {
+    const limit = 0.4 * 70;
+    let maxStep = 0;
+    let moving = 0;
+    fc.assert(
+      fc.property(courtArb, fc.integer(), actionsArb, (court, seed, actions) => {
+        const { states } = play(court, seed, actions);
+        for (let i = 1; i < states.length; i++) {
+          const p = states[i - 1]!;
+          const q = states[i]!;
+          // physics ticks only: serve re-parking (point -> rally, resume -> countdown) is not motion
+          if (p.phase !== 'rally' || q.phase === 'countdown') continue;
+          const d = Math.hypot(q.ball.x - p.ball.x, q.ball.y - p.ball.y);
+          if (d > 0) moving++;
+          maxStep = Math.max(maxStep, d);
+          expect(d).toBeLessThanOrEqual(limit);
+        }
+      }),
+      cfg,
+    );
+    expect(moving).toBeGreaterThan(1000);
+    // stronger than the rule: bounded by the hit cap plus a little gravity
+    expect(maxStep).toBeLessThanOrEqual((MAX_SPEED * 1.1) / TICK_HZ);
+    console.log('MAX_MM_PER_TICK', maxStep.toFixed(3));
+  });
+
+  it('clampHit: speed <= MAX_SPEED and MIN_UP_SPEED <= upward speed <= MAX_UP_SPEED for any input', () => {
+    fc.assert(
+      fc.property(
+        fc.double({ min: -1e6, max: 1e6, noNaN: true }),
+        fc.double({ min: -1e6, max: 1e6, noNaN: true }),
+        (vx, vy) => {
+          const v = clampHit(vx, vy);
+          expect(Math.hypot(v.vx, v.vy)).toBeLessThanOrEqual(MAX_SPEED + 1e-9);
+          expect(-v.vy).toBeGreaterThanOrEqual(MIN_UP_SPEED - 1e-9);
+          expect(-v.vy).toBeLessThanOrEqual(MAX_UP_SPEED + 1e-9);
+          expect(Number.isFinite(v.vx)).toBe(true);
+        },
+      ),
+      { numRuns: 2000 },
+    );
   });
 });

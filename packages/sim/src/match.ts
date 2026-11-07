@@ -12,6 +12,7 @@ import {
   POWER_HIT_SPEED,
   SAD_MOOD_TICKS,
   SERVE_HEIGHT_FRACTION,
+  SERVE_TOSS_SPEED,
   SHOCK_HEIGHT_MM,
   SHOCK_SPEED,
   TICK_HZ,
@@ -56,6 +57,7 @@ export function createMatch(court: Court, opts: MatchOptions): SimState {
     lastHitBy: null,
     cooldownUntil: {},
     clockTicks: Math.max(0, Math.round((opts.matchSeconds ?? MATCH_SECONDS) * TICK_HZ)),
+    pointsToWin: opts.pointsToWin ?? POINTS_TO_WIN,
     goldenPoint: false,
     winner: null,
     mood: 'mischievous',
@@ -157,13 +159,14 @@ function stepPointPause(state: SimState, events: SimEvent[]): SimState {
   return { ...state, phaseTicks: left, mood };
 }
 
+/** The rally starts with a soft upward toss from the serve point (vx = 0, vy = -SERVE_TOSS_SPEED). */
 function startRally(state: SimState, events: SimEvent[]): SimState {
   events.push({ type: 'serve', team: state.serving });
   return {
     ...state,
     phase: 'rally',
     phaseTicks: 0,
-    ball: servePoint(state.court, state.serving),
+    ball: { ...servePoint(state.court, state.serving), vx: 0, vy: -SERVE_TOSS_SPEED },
     history: [],
     touches: { team: null, count: 0 },
     lastHitBy: null,
@@ -295,7 +298,7 @@ function awardPoint(w: Work, scorer: Team, reason: PointReason, events: SimEvent
   events.push({ type: 'point', scorer, reason, score: [w.score[0], w.score[1]] });
   w.ball = { ...w.ball, vx: 0, vy: 0 };
   w.serving = other(scorer);
-  if (isWin(w.score[scorer], w.score[other(scorer)], w.goldenPoint)) {
+  if (isWin(w.score[scorer], w.score[other(scorer)], w.goldenPoint, w.s.pointsToWin)) {
     endMatch(w, scorer, events);
     return;
   }
@@ -304,11 +307,14 @@ function awardPoint(w: Work, scorer: Team, reason: PointReason, events: SimEvent
   w.mood = reason === 'floor' ? 'sad' : 'excited';
 }
 
-/** First to POINTS_TO_WIN with a WIN_BY lead; reaching POINT_CAP wins outright; in golden point any point wins. */
-export function isWin(own: number, opp: number, goldenPoint: boolean): boolean {
+/**
+ * First to `pointsToWin` with a WIN_BY lead; reaching the cap wins outright (cap = POINT_CAP, or
+ * pointsToWin itself when that is higher); in golden point any point wins.
+ */
+export function isWin(own: number, opp: number, goldenPoint: boolean, pointsToWin: number = POINTS_TO_WIN): boolean {
   if (goldenPoint) return true;
-  if (own >= POINT_CAP) return true;
-  return own >= POINTS_TO_WIN && own - opp >= WIN_BY;
+  if (own >= Math.max(POINT_CAP, pointsToWin)) return true;
+  return own >= pointsToWin && own - opp >= WIN_BY;
 }
 
 function endMatch(w: Work, winner: Team, events: SimEvent[]): void {

@@ -207,3 +207,23 @@ describe('multi-client match flow', () => {
     expect(server.rooms.get(code)?.isLoopRunning).toBe(false);
   });
 });
+
+describe('game:lobby over the socket', () => {
+  it('rejects Back to Lobby in the lobby, accepts it while arranging and keeps seats', async () => {
+    A.socket.emit('game:lobby');
+    const err = await A.waitFor('error', (e) => e.code === 'wrong_phase', 2000, { onlyNew: true });
+    expect(err.message).toMatch(/lobby/i);
+
+    for (const c of [A, B, C]) c.socket.emit('player:ready', { ready: true });
+    await A.waitFor('room:state', (s) => s.players.length === 3 && s.players.every((p) => p.ready), 2000);
+    A.socket.emit('game:start');
+    await A.waitFor('room:state', (s) => s.phase === 'arranging', 2000, { onlyNew: true });
+    B.socket.emit('game:placed');
+    await A.waitFor('room:state', (s) => s.players.some((p) => p.placed), 2000, { onlyNew: true });
+
+    B.socket.emit('game:lobby');
+    const st = await C.waitFor('room:state', (s) => s.phase === 'lobby', 2000, { onlyNew: true });
+    expect(st.players.map((p) => p.id).sort()).toEqual([ids.A, ids.B, ids.C].sort());
+    expect(st.players.every((p) => !p.ready && !p.placed)).toBe(true);
+  });
+});

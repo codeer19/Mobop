@@ -1,6 +1,6 @@
 /**
  * End-to-end match against the REAL @mobop/sim (no fakes): 2 clients play from lobby to the first point.
- * This test fails while @mobop/sim still throws "not implemented".
+ * Timeouts are derived from sim constants or kept generous, so physics retunes don't break it.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { COUNTDOWN_TICKS, TICK_HZ } from '@mobop/sim';
@@ -31,7 +31,7 @@ async function client(): Promise<TestClient> {
 }
 
 describe('real sim end-to-end', () => {
-  it('plays from lobby through countdown and rally to the first point', { timeout: 20_000 }, async () => {
+  it('plays from lobby through countdown and rally to the first point', { timeout: 40_000 }, async () => {
     const A = await client();
     const B = await client();
     const created = await A.socket.emitWithAck('room:create', { name: 'Ana' });
@@ -62,7 +62,8 @@ describe('real sim end-to-end', () => {
     const rally = await A.waitFor('game:snap', (s) => s.phase === 'rally', ((COUNTDOWN_TICKS / TICK_HZ) + 2) * 1000);
     expect(rally.tick).toBeGreaterThanOrEqual(COUNTDOWN_TICKS);
 
-    const pointMsg = await B.waitFor('game:events', (e) => e.events.some((x) => x.type === 'point'), 8000);
+    // Generous bound so physics retunes (gravity, serve toss) don't break this end-to-end check.
+    const pointMsg = await B.waitFor('game:events', (e) => e.events.some((x) => x.type === 'point'), 20_000);
     expect(gameEventsSchema.parse(pointMsg)).toEqual(pointMsg);
     const point = pointMsg.events.find((x) => x.type === 'point');
     expect(point && point.type === 'point' && point.reason).toBe('floor');

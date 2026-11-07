@@ -88,6 +88,9 @@ export const inputTapSchema = z.object({
 
 export const gameRematchSchema = emptySchema;
 
+/** Back to Lobby: allowed in `results` or `arranging`. Sends the whole room to the lobby. */
+export const gameLobbySchema = emptySchema;
+
 /** t0 is the client's own clock (ms); it is echoed back unchanged. */
 export const clockPingSchema = z.object({ t0: z.number() });
 
@@ -129,6 +132,7 @@ export type GamePlaced = z.output<typeof gamePlacedSchema>;
 export type InputFlick = z.output<typeof inputFlickSchema>;
 export type InputTap = z.output<typeof inputTapSchema>;
 export type GameRematch = z.output<typeof gameRematchSchema>;
+export type GameLobby = z.output<typeof gameLobbySchema>;
 export type ClockPing = z.output<typeof clockPingSchema>;
 export type RoomCreateAck = z.output<typeof roomCreateAckSchema>;
 export type RoomJoinError = z.output<typeof roomJoinErrorSchema>;

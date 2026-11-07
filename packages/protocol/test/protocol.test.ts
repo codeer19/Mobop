@@ -56,6 +56,7 @@ const clientSamples: { [K in keyof typeof clientEventSchemas]: unknown } = {
   'input:flick': { touchX: 30, touchY: 100, vx: 800, vy: -1200, renderTick: 120 },
   'input:tap': { touchX: 30, touchY: 100, renderTick: 121 },
   'game:rematch': {},
+  'game:lobby': {},
   'clock:ping': { t0: 12345.678 },
 };
 
@@ -145,6 +146,7 @@ describe('round trip', () => {
   it('empty payloads accept a missing argument', () => {
     expect(clientEventSchemas['room:leave'].parse(undefined)).toEqual({});
     expect(clientEventSchemas['game:start'].parse(undefined)).toEqual({});
+    expect(clientEventSchemas['game:lobby'].parse(undefined)).toEqual({});
   });
 
   it('trims names and upper-cases room codes', () => {

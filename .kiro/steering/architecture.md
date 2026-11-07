@@ -36,7 +36,7 @@ packages/sim       ← apps/client/game (types, constants, buildCourt only)
 `lobby → arranging (phones placed and confirmed) → countdown → rally ⇄ point → match_end → (rematch → countdown | lobby)`
 
 - Room code: 4 uppercase letters, excluding ambiguous I, O, L. The QR code encodes `mobop://join/CODE` and a web fallback URL.
-- Disconnect: the game pauses for that player's phone slice and the server holds the seat for 30 s. Reconnecting with the seat token restores the player to the same slot. After 30 s the room returns to the lobby.
+- Disconnect: the whole match pauses and the server holds that player's seat for 30 s. Reconnecting with the seat token restores the player to the same slot. After 30 s the room returns to the lobby.
 
 ## Ownership (prevents conflicting edits)
 | Area | Owner agent |

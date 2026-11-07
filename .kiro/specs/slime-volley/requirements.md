@@ -38,7 +38,7 @@ Rules referenced below are defined in `.kiro/steering/gameplay-rules.md`.
 
 ## R6 Results
 1. WHEN the match ends, THE SYSTEM SHALL show winning and losing states with the final score.
-2. WHEN all players tap Rematch, THE SYSTEM SHALL start a new match with the same teams. Back to Lobby SHALL return that player to the lobby.
+2. WHEN all connected players tap Rematch, THE SYSTEM SHALL start a new match with the same teams. WHEN any player taps Back to Lobby, THE SYSTEM SHALL return the whole room to the lobby with ready flags cleared.
 
 ## R7 Distribution
 1. THE SYSTEM SHALL build an Android APK with Capacitor that runs on Android 10+ at 60 fps on a mid-range phone.

@@ -32,10 +32,12 @@ inclusion: always
 ## Match
 - Rally scoring. **First to 7**, win by 2, hard cap at 11.
 - Match timer: **3:00**. At 0:00 the leader wins. If tied, the next point wins (golden point).
-- Serve: Bloop drops from above the serving team's middle after a 3-2-1 countdown. The team that lost the last point serves.
+- Serve: Bloop gets a soft toss upward from above the serving team's side, so players have about 1.4 s to react. The team that lost the last point serves.
+- A 3-2-1 countdown runs only at match start and when a paused match resumes. Between points there is a 1.5 s celebration pause, then the next serve toss.
+- Back to Lobby (on the results screen) sends the whole room back to the lobby, with ready flags cleared. Rematch needs a vote from every connected player.
 
 ## Feel targets
-- A normal hit arc lasts 1.2–1.8 s. Bloop must stay readable at full speed: it never moves more than 40% of a phone's width per frame.
+- A normal hit arc lasts 1.2–1.8 s and peaks near the top of the screen. Bloop must stay readable at full speed: it never moves more than 40% of a phone's width per frame. When Bloop is above the screen, each phone shows a marker at the top edge (see decision 0004).
 - Every hit triggers squash and stretch, a hit spark in the hitter's team colour, a sound and haptics.
 - Bloop reacts emotionally: **happy** when idle, **shocked** when falling fast near the floor, **angry** after a power hit, **excited** after a point, **sad** on the losing floor, **mischievous** while serving.
 

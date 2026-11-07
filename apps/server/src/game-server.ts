@@ -249,6 +249,10 @@ export async function startGameServer(opts: GameServerOptions = {}): Promise<Gam
       const b = bound();
       if (b) b.room.rematch(b.playerId);
     });
+    on('game:lobby', controlBucket, () => {
+      const b = bound();
+      if (b) b.room.backToLobby(b.playerId);
+    });
 
     on('input:flick', inputBucket, (data) => {
       const b = bindings.get(socket);

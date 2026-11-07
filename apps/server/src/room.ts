@@ -297,6 +297,16 @@ export class Room {
     return true;
   }
 
+  /** Back to Lobby (results or arranging): whole room to the lobby, ready + placed cleared, seats and teams kept. */
+  backToLobby(playerId: string): boolean {
+    if (!this.seats.has(playerId)) return false;
+    if (this.phase !== 'results' && this.phase !== 'arranging') {
+      return this.fail(playerId, 'wrong_phase', 'Back to Lobby is only possible on the results or arrange screen.');
+    }
+    this.resetToLobby(`back to lobby by ${playerId}`);
+    return true;
+  }
+
   // ---------- match ----------
 
   /** Queue a validated intent. playerId always comes from the server's socket binding. */

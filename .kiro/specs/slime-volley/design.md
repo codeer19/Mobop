@@ -36,7 +36,8 @@ Client → server:
 | `game:placed` | `{}` | The player confirmed their phone position (arrange screen). The match starts when everyone has. |
 | `input:flick` | `{ touchX, touchY, vx, vy, renderTick }` | World mm and mm/s |
 | `input:tap` | `{ touchX, touchY, renderTick }` | |
-| `game:rematch` | `{}` | Rematch vote. Starts when all players vote. |
+| `game:rematch` | `{}` | Rematch vote. Starts when all connected players have voted. |
+| `game:lobby` | `{}` | Back to Lobby, allowed during `results` or `arranging`. Sends the whole room to `lobby` and clears ready flags. Seats are kept. |
 | `clock:ping` | `{ t0 }` | ack `{ t0, serverTime, tick }` for clock sync |
 
 Server → client:

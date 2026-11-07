@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import {
   clockPingSchema,
+  gameLobbySchema,
   gamePlacedSchema,
   gameRematchSchema,
   gameStartSchema,
@@ -44,6 +45,7 @@ export const clientEventSchemas = {
   'input:flick': inputFlickSchema,
   'input:tap': inputTapSchema,
   'game:rematch': gameRematchSchema,
+  'game:lobby': gameLobbySchema,
   'clock:ping': clockPingSchema,
 } as const;
 
@@ -77,6 +79,7 @@ export interface ClientToServerEvents {
   'input:flick': (payload: In<typeof inputFlickSchema>) => void;
   'input:tap': (payload: In<typeof inputTapSchema>) => void;
   'game:rematch': (payload?: In<typeof gameRematchSchema>) => void;
+  'game:lobby': (payload?: In<typeof gameLobbySchema>) => void;
   'clock:ping': (payload: In<typeof clockPingSchema>, ack: Ack<ClockPingAck>) => void;
 }
 

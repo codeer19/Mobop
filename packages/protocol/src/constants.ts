@@ -55,6 +55,7 @@ export const C2S = {
   inputFlick: 'input:flick',
   inputTap: 'input:tap',
   gameRematch: 'game:rematch',
+  gameLobby: 'game:lobby',
   clockPing: 'clock:ping',
 } as const;
 

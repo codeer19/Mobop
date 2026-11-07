@@ -246,6 +246,46 @@ describe('arranging and playing', () => {
     expect(room.state().players.map((p) => p.team)).toEqual([0, 1]);
   });
 
+  it('Back to Lobby from results sends the whole room to the lobby, clears ready/placed, keeps seats and teams', () => {
+    sim.matchEndAtTick = 3;
+    const { room, ids } = playing(3);
+    const before = room.state().players.map((p) => [p.id, p.team, p.slot, p.avatar]);
+    for (let i = 0; i < 3; i++) room.tick();
+    expect(room.phase).toBe('results');
+    room.rematch(ids[0]!);
+    expect(room.backToLobby(ids[1]!)).toBe(true);
+    const st = room.state();
+    expect(st.phase).toBe('lobby');
+    expect(st.rematchVotes).toEqual([]);
+    expect(st.players.map((p) => [p.id, p.team, p.slot, p.avatar])).toEqual(before);
+    expect(st.players.every((p) => !p.ready && !p.placed)).toBe(true);
+    expect(room.simState).toBeNull();
+    expect(room.currentCourt).toBeNull();
+    expect(sink.last('room:state', null)?.phase).toBe('lobby');
+    // The room can start again after everyone readies up.
+    for (const id of ids) room.setReady(id, true);
+    expect(room.start(ids[0]!)).toBe(true);
+  });
+
+  it('Back to Lobby works while arranging and is rejected in lobby and playing with wrong_phase', () => {
+    const { room, ids } = readyRoom(2);
+    expect(room.backToLobby(ids[0]!)).toBe(false);
+    expect(sink.last('error', ids[0])?.code).toBe('wrong_phase');
+    room.start(ids[0]!);
+    room.placed(ids[0]!);
+    expect(room.backToLobby(ids[1]!)).toBe(true);
+    expect(room.phase).toBe('lobby');
+    expect(room.state().players.every((p) => !p.ready && !p.placed)).toBe(true);
+
+    for (const id of ids) room.setReady(id, true);
+    room.start(ids[0]!);
+    for (const id of ids) room.placed(id);
+    expect(room.phase).toBe('playing');
+    expect(room.backToLobby(ids[0]!)).toBe(false);
+    expect(sink.last('error', ids[0])?.code).toBe('wrong_phase');
+    expect(room.phase).toBe('playing');
+  });
+
   it('a leave during the match returns everyone to the lobby', () => {
     const { room, ids } = playing(3);
     room.leave(ids[2]!);

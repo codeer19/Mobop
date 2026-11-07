@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AIR_DRAG,
   BALL_RADIUS_MM,
   COUNTDOWN_TICKS,
   DT,
@@ -7,17 +8,25 @@ import {
   HIT_COOLDOWN_TICKS,
   HIT_RADIUS_FACTOR,
   LAG_HISTORY_TICKS,
+  FLICK_GAIN,
   MATCH_SECONDS,
   MAX_SPEED,
+  MAX_UP_SPEED,
   MIN_UP_SPEED,
   POINT_PAUSE_TICKS,
+  POINTS_TO_WIN,
+  POWER_HIT_SPEED,
   RESTITUTION,
   SERVE_HEIGHT_FRACTION,
+  SERVE_TOSS_SPEED,
+  SHOCK_HEIGHT_MM,
+  SHOCK_SPEED,
   TAP_KEEP_VX,
   TAP_UP_SPEED,
   TICK_HZ,
 } from '../src/constants.js';
 import { buildCourt } from '../src/court.js';
+import { clampHit } from '../src/hit.js';
 import { createMatch, isWin, servePoint, setPaused, step } from '../src/match.js';
 import type { SimEvent, SimState } from '../src/types.js';
 import { court4, deepClone, flick, rallyState, run, runUntil, slots, tap } from './helpers.js';
@@ -29,6 +38,8 @@ function hit(s: SimState, pid: string, vx: number, vy: number): { state: SimStat
   return step(s, [flick(pid, s.ball, vx, vy, s.tick)]);
 }
 const types = (ev: SimEvent[]) => ev.map((e) => e.type);
+/** vy one tick after it was set to v: one tick of gravity, then drag (approximately; substeps differ slightly). */
+const oneTickVy = (v: number) => (v + GRAVITY * DT) * (1 - AIR_DRAG * DT);
 
 describe('createMatch', () => {
   it('starts 0-0 in a 3 s countdown with a full clock and the ball parked at the serve point', () => {
@@ -84,7 +95,9 @@ describe('countdown and serve', () => {
     expect(cd).toEqual([3, 2, 1]);
     expect(r.events.filter((e) => e.type === 'serve')).toEqual([{ type: 'serve', team: s0.serving }]);
     expect(r.state.phase).toBe('rally');
-    expect(r.state.ball).toEqual(s0.ball);
+    expect(r.states.slice(0, -1).every((s) => s.ball.x === s0.ball.x && s.ball.y === s0.ball.y)).toBe(true);
+    // the rally starts with a soft upward toss from the serve point
+    expect(r.state.ball).toEqual({ ...s0.ball, vx: 0, vy: -SERVE_TOSS_SPEED });
     expect(r.states.slice(0, -1).every((s) => s.mood === 'mischievous')).toBe(true);
     expect(r.state.clockTicks).toBe(s0.clockTicks);
   });
@@ -104,33 +117,40 @@ describe('physics', () => {
     const dv = drop.state.ball.vy / 5;
     expect(dv).toBeGreaterThan(GRAVITY * DT * 0.99);
     expect(dv).toBeLessThanOrEqual(GRAVITY * DT);
-    const s = rallyState(c, { x: 35, y: 60, vx: 0, vy: -1000 });
-    const r = run(s, 10);
-    // position integrates velocity: y(t) ~ y0 + v0 t + g t^2 / 2 (drag makes it slightly less extreme)
-    const t = 10 * DT;
-    expect(r.state.ball.y).toBeCloseTo(60 - 1000 * t + 0.5 * GRAVITY * t * t, -1);
+    const v0 = MAX_UP_SPEED;
+    const s = rallyState(c, { x: 35, y: 60, vx: 0, vy: -v0 });
+    const r = run(s, 30);
+    // closed-form projectile with linear drag k: y(t) = y0 + vT t + (v0 - vT)(1 - e^(-kt)) / k, vT = g / k
+    const t = 30 * DT;
+    const k = AIR_DRAG;
+    const vT = GRAVITY / k;
+    const expected = 60 + vT * t + ((-v0 - vT) * (1 - Math.exp(-k * t))) / k;
+    expect(Math.abs(r.state.ball.y - expected)).toBeLessThan(1); // within 1 mm after 0.5 s
+    // and drag really matters less than gravity: the drag-free parabola is within 6 mm
+    expect(Math.abs(r.state.ball.y - (60 - v0 * t + 0.5 * GRAVITY * t * t))).toBeLessThan(6);
   });
 
   it('has no ceiling: the ball can fly above the court and falls back', () => {
-    const s = rallyState(c, { x: 35, y: 60, vx: 0, vy: -2000 });
-    const r = run(s, 200);
-    expect(Math.min(...r.states.map((st) => st.ball.y))).toBeLessThan(-500);
+    const s = rallyState(c, { x: 35, y: 60, vx: 0, vy: -MAX_UP_SPEED });
+    const r = run(s, 300);
+    expect(Math.min(...r.states.map((st) => st.ball.y))).toBeLessThan(-50);
     expect(r.events.some((e) => e.type === 'floor')).toBe(true);
   });
 
   it('bounces off the left and right walls with restitution', () => {
-    const left = run(rallyState(c, { x: 20, y: 30, vx: -1000, vy: -500 }), 4);
+    const v = MAX_SPEED;
+    const left = run(rallyState(c, { x: 20, y: 30, vx: -v, vy: -200 }), 4);
     expect(left.events.some((e) => e.type === 'wall')).toBe(true);
     expect(left.state.ball.vx).toBeGreaterThan(0);
-    expect(left.state.ball.vx).toBeLessThan(1000 * RESTITUTION);
-    expect(left.state.ball.vx).toBeGreaterThan(1000 * RESTITUTION * 0.97);
-    const right = run(rallyState(c, { x: c.width - 20, y: 30, vx: 1000, vy: -500 }), 4);
+    expect(left.state.ball.vx).toBeLessThan(v * RESTITUTION);
+    expect(left.state.ball.vx).toBeGreaterThan(v * RESTITUTION * 0.97);
+    const right = run(rallyState(c, { x: c.width - 20, y: 30, vx: v, vy: -200 }), 4);
     expect(right.events.some((e) => e.type === 'wall' && e.x === c.width)).toBe(true);
     expect(right.state.ball.vx).toBeLessThan(0);
   });
 
   it('bounces off the side of the net below its top', () => {
-    const s = rallyState(c, { x: c.netX - 40, y: 100, vx: 1500, vy: -200 });
+    const s = rallyState(c, { x: c.netX - 40, y: 100, vx: MAX_SPEED, vy: -100 });
     const r = run(s, 6);
     expect(r.events.some((e) => e.type === 'net')).toBe(true);
     expect(r.events.some((e) => e.type === 'cross')).toBe(false);
@@ -152,7 +172,7 @@ describe('physics', () => {
   });
 
   it('a ball crossing the net emits cross and resets possession', () => {
-    const s = rallyState(c, { x: c.netX - 30, y: 20, vx: 1200, vy: -300 }, { touches: { team: 0, count: 2 } });
+    const s = rallyState(c, { x: c.netX - 30, y: 20, vx: 400, vy: -200 }, { touches: { team: 0, count: 2 } });
     const r = runUntil(s, (_st, ev) => ev.some((e) => e.type === 'cross'));
     expect(r.ticks).toBeGreaterThan(0);
     expect(r.events.filter((e) => e.type === 'cross')).toEqual([{ type: 'cross', toTeam: 1 }]);
@@ -176,61 +196,78 @@ describe('floor and points', () => {
     const pause = run(r.state, POINT_PAUSE_TICKS);
     expect(pause.events).toEqual([{ type: 'serve', team: 1 }]);
     expect(pause.state.phase).toBe('rally');
-    expect(pause.state.ball).toEqual(servePoint(c, 1));
+    expect(pause.state.ball).toEqual({ ...servePoint(c, 1), vy: -SERVE_TOSS_SPEED });
     expect(pause.state.touches).toEqual({ team: null, count: 0 });
+    // no countdown between points
+    expect(pause.events.some((e) => e.type === 'countdown')).toBe(false);
   });
 
-  it('an untouched serve drops onto the serving side', () => {
+  it('an untouched serve tosses up, then falls onto the serving side', () => {
     const s0 = { ...createMatch(c, { seed: 5 }), serving: 0 as const, ball: servePoint(c, 0) };
-    const r = runUntil(run(s0, COUNTDOWN_TICKS).state, (st) => st.phase !== 'rally');
+    const start = run(s0, COUNTDOWN_TICKS).state;
+    const up = step(start, []).state;
+    expect(up.ball.y).toBeLessThan(start.ball.y);
+    expect(up.ball.x).toBe(start.ball.x);
+    const r = runUntil(start, (st) => st.phase !== 'rally');
     expect(r.events.find((e) => e.type === 'point')).toMatchObject({ scorer: 1, reason: 'floor' });
     expect(r.state.serving).toBe(0);
   });
 });
 
 describe('hits', () => {
-  it('a flick sets the ball velocity to the swipe velocity (within limits)', () => {
+  it('a flick sets the ball velocity to the swipe velocity x FLICK_GAIN (within limits)', () => {
     const s = rallyState(c, { x: 35, y: 60 });
-    const r = hit(s, 'p0', 500, -1000);
+    const r = hit(s, 'p0', 500, -750); // -> (200, -300): inside every clamp
     const h = r.events.find((e) => e.type === 'hit');
     expect(h).toMatchObject({ type: 'hit', playerId: 'p0', team: 0, touch: 1 });
-    expect(h && h.type === 'hit' ? h.power : 0).toBeCloseTo(Math.sqrt(500 ** 2 + 1000 ** 2), 9);
+    expect(h && h.type === 'hit' ? h.power : 0).toBeCloseTo(Math.hypot(500 * FLICK_GAIN, 750 * FLICK_GAIN), 9);
     expect(r.state.touches).toEqual({ team: 0, count: 1 });
     expect(r.state.lastHitBy).toBe('p0');
     // velocity was set before physics: one tick of gravity + drag on top
-    expect(r.state.ball.vx).toBeCloseTo(500, -1);
-    expect(r.state.ball.vy).toBeCloseTo(-1000 + GRAVITY * DT, -1);
+    expect(r.state.ball.vx).toBeCloseTo(500 * FLICK_GAIN * (1 - AIR_DRAG * DT), 1);
+    expect(r.state.ball.vy).toBeCloseTo(oneTickVy(-750 * FLICK_GAIN), 1);
   });
 
-  it('clamps to MAX_SPEED and enforces MIN_UP_SPEED', () => {
+  it('clamps to MAX_SPEED, enforces MIN_UP_SPEED and caps the upward speed at MAX_UP_SPEED', () => {
     const cases: Array<[number, number]> = [
       [3000, -3000],
       [800, 500],
       [5000, 0],
       [0, 0],
       [-200, 4000],
+      [0, -5000],
     ];
     for (const [vx, vy] of cases) {
+      const v = clampHit(vx * FLICK_GAIN, vy * FLICK_GAIN);
+      expect(Math.hypot(v.vx, v.vy)).toBeLessThanOrEqual(MAX_SPEED + 1e-9);
+      expect(-v.vy).toBeGreaterThanOrEqual(MIN_UP_SPEED - 1e-9);
+      expect(-v.vy).toBeLessThanOrEqual(MAX_UP_SPEED + 1e-9);
       const r = hit(rallyState(c, { x: 35, y: 60 }), 'p0', vx, vy);
       const h = r.events.find((e) => e.type === 'hit');
       if (!h || h.type !== 'hit') throw new Error('no hit');
-      expect(h.power).toBeLessThanOrEqual(MAX_SPEED + 1e-9);
+      expect(h.power).toBeCloseTo(Math.hypot(v.vx, v.vy), 9);
     }
+    // a downward flick still lifts Bloop at MIN_UP_SPEED, keeping vx
     const down = step(rallyState(c, { x: 35, y: 60 }), [flick('p0', { x: 35, y: 60, vx: 0, vy: 0 }, 800, 500, 0)]);
     const dh = down.events[0];
-    expect(dh?.type === 'hit' ? dh.power : 0).toBeCloseTo(Math.sqrt(800 ** 2 + MIN_UP_SPEED ** 2), 9);
-    expect(down.state.ball.vy).toBeCloseTo(-MIN_UP_SPEED + GRAVITY * DT, -1);
-    const big = hit(rallyState(c, { x: 35, y: 60 }), 'p0', 3000, -3000);
+    expect(dh?.type === 'hit' ? dh.power : 0).toBeCloseTo(Math.hypot(800 * FLICK_GAIN, MIN_UP_SPEED), 9);
+    expect(down.state.ball.vy).toBeCloseTo(oneTickVy(-MIN_UP_SPEED), 1);
+    // a mostly horizontal power flick reaches MAX_SPEED exactly
+    const big = hit(rallyState(c, { x: 35, y: 60 }), 'p0', 5000, -500);
     const hb = big.events[0];
     expect(hb?.type === 'hit' ? hb.power : 0).toBeCloseTo(MAX_SPEED, 6);
+    // a straight-up power flick is capped at MAX_UP_SPEED
+    expect(clampHit(0, -5000)).toEqual({ vx: 0, vy: -MAX_UP_SPEED });
+    const upHit = hit(rallyState(c, { x: 35, y: 60 }), 'p0', 0, -5000);
+    expect(upHit.state.ball.vy).toBeCloseTo(oneTickVy(-MAX_UP_SPEED), 1);
   });
 
   it('a tap gives a soft vertical bump and keeps 30% of vx', () => {
-    const s = rallyState(c, { x: 35, y: 60, vx: 400, vy: 900 });
+    const s = rallyState(c, { x: 35, y: 60, vx: 400, vy: 300 });
     const r = step(s, [tap('p0', s.ball, s.tick)]);
     expect(r.events[0]).toMatchObject({ type: 'hit', touch: 1 });
-    expect(r.state.ball.vx).toBeCloseTo(400 * TAP_KEEP_VX, -1);
-    expect(r.state.ball.vy).toBeCloseTo(-TAP_UP_SPEED + GRAVITY * DT, -1);
+    expect(r.state.ball.vx).toBeCloseTo(400 * TAP_KEEP_VX * (1 - AIR_DRAG * DT), 1);
+    expect(r.state.ball.vy).toBeCloseTo(oneTickVy(-TAP_UP_SPEED), 1);
   });
 
   it('ignores hits from a phone that is not under the ball, and while the ball is in a gap', () => {
@@ -270,7 +307,7 @@ describe('hits', () => {
   });
 
   it('lag compensation: checks the ball where the client saw it, at most LAG_HISTORY_TICKS back', () => {
-    let s = rallyState(c, { x: 35, y: 60, vx: 0, vy: -1500 });
+    let s = rallyState(c, { x: 35, y: 60, vx: 0, vy: -MAX_UP_SPEED });
     const past: SimState[] = [s];
     for (let i = 0; i < 20; i++) {
       s = step(s, []).state;
@@ -330,6 +367,26 @@ describe('scoring', () => {
     expect(isWin(11, 10, false)).toBe(true);
     expect(isWin(6, 0, false)).toBe(false);
     expect(isWin(1, 0, true)).toBe(true);
+  });
+
+  it('pointsToWin defaults to 7 and can be overridden; win-by-2 and the cap still apply', () => {
+    expect(createMatch(c, { seed: 1 }).pointsToWin).toBe(POINTS_TO_WIN);
+    expect(createMatch(c, { seed: 1, pointsToWin: 3 }).pointsToWin).toBe(3);
+    expect(isWin(3, 1, false, 3)).toBe(true);
+    expect(isWin(3, 2, false, 3)).toBe(false);
+    expect(isWin(4, 2, false, 3)).toBe(true);
+    expect(isWin(11, 10, false, 3)).toBe(true); // POINT_CAP
+    // pointsToWin above POINT_CAP: the cap becomes pointsToWin
+    expect(isWin(11, 10, false, 15)).toBe(false);
+    expect(isWin(15, 14, false, 15)).toBe(true);
+    expect(isWin(15, 13, false, 15)).toBe(true);
+  });
+
+  it('a match created with pointsToWin 3 ends at 3-1', () => {
+    const base = createMatch(c, { seed: 1, pointsToWin: 3 });
+    const s = { ...rallyState(c, { x: 200, y: 115, vy: 300 }, { score: [2, 1] }), pointsToWin: base.pointsToWin };
+    const r = runUntil(s, (st) => st.phase !== 'rally');
+    expect(r.state).toMatchObject({ phase: 'matchEnd', winner: 0, score: [3, 1] });
   });
 
   const landOnCyan = (score: [number, number]) =>
@@ -431,19 +488,25 @@ describe('moods', () => {
   });
 
   it('angry for 0.5 s after a power hit, not after a soft hit', () => {
-    const r = hit(rallyState(c, { x: 35, y: 100 }), 'p0', 0, -2000);
+    const r = hit(rallyState(c, { x: 35, y: 100 }), 'p0', 1200, -900); // clamps to MAX_SPEED
+    const h = r.events[0];
+    expect(h?.type === 'hit' ? h.power : 0).toBeGreaterThanOrEqual(POWER_HIT_SPEED);
     expect(r.state.mood).toBe('angry');
     const later = run(r.state, 30);
     expect(later.states[29]!.mood).toBe('angry');
     expect(later.states[30]!.mood).toBe('happy');
-    expect(hit(rallyState(c, { x: 35, y: 100 }), 'p0', 0, -1000).state.mood).toBe('happy');
+    const soft = hit(rallyState(c, { x: 35, y: 100 }), 'p0', 0, -750);
+    const sh = soft.events[0];
+    expect(sh?.type === 'hit' ? sh.power : Infinity).toBeLessThan(POWER_HIT_SPEED);
+    expect(soft.state.mood).toBe('happy');
   });
 
   it('shocked when falling fast near the floor', () => {
-    const r = step(rallyState(c, { x: 35, y: 80, vy: 1500 }), []);
-    expect(r.state.mood).toBe('shocked');
-    expect(step(rallyState(c, { x: 35, y: 20, vy: 1500 }), []).state.mood).toBe('happy');
-    expect(step(rallyState(c, { x: 35, y: 80, vy: 800 }), []).state.mood).toBe('happy');
+    const nearY = c.floorY - R - SHOCK_HEIGHT_MM + 10; // 20 mm above the floor
+    const fast = SHOCK_SPEED + 100;
+    expect(step(rallyState(c, { x: 35, y: nearY, vy: fast }), []).state.mood).toBe('shocked');
+    expect(step(rallyState(c, { x: 35, y: 20, vy: fast }), []).state.mood).toBe('happy'); // too high
+    expect(step(rallyState(c, { x: 35, y: nearY, vy: SHOCK_SPEED - 100 }), []).state.mood).toBe('happy'); // too slow
   });
 
   it('sad right after a floor point, then excited for the rest of the pause', () => {

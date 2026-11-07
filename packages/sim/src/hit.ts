@@ -4,6 +4,7 @@ import {
   HIT_COOLDOWN_TICKS,
   HIT_RADIUS_FACTOR,
   MAX_SPEED,
+  MAX_UP_SPEED,
   MIN_UP_SPEED,
   TAP_KEEP_VX,
   TAP_UP_SPEED,
@@ -47,7 +48,7 @@ export function cooldownEnd(tick: number): number {
   return tick + HIT_COOLDOWN_TICKS;
 }
 
-/** New ball velocity for a valid hit. Speed <= MAX_SPEED and upward speed >= MIN_UP_SPEED. */
+/** New ball velocity for a valid hit. Speed <= MAX_SPEED and MIN_UP_SPEED <= upward speed <= MAX_UP_SPEED. */
 export function hitVelocity(intent: Intent, ball: Ball): { vx: number; vy: number } {
   if (intent.kind === 'tap') return clampHit(ball.vx * TAP_KEEP_VX, -TAP_UP_SPEED);
   return clampHit(intent.vx * FLICK_GAIN, intent.vy * FLICK_GAIN);
@@ -62,6 +63,7 @@ export function clampHit(vx: number, vy: number): { vx: number; vy: number } {
     y = (y / mag) * MAX_SPEED;
   }
   if (y > -MIN_UP_SPEED) y = -MIN_UP_SPEED;
+  if (y < -MAX_UP_SPEED) y = -MAX_UP_SPEED;
   const maxVx = Math.sqrt(MAX_SPEED * MAX_SPEED - y * y);
   if (Math.abs(x) > maxVx) x = Math.sign(x) * maxVx;
   return { vx: x, vy: y };
