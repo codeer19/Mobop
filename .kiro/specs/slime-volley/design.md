@@ -5,8 +5,8 @@ See the steering files `architecture.md`, `technology.md`, `gameplay-rules.md` a
 ## Board geometry
 - World units: mm. For each phone `i`: `rect_i = { x: Σ(w_j + gap), y: 0, w: w_i, h: h_i }`, where `gap` is a default of 8 mm and includes the bezels.
 - Court height = the smallest phone's height. Taller phones letterbox the extra sky at the top.
-- The floor sits at `y = courtH − 18 mm`. The net is on the seam between the team halves: 6 mm wide, `0.42 × courtH` tall, with a ball-sized round cap.
-- Bloop radius: 11 mm, which is about 40 px on a 390 px-wide phone.
+- The floor sits at `y = courtH − 18 mm`. The net stands on the seam between the team halves. Its collision body spans the whole gap plus 4 mm into each middle phone, and it is `0.42 × courtH` tall with a round cap. Each middle phone draws half of the net on its inner edge, so the seam itself reads as the net (see `design-preview/screens/09-four-phone-board.png`).
+- Bloop radius: 8 mm, which is about 45 px on a 390 px-wide, 70 mm phone.
 
 ## Simulation (`packages/sim`)
 ```ts
@@ -24,7 +24,8 @@ step(state, inputs: Intent[], dt = 1/60): { state; events: SimEvent[] }
 - Server → client: `room{players,hostId,phase}`, `boardLayout{rects}`, `snap{tick,ball,score,clockMs,touches}` at 30 Hz, `event{...}`, `error{code}`.
 
 ## Client
-- React routes: `/` menu, `/room/:code` lobby, `/play` game canvas, `/results`.
+- React routes: `/` menu, `/room/:code` lobby, `/arrange`, `/play` game canvas, `/results`.
+- The menu has one primary action, PLAY. It opens a bottom sheet with CREATE ROOM, and JOIN ROOM with a 4-tile code entry and a QR scan button (screens 01 and 02).
 - Phaser `CourtScene` sets its camera to `rect_i`. It interpolates snapshots with a 100 ms buffer and maps `SimEvent`s to FX.
 - Bloop animation: the expression comes from state, and squash and stretch are driven procedurally by velocity and contact events. The sprite atlas supplies faces and key poses.
 

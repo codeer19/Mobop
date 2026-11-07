@@ -1,0 +1,16 @@
+{
+  "name": "@mobop/asset-forge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Generates every MOBOP SVG/PNG/sprite-sheet from code so the art stays consistent.",
+  "scripts": {
+    "fonts": "node src/fetch-fonts.mjs",
+    "forge": "node src/forge.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "opentype.js": "2.0.0",
+    "qrcode": "1.5.4"
+  }
+}

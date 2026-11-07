@@ -10,7 +10,7 @@ Rules referenced below are defined in `.kiro/steering/gameplay-rules.md`.
 3. THE SYSTEM SHALL render all Bloop artwork from one shared rig so that proportions, palette and outline are identical.
 4. THE SYSTEM SHALL provide main menu, lobby, gameplay (single phone and 4-phone board) and results (win and lose) screen designs at 390 × 844.
 5. THE SYSTEM SHALL provide reusable UI components: buttons (primary, secondary, icon), panels, room-code tiles, player cards, ready badges, score pills, timer and toasts.
-6. THE SYSTEM SHALL export transparent PNGs at 1x/2x/4x where relevant, SVG sources, and sprite sheets with uniform cells.
+6. THE SYSTEM SHALL export SVG sources, transparent PNGs at 1x and 2x where relevant, and sprite sheets with uniform cells.
 7. THE SYSTEM SHALL provide a contact sheet that shows the whole direction on one image.
 8. WHILE the user has not explicitly approved M1, THE SYSTEM SHALL keep all proposed art in `design-preview/` and SHALL NOT reference it from application code.
 

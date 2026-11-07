@@ -9,7 +9,7 @@
   - [x] 2.4 Game art: court, net, backgrounds, FX
   - [x] 2.5 UI components and five screen designs at 390×844
   - [x] 2.6 Contact sheet and previews
-  - [ ] 2.7 Figma file (blocked: the Figma MCP server must be authenticated by the user)
+  - [ ] 2.7 Figma file (blocked: the user must sign in to the Figma MCP server; see docs/figma.md)
 - [ ] 3. **USER APPROVAL OF M1** (blocking gate; nothing below starts before it)
 
 ## M2 Simulation (game-engineer)

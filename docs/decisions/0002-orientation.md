@@ -14,6 +14,7 @@
 - Portrait is the natural orientation for menus and the lobby, so the app never asks the user to rotate.
 
 ## Layout rules that follow
-- The HUD sits in the top 96 px of each phone. The team score shows on the team's own phones and the timer shows on the two phones beside the net.
+- The HUD sits in the top 130 px of each phone: both score pills, plus the touch counter for that phone's team. The timer shows only on the two phones beside the net.
+- The net is drawn as two halves on the inner edges of the two middle phones, so the physical seam reads as the net.
 - Floor height is 18 mm from the bottom, clear of the gesture bar.
 - Alignment stripes in team colours run along the shared edges during arrangement.

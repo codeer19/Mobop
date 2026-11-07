@@ -6,7 +6,8 @@ inclusion: always
 
 ## Art direction
 - Flat 2D cartoon with **cel shading**. Each colour has three tones (light, base, shadow). The core palette has no gradients. A few sky bands are allowed in backgrounds.
-- **Every object has an ink outline** in `ink #2A1745`, a deep plum. The outline is never pure black. Character outline width is about 2.7% of character height. UI outline width is 3 px at 1x.
+- **Every foreground object has an ink outline** in `ink #2A1745`, a deep plum. The outline is never pure black. Character outline width is about 2.7% of character height. UI outline width is 3 px at 1x.
+- Background scenery (clouds, hills) is outlined in a darker tone of its own colour instead of ink, so it sits behind the play layer.
 - Shadows are hard and offset, with no blur. Buttons have a 6 px "lip" in their shadow tone. Floor shadows are `ink` at 18% opacity.
 - Highlights are cream glossy ellipses at the top-left. Light always comes from the **top-left**.
 - Shapes are round and chunky. Corner radius is never below 12 px at 1x. Avoid thin strokes, hairlines and sharp spikes, except impact stars.
@@ -16,7 +17,7 @@ inclusion: always
 | Token | Hex | Use |
 |---|---|---|
 | ink | `#2A1745` | outlines, dark text |
-| lime-100 / 300 / 500 / 700 / 900 | `#E6FBC4` `#B9F06A` `#8AD83F` `#4FA82E` `#2F7A26` | Bloop, primary action buttons |
+| lime-100 / 300 / 500 / 700 / 900 | `#EEFCC8` `#D2F77E` `#A5E040` `#6CB52F` `#3D8526` | Bloop, primary action buttons |
 | grape-300 / 500 / 700 / 900 | `#A98BFF` `#7A4DF0` `#5230B8` `#321C78` | brand, menu backgrounds |
 | coral-300 / 500 / 700 | `#FFA392` `#FF6B57` `#D6433A` | Team Coral (left) |
 | cyan-300 / 500 / 700 | `#8BE7FF` `#27C0EE` `#1687B8` | Team Cyan (right) |
@@ -41,7 +42,8 @@ Colour roles: **lime = Bloop and Go**, **grape = MOBOP brand**, **coral vs. cyan
 
 ## Layout
 - Single-phone screens are designed at **390 × 844** (1x) and must hold up at 360 × 800. Respect safe areas: 47 px top, 34 px bottom.
-- Gameplay: phones in **portrait**, side by side (see `docs/decisions/0002-orientation.md`). HUD sits in the top 96 px. Everything else belongs to the court.
+- Gameplay: phones in **portrait**, side by side (see `docs/decisions/0002-orientation.md`). HUD sits in the top 130 px (score pills, timer, touch pips). Everything else belongs to the court.
+- The net is drawn as two halves on the inner edges of the two middle phones, so the physical seam between them reads as the net.
 - Touch targets: at least 56 px. Primary buttons are 64 px tall.
 
 ## Source of truth

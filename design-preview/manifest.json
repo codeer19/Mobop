@@ -1,0 +1,1611 @@
+{
+  "status": "proposed",
+  "approved": false,
+  "generated": "2026-11-07T09:10:24.339Z",
+  "files": [
+    {
+      "file": "mascot/bloop-main.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/bloop-main.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 1024
+    },
+    {
+      "file": "mascot/bloop-main@2x.png",
+      "format": "PNG",
+      "w": 2048,
+      "h": 2048
+    },
+    {
+      "file": "mascot/views/bloop-front.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/views/bloop-front.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/views/bloop-threequarter.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/views/bloop-threequarter.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/views/bloop-side.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/views/bloop-side.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/expressions/bloop-neutral.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/expressions/bloop-neutral.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/expressions/bloop-happy.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/expressions/bloop-happy.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/expressions/bloop-excited.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/expressions/bloop-excited.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/expressions/bloop-angry.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/expressions/bloop-angry.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/expressions/bloop-shocked.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/expressions/bloop-shocked.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/expressions/bloop-sad.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/expressions/bloop-sad.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/expressions/bloop-mischievous.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/expressions/bloop-mischievous.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/poses/bloop-victory.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/poses/bloop-victory.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/poses/bloop-defeat.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/poses/bloop-defeat.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/poses/bloop-squash.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/poses/bloop-squash.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/poses/bloop-stretch.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/poses/bloop-stretch.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/poses/bloop-jump.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/poses/bloop-jump.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/poses/bloop-hit.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/poses/bloop-hit.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/poses/bloop-power-hit.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/poses/bloop-power-hit.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/poses/bloop-dizzy.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/poses/bloop-dizzy.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "mascot/sheets/bloop-expressions-256.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/sheets/bloop-expressions-256.png",
+      "format": "PNG",
+      "w": 1792,
+      "h": 256
+    },
+    {
+      "file": "mascot/sheets/bloop-poses-256.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/sheets/bloop-poses-256.png",
+      "format": "PNG",
+      "w": 2048,
+      "h": 256
+    },
+    {
+      "file": "mascot/sheets/bloop-bounce-cycle-8x256.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/sheets/bloop-bounce-cycle-8x256.png",
+      "format": "PNG",
+      "w": 2048,
+      "h": 256
+    },
+    {
+      "file": "mascot/sheets/bloop-hit-4x256.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/sheets/bloop-hit-4x256.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/bounce/bloop-bounce-01.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/bounce/bloop-bounce-02.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/bounce/bloop-bounce-03.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/bounce/bloop-bounce-04.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/bounce/bloop-bounce-05.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/bounce/bloop-bounce-06.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/bounce/bloop-bounce-07.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/bounce/bloop-bounce-08.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/hit/bloop-hit-01.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/hit/bloop-hit-02.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/hit/bloop-hit-03.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/frames/hit/bloop-hit-04.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "mascot/sheets/bloop-ball-faces-7x128.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "mascot/sheets/bloop-ball-faces-7x128.png",
+      "format": "PNG",
+      "w": 896,
+      "h": 128
+    },
+    {
+      "file": "mascot/sheets/bloop-ball-faces-7x128@2x.png",
+      "format": "PNG",
+      "w": 1792,
+      "h": 256
+    },
+    {
+      "file": "characters/avatars/avatar-bloop.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "characters/avatars/avatar-bloop.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128
+    },
+    {
+      "file": "characters/avatars/avatar-bloop@2x.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "characters/pip.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "characters/pip.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "characters/avatars/avatar-pip.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "characters/avatars/avatar-pip.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128
+    },
+    {
+      "file": "characters/avatars/avatar-pip@2x.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "characters/splash.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "characters/splash.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "characters/avatars/avatar-splash.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "characters/avatars/avatar-splash.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128
+    },
+    {
+      "file": "characters/avatars/avatar-splash@2x.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "characters/jam.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "characters/jam.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "characters/avatars/avatar-jam.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "characters/avatars/avatar-jam.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128
+    },
+    {
+      "file": "characters/avatars/avatar-jam@2x.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "characters/zest.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "characters/zest.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "characters/avatars/avatar-zest.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "characters/avatars/avatar-zest.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128
+    },
+    {
+      "file": "characters/avatars/avatar-zest@2x.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "characters/friends-lineup.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "characters/friends-lineup.png",
+      "format": "PNG",
+      "w": 1560,
+      "h": 380
+    },
+    {
+      "file": "branding/mobop-wordmark.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "branding/mobop-wordmark.png",
+      "format": "PNG",
+      "w": 1200,
+      "h": 420
+    },
+    {
+      "file": "branding/mobop-wordmark@2x.png",
+      "format": "PNG",
+      "w": 2400,
+      "h": 840
+    },
+    {
+      "file": "branding/slime-volley-logo.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "branding/slime-volley-logo.png",
+      "format": "PNG",
+      "w": 1100,
+      "h": 820
+    },
+    {
+      "file": "branding/slime-volley-logo@2x.png",
+      "format": "PNG",
+      "w": 2200,
+      "h": 1640
+    },
+    {
+      "file": "branding/app-icon.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "branding/app-icon-1024.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 1024
+    },
+    {
+      "file": "branding/app-icon-512.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "branding/app-icon-192.png",
+      "format": "PNG",
+      "w": 192,
+      "h": 192
+    },
+    {
+      "file": "branding/app-icon-48.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "branding/app-icon-adaptive-foreground.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "branding/app-icon-adaptive-foreground-432.png",
+      "format": "PNG",
+      "w": 432,
+      "h": 432
+    },
+    {
+      "file": "branding/app-icon-adaptive-background.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "branding/app-icon-adaptive-background-432.png",
+      "format": "PNG",
+      "w": 432,
+      "h": 432
+    },
+    {
+      "file": "branding/game-icon-slime-volley.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "branding/game-icon-slime-volley-512.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "branding/game-icon-slime-volley-256.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256
+    },
+    {
+      "file": "branding/palette.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "branding/palette.png",
+      "format": "PNG",
+      "w": 1600,
+      "h": 900
+    },
+    {
+      "file": "branding/typography.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "branding/typography.png",
+      "format": "PNG",
+      "w": 1600,
+      "h": 900
+    },
+    {
+      "file": "backgrounds/court-phone-1-of-4.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "backgrounds/court-phone-1-of-4.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "backgrounds/court-phone-1-of-4@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "backgrounds/court-phone-2-of-4.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "backgrounds/court-phone-2-of-4.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "backgrounds/court-phone-2-of-4@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "backgrounds/court-phone-3-of-4.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "backgrounds/court-phone-3-of-4.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "backgrounds/court-phone-3-of-4@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "backgrounds/court-phone-4-of-4.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "backgrounds/court-phone-4-of-4.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "backgrounds/court-phone-4-of-4@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "backgrounds/menu.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "backgrounds/menu.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "backgrounds/menu@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "backgrounds/lobby.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "backgrounds/lobby.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "backgrounds/lobby@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "game-art/net-half-left-edge.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/net-half-left-edge.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "game-art/net-half-left-edge@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "game-art/net-half-right-edge.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/net-half-right-edge.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "game-art/net-half-right-edge@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "game-art/floor-coral.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/floor-coral.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 100
+    },
+    {
+      "file": "game-art/floor-coral@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 200
+    },
+    {
+      "file": "game-art/floor-cyan.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/floor-cyan.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 100
+    },
+    {
+      "file": "game-art/floor-cyan@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 200
+    },
+    {
+      "file": "game-art/cloud.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/cloud.png",
+      "format": "PNG",
+      "w": 220,
+      "h": 110
+    },
+    {
+      "file": "game-art/cloud@2x.png",
+      "format": "PNG",
+      "w": 440,
+      "h": 220
+    },
+    {
+      "file": "game-art/fx/hit-spark-coral-4x256.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/fx/hit-spark-coral-4x256.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 256
+    },
+    {
+      "file": "game-art/fx/hit-spark-cyan-4x256.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/fx/hit-spark-cyan-4x256.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 256
+    },
+    {
+      "file": "game-art/fx/splat-lime-4x256.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/fx/splat-lime-4x256.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 256
+    },
+    {
+      "file": "game-art/fx/dust-puff-4x128.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/fx/dust-puff-4x128.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 128
+    },
+    {
+      "file": "game-art/fx/sparkle.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/fx/sparkle.png",
+      "format": "PNG",
+      "w": 96,
+      "h": 96
+    },
+    {
+      "file": "game-art/fx/sparkle@2x.png",
+      "format": "PNG",
+      "w": 192,
+      "h": 192
+    },
+    {
+      "file": "game-art/fx/confetti-tile.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/fx/confetti-tile.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512
+    },
+    {
+      "file": "game-art/fx/flick-hint.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "game-art/fx/flick-hint.png",
+      "format": "PNG",
+      "w": 240,
+      "h": 240
+    },
+    {
+      "file": "ui/components/button-primary.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/button-primary.png",
+      "format": "PNG",
+      "w": 334,
+      "h": 76
+    },
+    {
+      "file": "ui/components/button-primary@2x.png",
+      "format": "PNG",
+      "w": 668,
+      "h": 152
+    },
+    {
+      "file": "ui/components/button-primary-pressed.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/button-primary-pressed.png",
+      "format": "PNG",
+      "w": 334,
+      "h": 76
+    },
+    {
+      "file": "ui/components/button-primary-pressed@2x.png",
+      "format": "PNG",
+      "w": 668,
+      "h": 152
+    },
+    {
+      "file": "ui/components/button-primary-disabled.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/button-primary-disabled.png",
+      "format": "PNG",
+      "w": 334,
+      "h": 76
+    },
+    {
+      "file": "ui/components/button-primary-disabled@2x.png",
+      "format": "PNG",
+      "w": 668,
+      "h": 152
+    },
+    {
+      "file": "ui/components/button-secondary.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/button-secondary.png",
+      "format": "PNG",
+      "w": 334,
+      "h": 68
+    },
+    {
+      "file": "ui/components/button-secondary@2x.png",
+      "format": "PNG",
+      "w": 668,
+      "h": 136
+    },
+    {
+      "file": "ui/components/button-brand.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/button-brand.png",
+      "format": "PNG",
+      "w": 334,
+      "h": 76
+    },
+    {
+      "file": "ui/components/button-brand@2x.png",
+      "format": "PNG",
+      "w": 668,
+      "h": 152
+    },
+    {
+      "file": "ui/icons/back.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/back.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/close.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/close.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/check.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/check.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/plus.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/plus.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/play.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/play.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/replay.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/replay.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/home.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/home.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/qr.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/qr.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/gear.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/gear.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/sound.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/sound.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/crown.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/crown.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/share.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/share.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/hand.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/hand.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/icons/link.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/icons/link.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "file": "ui/components/icon-button-back.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/icon-button-back.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 68
+    },
+    {
+      "file": "ui/components/icon-button-back@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 136
+    },
+    {
+      "file": "ui/components/icon-button-gear.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/icon-button-gear.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 68
+    },
+    {
+      "file": "ui/components/icon-button-gear@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 136
+    },
+    {
+      "file": "ui/components/icon-button-sound.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/icon-button-sound.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 68
+    },
+    {
+      "file": "ui/components/icon-button-sound@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 136
+    },
+    {
+      "file": "ui/components/icon-button-qr.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/icon-button-qr.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 68
+    },
+    {
+      "file": "ui/components/icon-button-qr@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 136
+    },
+    {
+      "file": "ui/components/icon-button-close.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/icon-button-close.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 68
+    },
+    {
+      "file": "ui/components/icon-button-close@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 136
+    },
+    {
+      "file": "ui/components/icon-button-share.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/icon-button-share.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 68
+    },
+    {
+      "file": "ui/components/icon-button-share@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 136
+    },
+    {
+      "file": "ui/components/icon-button-hand.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/icon-button-hand.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 68
+    },
+    {
+      "file": "ui/components/icon-button-hand@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 136
+    },
+    {
+      "file": "ui/components/code-tile-filled.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/code-tile-filled.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 76
+    },
+    {
+      "file": "ui/components/code-tile-filled@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 152
+    },
+    {
+      "file": "ui/components/code-tile-empty.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/code-tile-empty.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 76
+    },
+    {
+      "file": "ui/components/code-tile-empty@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 152
+    },
+    {
+      "file": "ui/components/code-tile-focus.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/code-tile-focus.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 76
+    },
+    {
+      "file": "ui/components/code-tile-focus@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 152
+    },
+    {
+      "file": "ui/components/player-row-ready.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/player-row-ready.png",
+      "format": "PNG",
+      "w": 354,
+      "h": 80
+    },
+    {
+      "file": "ui/components/player-row-ready@2x.png",
+      "format": "PNG",
+      "w": 708,
+      "h": 160
+    },
+    {
+      "file": "ui/components/player-row-waiting.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/player-row-waiting.png",
+      "format": "PNG",
+      "w": 354,
+      "h": 80
+    },
+    {
+      "file": "ui/components/player-row-waiting@2x.png",
+      "format": "PNG",
+      "w": 708,
+      "h": 160
+    },
+    {
+      "file": "ui/components/player-row-empty.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/player-row-empty.png",
+      "format": "PNG",
+      "w": 354,
+      "h": 74
+    },
+    {
+      "file": "ui/components/player-row-empty@2x.png",
+      "format": "PNG",
+      "w": 708,
+      "h": 148
+    },
+    {
+      "file": "ui/components/ready-badge-on.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/ready-badge-on.png",
+      "format": "PNG",
+      "w": 40,
+      "h": 44
+    },
+    {
+      "file": "ui/components/ready-badge-on@2x.png",
+      "format": "PNG",
+      "w": 80,
+      "h": 88
+    },
+    {
+      "file": "ui/components/ready-badge-off.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/ready-badge-off.png",
+      "format": "PNG",
+      "w": 40,
+      "h": 44
+    },
+    {
+      "file": "ui/components/ready-badge-off@2x.png",
+      "format": "PNG",
+      "w": 80,
+      "h": 88
+    },
+    {
+      "file": "ui/components/score-pill-coral.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/score-pill-coral.png",
+      "format": "PNG",
+      "w": 96,
+      "h": 86
+    },
+    {
+      "file": "ui/components/score-pill-coral@2x.png",
+      "format": "PNG",
+      "w": 192,
+      "h": 172
+    },
+    {
+      "file": "ui/components/score-pill-cyan.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/score-pill-cyan.png",
+      "format": "PNG",
+      "w": 96,
+      "h": 86
+    },
+    {
+      "file": "ui/components/score-pill-cyan@2x.png",
+      "format": "PNG",
+      "w": 192,
+      "h": 172
+    },
+    {
+      "file": "ui/components/timer-pill.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/timer-pill.png",
+      "format": "PNG",
+      "w": 112,
+      "h": 54
+    },
+    {
+      "file": "ui/components/timer-pill@2x.png",
+      "format": "PNG",
+      "w": 224,
+      "h": 108
+    },
+    {
+      "file": "ui/components/touch-pips.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/touch-pips.png",
+      "format": "PNG",
+      "w": 80,
+      "h": 24
+    },
+    {
+      "file": "ui/components/touch-pips@2x.png",
+      "format": "PNG",
+      "w": 160,
+      "h": 48
+    },
+    {
+      "file": "ui/components/toast-player-joined.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/toast-player-joined.png",
+      "format": "PNG",
+      "w": 260,
+      "h": 64
+    },
+    {
+      "file": "ui/components/toast-player-joined@2x.png",
+      "format": "PNG",
+      "w": 520,
+      "h": 128
+    },
+    {
+      "file": "ui/components/banner-victory.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/banner-victory.png",
+      "format": "PNG",
+      "w": 380,
+      "h": 100
+    },
+    {
+      "file": "ui/components/banner-victory@2x.png",
+      "format": "PNG",
+      "w": 760,
+      "h": 200
+    },
+    {
+      "file": "ui/components/banner-point.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/banner-point.png",
+      "format": "PNG",
+      "w": 380,
+      "h": 90
+    },
+    {
+      "file": "ui/components/banner-point@2x.png",
+      "format": "PNG",
+      "w": 760,
+      "h": 180
+    },
+    {
+      "file": "ui/components/position-badge.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/position-badge.png",
+      "format": "PNG",
+      "w": 170,
+      "h": 230
+    },
+    {
+      "file": "ui/components/position-badge@2x.png",
+      "format": "PNG",
+      "w": 340,
+      "h": 460
+    },
+    {
+      "file": "ui/components/panel.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components/panel.png",
+      "format": "PNG",
+      "w": 300,
+      "h": 180
+    },
+    {
+      "file": "ui/components/panel@2x.png",
+      "format": "PNG",
+      "w": 600,
+      "h": 360
+    },
+    {
+      "file": "ui/components-sheet.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "ui/components-sheet.png",
+      "format": "PNG",
+      "w": 1600,
+      "h": 1180
+    },
+    {
+      "file": "screens/01-main-menu.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "screens/01-main-menu.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "screens/01-main-menu@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "screens/02-play-create-or-join.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "screens/02-play-create-or-join.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "screens/02-play-create-or-join@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "screens/03-lobby.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "screens/03-lobby.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "screens/03-lobby@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "screens/04-arrange-phones.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "screens/04-arrange-phones.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "screens/04-arrange-phones@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "screens/05-gameplay.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "screens/05-gameplay.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "screens/05-gameplay@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "screens/06-point-scored.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "screens/06-point-scored.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "screens/06-point-scored@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "screens/07-results-win.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "screens/07-results-win.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "screens/07-results-win@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "screens/08-results-lose.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "screens/08-results-lose.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844
+    },
+    {
+      "file": "screens/08-results-lose@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688
+    },
+    {
+      "file": "screens/09-four-phone-board.svg",
+      "format": "SVG"
+    },
+    {
+      "file": "screens/09-four-phone-board.png",
+      "format": "PNG",
+      "w": 1800,
+      "h": 1052
+    },
+    {
+      "file": "screens/09-four-phone-board@2x.png",
+      "format": "PNG",
+      "w": 3600,
+      "h": 2105
+    },
+    {
+      "file": "previews/screens-overview.png",
+      "format": "PNG",
+      "w": 3700,
+      "h": 1200
+    },
+    {
+      "file": "previews/bloop-model-sheet.png",
+      "format": "PNG",
+      "w": 2600,
+      "h": 1720
+    },
+    {
+      "file": "previews/brand-board.png",
+      "format": "PNG",
+      "w": 2400,
+      "h": 1350
+    },
+    {
+      "file": "previews/contact-sheet.png",
+      "format": "PNG",
+      "w": 4000,
+      "h": 4520
+    }
+  ]
+}
