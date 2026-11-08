@@ -253,7 +253,7 @@ describe('properties', () => {
       }),
       cfg,
     );
-  });
+  }, 30_000); // ~3 s alone; hit the 5 s default once when run in parallel with other suites
 
   it('T6: a slime never crosses the net plane, at any height, under random swipes', () => {
     // every slime swipes hard toward the net from random heights; the ball is held far away

@@ -1,7 +1,10 @@
 ﻿import { describe, expect, it } from 'vitest';
 import { BALL_RADIUS_MM, DT, PLAYER_RADIUS_MM, SERVE_HOLD_TICKS } from '../src/constants.js';
+import { buildCourt } from '../src/court.js';
+import { applySwipe } from '../src/hit.js';
 import { createMatch, servePoint, sideOf, step } from '../src/match.js';
-import type { SimState } from '../src/types.js';
+import { slimeSubstep } from '../src/physics.js';
+import type { SimEvent, SimState } from '../src/types.js';
 import { court4, rallyState, swipe, withPlayer } from './helpers.js';
 
 // The sim tsconfig has no DOM/node types on purpose; tests only need console.log.
@@ -70,10 +73,10 @@ function swipeHit(sx: number, sy: number, vx: number, vy: number): Flight {
 }
 
 /** Ball centre at mid height: the slime sits below-left of it by the contact distance. */
-const medium = swipeHit(113 - RR * Math.SQRT1_2, MID + RR * Math.SQRT1_2, 325, -325); // |v| 460 -> power 0.40 (HIT_CARRY adds the slime's own air-steer velocity)
-const mediumFromOuterEdge = swipeHit(95 - RR * Math.SQRT1_2, MID + RR * Math.SQRT1_2, 325, -325);
-const gentleUp = swipeHit(113, MID + RR, 0, -200); // power 0.11
-const gentleUpFromFloor = swipeHit(113, c.floorY - PLAYER_RADIUS_MM, 20, -200);
+const medium = swipeHit(113 - RR * Math.SQRT1_2, MID + RR * Math.SQRT1_2, 175, -175); // |v| 247 -> power 0.40 (HIT_CARRY adds the slime's own air-steer velocity)
+const mediumFromOuterEdge = swipeHit(95 - RR * Math.SQRT1_2, MID + RR * Math.SQRT1_2, 175, -175);
+const gentleUp = swipeHit(113, MID + RR, 0, -126); // power 0.11
+const gentleUpFromFloor = swipeHit(113, c.floorY - PLAYER_RADIUS_MM, 13, -126);
 const strongest = swipeHit(113, MID + RR, 0, -5000); // full power straight up from mid height
 const strongestFromTop = swipeHit(113, PLAYER_RADIUS_MM, 0, -5000); // slime jumped to the top edge
 const smash = swipeHit(100, 40, 1500, 1500); // full-power diagonal down from high on the inner coral phone
@@ -137,11 +140,11 @@ function crossPhone(every: number): number {
 const fullJump = slimeMove(0, -1000);
 const weakJump = slimeMove(0, -200);
 const diagJump = slimeMove(700, -700);
-const weakPush = slimeMove(150, 0);
-const mediumPush = slimeMove(500, 0);
-const strongPush = slimeMove(1000, 0);
+const weakPush = slimeMove(103, 0); // power 0.05
+const mediumPush = slimeMove(265, 0); // power 0.44
+const strongPush = slimeMove(500, 0); // power 1
 
-describe('slime movement tuning (v2.1)', () => {
+describe('slime movement tuning (v2.2)', () => {
   it('reports the measurements', () => {
     console.log(
       'SLIME_TUNING',
@@ -151,9 +154,9 @@ describe('slime movement tuning (v2.1)', () => {
           fullJump_0_m1000: fullJump,
           weakJump_0_m200: weakJump,
           diagonalJump_700_m700: diagJump,
-          weakPush_150: weakPush,
-          mediumPush_500: mediumPush,
-          strongPush_1000: strongPush,
+          weakPush_103: weakPush,
+          mediumPush_265: mediumPush,
+          strongPush_500: strongPush,
           crossPhoneOneSwipeS: crossPhone(0),
           crossPhoneSwipeEvery80msS: crossPhone(5),
         },
@@ -169,11 +172,11 @@ describe('slime movement tuning (v2.1)', () => {
     expect(fullJump.minY).toBeGreaterThan(PLAYER_RADIUS_MM);
   });
 
-  it('pushes glide and settle: weak < medium < strong, a strong push settles within ~0.5 s', () => {
+  it('pushes glide and settle: weak < medium < strong, a full-power push settles within ~0.7 s', () => {
     expect(weakPush.glideMm).toBeGreaterThan(2);
     expect(weakPush.glideMm).toBeLessThan(mediumPush.glideMm);
     expect(mediumPush.glideMm).toBeLessThan(strongPush.glideMm);
-    expect(strongPush.settleS).toBeLessThan(0.6);
+    expect(strongPush.settleS).toBeLessThan(0.75);
     expect(crossPhone(5)).toBeLessThan(0.4);
   });
 });
@@ -244,6 +247,100 @@ describe('tuning targets (4 phones, 70 x 150 mm, gap 8)', () => {
   it('per-frame travel stays under 40% of the phone width (28 mm)', () => {
     for (const f of [medium, gentleUp, strongest, strongestFromTop, smash, flatDrive, serve0, serve1]) {
       expect(f.maxStepMm).toBeLessThanOrEqual(0.4 * PHONE_W);
+    }
+  });
+});
+
+// ---------------------------------------------------------------- v2.2 swipe direction targets
+/**
+ * User feedback after v2.1 on real phones: "if I swipe them they move in that direction". The client
+ * now sends the average finger speed of the whole swipe; these are the speeds of typical swipes:
+ * gentle 20 mm / 150 ms = 133 mm/s, brisk 30 mm / 80 ms = 375 mm/s. A wide coral side (6 phones) so
+ * the free travel is measured without the net wall.
+ */
+describe('swipe direction targets (v2.2)', () => {
+  const wide = buildCourt([
+    { playerId: 'a', team: 0, widthMm: 70, heightMm: 150 },
+    { playerId: 'b', team: 0, widthMm: 70, heightMm: 150 },
+    { playerId: 'c', team: 0, widthMm: 70, heightMm: 150 },
+    { playerId: 'd', team: 0, widthMm: 70, heightMm: 150 },
+    { playerId: 'e', team: 0, widthMm: 70, heightMm: 150 },
+    { playerId: 'f', team: 0, widthMm: 70, heightMm: 150 },
+    { playerId: 'g', team: 1, widthMm: 70, heightMm: 150 },
+  ]);
+  const X0 = 20;
+  const GENTLE = 133;
+  const BRISK = 375;
+  function move(speed: number, deg: number) {
+    const a = (deg * Math.PI) / 180;
+    const p = { id: 'a', team: 0 as const, x: X0, y: wide.floorY - PLAYER_RADIUS_MM, vx: 0, vy: 0, onGround: true, airBoostsLeft: 1, facing: 1 as -1 | 1 };
+    applySwipe(p, Math.cos(a) * speed, -Math.sin(a) * speed);
+    const launchDeg = (Math.atan2(-p.vy, p.vx) * 180) / Math.PI;
+    let height = 0;
+    let settle = -1;
+    const ev: SimEvent[] = [];
+    for (let t = 0; t < 240; t++) {
+      for (let k = 0; k < 4; k++) {
+        slimeSubstep(wide, p, DT / 4, ev);
+        height = Math.max(height, wide.floorY - PLAYER_RADIUS_MM - p.y);
+      }
+      if (settle < 0 && p.onGround && p.vx === 0) settle = (t + 1) * DT;
+    }
+    return { dx: p.x - X0, height, settle, launchDeg };
+  }
+
+  it('a gentle horizontal swipe slides at least half a phone (35 mm), flat', () => {
+    const m = move(GENTLE, 0);
+    expect(m.dx).toBeGreaterThanOrEqual(35);
+    expect(m.height).toBe(0);
+  });
+
+  it('a brisk horizontal swipe slides onto the next phone (>= 100 mm) and settles within ~0.65 s', () => {
+    const m = move(BRISK, 0);
+    expect(m.dx).toBeGreaterThanOrEqual(100);
+    expect(m.settle).toBeGreaterThan(0);
+    expect(m.settle).toBeLessThanOrEqual(0.65);
+  });
+
+  it('a straight-up swipe jumps 20 mm (gentle) to ~100 mm (brisk) with no sideways movement', () => {
+    const g = move(GENTLE, 90);
+    const b = move(BRISK, 90);
+    expect(g.height).toBeGreaterThanOrEqual(20);
+    expect(g.height).toBeLessThan(40);
+    expect(b.height).toBeGreaterThanOrEqual(80);
+    expect(b.height).toBeLessThanOrEqual(wide.floorY - 2 * PLAYER_RADIUS_MM);
+    expect(Math.abs(g.dx)).toBeLessThan(1e-9);
+    expect(Math.abs(b.dx)).toBeLessThan(1e-9);
+  });
+
+  it('a 45 deg swipe launches within 5 deg of 45 and lands clearly sideways', () => {
+    for (const v of [GENTLE, BRISK]) {
+      const m = move(v, 45);
+      expect(Math.abs(m.launchDeg - 45)).toBeLessThan(5);
+      expect(m.dx).toBeGreaterThan(35);
+      expect(m.height).toBeGreaterThan(10);
+    }
+  });
+
+  it('every angle launches along the swipe; a stronger swipe always moves farther in the same direction', () => {
+    for (const deg of [0, 15, 30, 45, 60, 75]) {
+      let prev = -1;
+      // up to just below SWIPE_MAX_SPEED (faster swipes all have power 1)
+      for (let v = 80; v <= 480; v += 40) {
+        const m = move(v, deg);
+        if (deg > 10) expect(Math.abs(m.launchDeg - deg)).toBeLessThan(5);
+        // steep launches reach the vertical cap (scaled as a whole), then the distance stays equal
+        if (deg <= 60) expect(m.dx).toBeGreaterThan(prev);
+        else expect(m.dx).toBeGreaterThanOrEqual(prev - 1e-9);
+        prev = m.dx;
+      }
+    }
+    for (let v = 80, prev = -1; v <= 520; v += 40) {
+      const h = move(v, 90).height;
+      // impulses above PLAYER_JUMP_MAX_SPEED (swipes faster than ~407 mm/s) all jump the full height
+      if (v <= 400) expect(h).toBeGreaterThan(prev);
+      else expect(h).toBeGreaterThanOrEqual(prev - 1e-9);
+      prev = h;
     }
   });
 });

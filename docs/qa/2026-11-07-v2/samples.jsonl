@@ -10,3 +10,13 @@
 {"key":"scoreSync.n4","at":"2026-11-08T13:30:05.801Z","value":{"points":[{"skewMs":43,"eventToHudMs":[92,145,94,89]},{"skewMs":35,"eventToHudMs":[101,98,98,94]},{"skewMs":37,"eventToHudMs":[97,95,93,94]}]}}
 {"key":"scoreSync.n2","at":"2026-11-08T13:53:37.820Z","value":{"points":[{"skewMs":21,"eventToHudMs":[129,140]},{"skewMs":19,"eventToHudMs":[101,140]},{"skewMs":15,"eventToHudMs":[115,117]}]}}
 {"key":"scoreSync.n4","at":"2026-11-08T13:53:57.808Z","value":{"points":[{"skewMs":41,"eventToHudMs":[81,92,99,104]},{"skewMs":74,"eventToHudMs":[91,93,44,89]},{"skewMs":34,"eventToHudMs":[92,89,92,46]}]}}
+{"key":"scoreSync.n2","at":"2026-11-08T16:21:07.638Z","value":{"points":[{"skewMs":15,"eventToHudMs":[106,135]},{"skewMs":12,"eventToHudMs":[117,114]},{"skewMs":13,"eventToHudMs":[108,131]}]}}
+{"key":"scoreSync.n4","at":"2026-11-08T16:21:26.752Z","value":{"points":[{"skewMs":43,"eventToHudMs":[57,64,43,41]},{"skewMs":34,"eventToHudMs":[95,134,91,89]},{"skewMs":37,"eventToHudMs":[155,47,108,91]}]}}
+{"key":"scoreSync.n2","at":"2026-11-08T16:45:49.527Z","value":{"points":[{"skewMs":15,"eventToHudMs":[108,138]},{"skewMs":12,"eventToHudMs":[138,109]},{"skewMs":14,"eventToHudMs":[113,142]}]}}
+{"key":"scoreSync.n4","at":"2026-11-08T16:46:08.932Z","value":{"points":[{"skewMs":89,"eventToHudMs":[42,140,97,43]},{"skewMs":40,"eventToHudMs":[95,100,102,95]},{"skewMs":40,"eventToHudMs":[93,96,146,96]}]}}
+{"key":"scoreSync.n2","at":"2026-11-08T17:04:51.892Z","value":{"points":[{"skewMs":8,"eventToHudMs":[138,159]},{"skewMs":14,"eventToHudMs":[123,120]},{"skewMs":16,"eventToHudMs":[127,155]}]}}
+{"key":"scoreSync.n4","at":"2026-11-08T17:05:10.980Z","value":{"points":[{"skewMs":80,"eventToHudMs":[133,41,89,41]},{"skewMs":31,"eventToHudMs":[88,89,89,86]},{"skewMs":34,"eventToHudMs":[83,127,87,88]}]}}
+{"key":"scoreSync.n2","at":"2026-11-08T17:38:39.018Z","value":{"points":[{"skewMs":17,"eventToHudMs":[107,107]},{"skewMs":21,"eventToHudMs":[125,135]},{"skewMs":20,"eventToHudMs":[91,102]}]}}
+{"key":"scoreSync.n4","at":"2026-11-08T17:38:58.613Z","value":{"points":[{"skewMs":47,"eventToHudMs":[55,57,57,55]},{"skewMs":92,"eventToHudMs":[54,172,56,113]},{"skewMs":72,"eventToHudMs":[115,114,59,52]}]}}
+{"key":"scoreSync.n2","at":"2026-11-08T18:02:05.841Z","value":{"points":[{"skewMs":20,"eventToHudMs":[109,146]},{"skewMs":17,"eventToHudMs":[97,132]},{"skewMs":18,"eventToHudMs":[124,95]}]}}
+{"key":"scoreSync.n4","at":"2026-11-08T18:02:25.363Z","value":{"points":[{"skewMs":72,"eventToHudMs":[55,52,52,112]},{"skewMs":93,"eventToHudMs":[109,58,113,56]},{"skewMs":83,"eventToHudMs":[108,52,55,114]}]}}

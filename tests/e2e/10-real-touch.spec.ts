@@ -16,8 +16,8 @@ const REAL: Record<Kind, { from: { x: number; y: number }; to: { x: number; y: n
   right: { from: { x: 100, y: 650 }, to: { x: 250, y: 650 } },
   up: { from: { x: 195, y: 720 }, to: { x: 195, y: 570 } },
 };
-/** Hook swipes in world mm/s (+y down); about power 0.25: dash 235 mm/s. */
-const HOOK: Record<Kind, [number, number]> = { left: [-500, 0], right: [500, 0], up: [0, -500] };
+/** Hook swipes in world mm/s (+y down); 150 mm/s is power 0.17 (v2.2: 80..500 mm/s), impulse 262 mm/s. */
+const HOOK: Record<Kind, [number, number]> = { left: [-150, 0], right: [150, 0], up: [0, -150] };
 
 interface Measure {
   phone: string;

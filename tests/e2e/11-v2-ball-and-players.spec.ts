@@ -95,7 +95,7 @@ test('b: players and ball are separate objects (4 phones): one slime per phone, 
     for (const f of before) expect(f.ball.vx === 0 && f.ball.vy === 0, 'ball hangs in the serve hold').toBe(true);
     // pick a slime that is not under the ball
     const mover = idOfSlot.find((id) => Math.abs(before[0]!.players.find((p) => p.id === id)!.x - ball0.x) > 25)!;
-    await phoneOf(mover).swipe(-600, 0);
+    await phoneOf(mover).swipe(-300, 0); // power 0.52 (v2.2 range 80..500 mm/s): a ~100 mm glide
     await sleep(500);
     const after = await frames();
     const stillHeld = after.every((f) => f.ball.vx === 0 && f.ball.vy === 0 && f.phase === 'rally');
@@ -188,7 +188,8 @@ test('c: a slime touching the floor never scores (hop spam while the ball is in 
           .evaluate(() => (window as unknown as { __mobop?: { localPlayer(): { onGround: boolean } | null } }).__mobop?.localPlayer()?.onGround ?? false)
           .catch(() => false);
         if (grounded) {
-          await p.swipe(away * 160, -300).catch(() => undefined);
+          // v2.2: ~100 mm/s at ~70 deg up = power 0.05, impulse 218 mm/s: a launch of ~205 mm/s up (~19 mm high, 0.37 s) and ~75 mm/s sideways
+          await p.swipe(away * 35, -95).catch(() => undefined);
           await sleep(230);
         } else {
           await sleep(30);

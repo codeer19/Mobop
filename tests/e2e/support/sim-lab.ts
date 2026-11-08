@@ -2,7 +2,7 @@
  * Offline lab: plays scripted players (support/bot-brain.ts) against the REAL @mobop/sim, with the observation lag a phone
  * has (it renders about `lagTicks` ticks in the past). No browser, so thousands of rallies take seconds.
  *
- *   node node_modules/tsx/dist/cli.mjs tests/e2e/support/sim-lab.ts [phones=2] [seconds=300] [lagTicks=8] [swipeSpeed=1100] [seed=1]
+ *   node node_modules/tsx/dist/cli.mjs tests/e2e/support/sim-lab.ts [phones=2] [seconds=300] [lagTicks=8] [swipeSpeed=380] [seed=1]
  *
  * Used to (a) tune the in-page bot and (b) measure how hard it is to hit the ball under the v2.1 rules.
  */
@@ -102,7 +102,7 @@ export function runLab(opts: { phones: 2 | 3 | 4; seconds: number; lagTicks: num
 
 function main(): void {
   const [ph, sec, lag, sp, seed, miss, away, ang, spn] = process.argv.slice(2).map(Number);
-  const r = runLab({ phones: ((ph ?? 2) as 2 | 3 | 4), seconds: sec ?? 300, lagTicks: lag ?? 8, swipeSpeed: sp ?? 1100, seed: seed ?? 1, miss: miss ?? 0, awayProb: away ?? 0, angleNoiseDeg: ang ?? 0, speedNoise: spn ?? 0 });
+  const r = runLab({ phones: ((ph ?? 2) as 2 | 3 | 4), seconds: sec ?? 300, lagTicks: lag ?? 8, swipeSpeed: sp ?? 380, seed: seed ?? 1, miss: miss ?? 0, awayProb: away ?? 0, angleNoiseDeg: ang ?? 0, speedNoise: spn ?? 0 });
   const h = r.hitsPerRally;
   const mean = h.reduce((a, b) => a + b, 0) / Math.max(1, h.length);
   console.log(JSON.stringify({ ...r, hitsPerRally: undefined, meanHitsPerRally: Number(mean.toFixed(2)), maxHits: Math.max(0, ...h), zeroHitRallies: h.filter((x) => x === 0).length }, null, 1));

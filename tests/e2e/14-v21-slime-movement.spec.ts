@@ -7,7 +7,7 @@
  * Every phone is its own browser context; the production-rules server with first-to-99 (port 3919) keeps matches from ending.
  * Inputs: the debug-hook swipe (same path as a finger) and real CDP touch swipes / taps (support/touch.ts).
  */
-import { PLAYER_RADIUS_MM } from '@mobop/sim';
+import { GROUND_FRICTION, IMPULSE_MAX, IMPULSE_MIN, PLAYER_RADIUS_MM, SWIPE_MAX_SPEED, SWIPE_MIN_SPEED } from '@mobop/sim';
 import { expect, test, type Page } from '@playwright/test';
 import { QA_DIR, closeAll, reachGame, record, sleep, waitFrame, type Court, type Phone } from './support/phone.js';
 import { startFrames, stopFrames, type FrameRec } from './support/frames.js';
@@ -32,7 +32,8 @@ test('T6: slimes driven hard into the net never cross the net plane (full-height
     const until = Date.now() + 9_000;
     // Hook swipes cycle through: strong push along the floor, a near-vertical jump, a diagonal jump. The outer players also use
     // real finger swipes (a fast one, 50 ms), as many as the touch path allows.
-    const HOOK: [number, number][] = [[1500, 0], [500, -1500], [1500, -900]];
+    // (all above SWIPE_MAX_SPEED = 500 mm/s: power 1)
+    const HOOK: [number, number][] = [[550, 0], [170, -520], [520, -320]];
     let realSwipes = 0;
     await Promise.all(
       phones.map(async (p, i) => {
@@ -103,7 +104,8 @@ test('T6: slimes driven hard into the net never cross the net plane (full-height
     expect(realSwipes, 'real finger swipes were sent').toBeGreaterThanOrEqual(4);
     worst.forEach((w, i) => {
       const tag = `slime ${i + 1} (${court.rects[i]!.team === 0 ? 'coral' : 'cyan'})`;
-      expect(w.samples, `${tag}: frames recorded (all phones)`).toBeGreaterThan(400);
+      // sampling-density precondition, not a product rule: 4 software-rendered pages give 9-12 rows/s each, i.e. 350-430 rows here
+      expect(w.samples, `${tag}: frames recorded (all phones)`).toBeGreaterThan(250);
       expect(w.violations, `${tag}: frames with the slime past the net plane (max ${w.worstOver.toFixed(3)} mm)`).toBe(0);
       expect(w.atWallInAir, `${tag}: it really was pressed against the wall in the air`).toBeGreaterThan(0);
     });
@@ -170,10 +172,12 @@ test('T7: 2v2: the outer Coral slime glides onto its teammate\'s phone and is dr
     const startOn2 = await inner.frame();
     const target = rect2.x + 12; // ~90 mm in world x: clear of the inner slime at the middle of phone 2 (> 2R apart)
     const control = await inner.page.screenshot();
-    // a glide of (target - x0) mm: v = sqrt(2 F d); impulse = v; swipe speed for that power
+    // a glide of (target - x0) mm: v = sqrt(2 F d); impulse = v; swipe speed for that power (v2.2 mapping, from @mobop/sim)
     const d = target - before!.x;
-    const v = Math.sqrt(2 * 1100 * d);
-    const swipeSpeed = 100 + ((v - 160) / (480 - 160)) * 900;
+    const v = Math.sqrt(2 * GROUND_FRICTION * d);
+    expect(v, 'the needed glide speed is inside the impulse range').toBeGreaterThanOrEqual(IMPULSE_MIN);
+    expect(v).toBeLessThanOrEqual(IMPULSE_MAX);
+    const swipeSpeed = SWIPE_MIN_SPEED + ((v - IMPULSE_MIN) / (IMPULSE_MAX - IMPULSE_MIN)) * (SWIPE_MAX_SPEED - SWIPE_MIN_SPEED);
     await outer.swipe(swipeSpeed, 0);
 
     // wait until it has settled on the floor
@@ -297,7 +301,7 @@ test('T12: all phones agree on each slime\'s position at the same tick; a real t
           k++;
           const dir = team === 0 ? (k % 3 === 0 ? 1 : -1) : k % 3 === 0 ? -1 : 1;
           if (i === 1 && k % 4 === 0) await realSwipe(p, fingerPath(dir as 1 | -1, k % 8 === 0 ? 200 : 0).from, fingerPath(dir as 1 | -1, k % 8 === 0 ? 200 : 0).to, 60, 4);
-          else await p.swipe(dir * (300 + ((k * 197) % 900)), -((k * 313) % 1000));
+          else await p.swipe(dir * (100 + ((k * 67) % 400)), -((k * 97) % 330)); // speeds ~100..560 mm/s: power 0 .. 1
           await sleep(140 + ((k * 37) % 120));
         }
       }),

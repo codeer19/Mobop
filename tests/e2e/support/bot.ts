@@ -50,7 +50,7 @@ export const DEFAULT_BOT: BotOpts = {
   miss: 0,
   awayProb: 0,
   seed: 1,
-  swipeSpeed: 1100,
+  swipeSpeed: 380, // power ~0.71 (the old default 1100 mm/s was power 0.73 under the v2.1 range)
   lead: 0.12,
   forceDir: null,
   cooldownMs: 170,

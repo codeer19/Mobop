@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { makeCamera, screenToWorld, worldToScreen } from '../../src/game/camera.js';
 import {
   EARLY_SWIPE_MM,
+  EARLY_SWIPE_MS,
   LONG_DRAG_MS,
   MIN_GESTURE_MS,
   SWIPE_MIN_MM,
   SwipeTracker,
   earlyFlick,
   gestureToIntent,
+  swipeStartTime,
   type PointerSample,
 } from '../../src/game/gesture.js';
 
@@ -82,16 +84,48 @@ describe('swipe recognition (mm-based, no taps)', () => {
     }
   });
 
-  it('never divides by a near-zero duration: the minimum duration is 40 ms', () => {
+  it('never divides by a near-zero duration: the minimum duration is 25 ms', () => {
+    expect(MIN_GESTURE_MS).toBe(25);
     const g = gestureToIntent([{ x: 0, y: 0, t: 0 }, { x: 0, y: -100, t: 1 }], cam)!;
     expect(g.vy).toBeCloseTo(-10 / (MIN_GESTURE_MS / 1000)); // 10 mm / 40 ms
   });
 
-  it('is sent early once it has travelled 6 mm and lasted 40 ms', () => {
-    expect(earlyFlick(line(0, 0, 0, -(EARLY_SWIPE_MM * 10 - 1), 48), cam)).toBeNull();
-    expect(earlyFlick(line(0, 0, 0, -80, 32), cam)).toBeNull(); // far enough but too early to measure
-    const g = earlyFlick(line(0, 0, 0, -120, 48), cam)!;
-    expect(g.vy).toBeCloseTo(-12 / 0.048);
+  it('measures the whole swipe: no early send in its first 30 mm / 150 ms', () => {
+    expect(EARLY_SWIPE_MM).toBe(30);
+    expect(EARLY_SWIPE_MS).toBe(150);
+    // 6 mm in 40 ms (the old early send) and 29.9 mm in 100 ms: still being measured
+    expect(earlyFlick(line(0, 0, 0, -60, 40), cam)).toBeNull();
+    expect(earlyFlick(line(0, 0, 0, -299, 100), cam)).toBeNull();
+    // 30 mm travelled: sent, at the average speed so far
+    const far = earlyFlick(line(0, 0, 0, -300, 96), cam)!;
+    expect(far.vy).toBeCloseTo(-30 / 0.096);
+    // a slow swipe: sent 150 ms after it travelled 4 mm (bounded latency)
+    const slow = line(0, 0, 0, -200, 400); // 5 mm per 100 ms; 4 mm reached at t = 80 ms
+    const at = (ms: number) => slow.filter((s) => s.t <= ms);
+    expect(swipeStartTime(slow, cam)).toBeCloseTo(80, 0);
+    expect(earlyFlick(at(220), cam)).toBeNull();
+    const g = earlyFlick(at(240), cam)!;
+    expect(g.vy).toBeCloseTo(-50, 0); // 12 mm / 0.24 s
+  });
+
+  it('direction and speed are the average from touchdown, not the slow start of the finger', () => {
+    // minimum-jerk finger: slow start, fast middle, slow end; 30 mm in 80 ms at 30 deg
+    const L = 30;
+    const T = 80;
+    const a = Math.PI / 6;
+    const pts: PointerSample[] = [];
+    for (let t = 0; t <= T; t += 1000 / 120) {
+      const k = t / T;
+      const s = L * (10 * k ** 3 - 15 * k ** 4 + 6 * k ** 5) * 10;
+      pts.push({ x: Math.cos(a) * s, y: -Math.sin(a) * s, t });
+    }
+    pts.push({ x: Math.cos(a) * L * 10, y: -Math.sin(a) * L * 10, t: T });
+    const tr = new SwipeTracker();
+    tr.down(pts[0]!);
+    for (const p of pts.slice(1, -1)) expect(tr.move(p, cam)).toBeNull();
+    const g = tr.up(pts[pts.length - 1]!, cam)!;
+    expect(Math.hypot(g.vx, g.vy)).toBeCloseTo(L / (T / 1000), 0); // 375 mm/s
+    expect((Math.atan2(-g.vy, g.vx) * 180) / Math.PI).toBeCloseTo(30, 6);
   });
 
   it('a long slow drag (> 600 ms) uses only the last 150 ms of motion', () => {
@@ -107,7 +141,7 @@ describe('swipe recognition (mm-based, no taps)', () => {
 
   it('SwipeTracker sends one swipe per touch: early on move, or on release', () => {
     const tr = new SwipeTracker();
-    const pts = line(0, 0, 0, -200, 160);
+    const pts = line(0, 0, 0, -400, 160); // 40 mm: sent early at 30 mm
     tr.down(pts[0]!);
     const sent = pts.slice(1).map((p) => tr.move(p, cam)).filter((g) => g !== null);
     expect(sent).toHaveLength(1);
@@ -120,6 +154,11 @@ describe('swipe recognition (mm-based, no taps)', () => {
     tr.down({ x: 0, y: 0, t: 2000 });
     expect(tr.move({ x: 50, y: 0, t: 2016 }, cam)).toBeNull();
     const g = tr.up({ x: 90, y: 0, t: 2030 }, cam)!;
-    expect(g.vx).toBeCloseTo(9 / 0.04);
+    expect(g.vx).toBeCloseTo(9 / 0.03);
+    // a 20 mm / 150 ms swipe: not sent on any move, sent on release at its average speed
+    const gentle = line(0, 0, 200, 0, 150, 3000);
+    tr.down(gentle[0]!);
+    for (const p of gentle.slice(1, -1)) expect(tr.move(p, cam)).toBeNull();
+    expect(tr.up(gentle[gentle.length - 1]!, cam)!.vx).toBeCloseTo(20 / 0.15);
   });
 });

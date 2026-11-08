@@ -69,8 +69,9 @@ export interface SwipeResult {
  * The swipe impulse rules (gameplay-rules.md "Control: swipe"), shared with the client's prediction.
  * Mutates `p`; returns null (and leaves `p` untouched) for a zero or non-finite swipe.
  * Δ = impulseSpeed(power) along the swipe direction, ADDED to the current momentum:
- * - on the ground: vx += Δx. A swipe more than JUMP_MIN_ANGLE above horizontal also jumps:
- *   vy = -jumpSpeed(Δ up part) (the slime leaves the floor). Downward parts are ignored.
+ * - on the ground, a swipe more than JUMP_MIN_ANGLE above horizontal LAUNCHES the slime along the swipe
+ *   direction: launch = Δ (scaled down as a whole if its upward part exceeds PLAYER_JUMP_MAX_SPEED),
+ *   vx += launch x, vy = -jumpSpeed(launch up). Flatter swipes slide: vx += Δx. Downward parts are ignored.
  * - in the air: vx += AIR_STEER Δx (steer); a downward part dives (vy += AIR_DIVE Δy); an upward part
  *   (above JUMP_MIN_ANGLE) boosts once per airtime: vy = min(vy, -AIR_BOOST_FACTOR jumpSpeed(up)).
  * Then |vx| <= PLAYER_MAX_VX, upward speed <= PLAYER_JUMP_MAX_SPEED and |v| <= PLAYER_MAX_SPEED.
@@ -82,11 +83,15 @@ export function applySwipe(p: SwipeBody, vx: number, vy: number): SwipeResult | 
   const imp = impulseSpeed(power);
   const steep = -dir.y > Math.sin(JUMP_MIN_ANGLE);
   if (p.onGround) {
-    p.vx += dir.x * imp;
     if (steep) {
-      p.vy = -jumpSpeed(-dir.y * imp);
+      const up = -dir.y * imp;
+      const k = up > PLAYER_JUMP_MAX_SPEED ? PLAYER_JUMP_MAX_SPEED / up : 1;
+      p.vx += dir.x * imp * k;
+      p.vy = -jumpSpeed(up * k);
       p.onGround = false;
       p.airBoostsLeft = AIR_BOOSTS;
+    } else {
+      p.vx += dir.x * imp;
     }
   } else {
     p.vx += dir.x * imp * AIR_STEER;

@@ -237,11 +237,16 @@ export function brainDecide(K: BrainK, inp: BrainIn): Decision {
     const uy = wy / len;
     const steep = -uy > Math.sin(K.jumpAngle);
     if (s.onGround) {
-      s.vx += ux * imp;
       if (steep) {
-        s.vy = -clamp(-uy * imp, K.jumpMin, K.jumpMax);
+        // v2.2: launch ALONG the swipe direction; the whole impulse vector is scaled down if its upward part exceeds the cap
+        const up = -uy * imp;
+        const k = up > K.jumpMax ? K.jumpMax / up : 1;
+        s.vx += ux * imp * k;
+        s.vy = -clamp(up * k, K.jumpMin, K.jumpMax);
         s.onGround = false;
         s.boosts = 1;
+      } else {
+        s.vx += ux * imp;
       }
     } else {
       s.vx += ux * imp * K.steer;
@@ -297,7 +302,8 @@ export function brainDecide(K: BrainK, inp: BrainIn): Decision {
 
   // ---- hit candidates ----
   let best: { vx: number; vy: number; tc: number; score: number } | null = null;
-  const speeds = [inp.swipeSpeed, 600, 1000, 350];
+  // swipe speeds span the sim's power range (SWIPE_MIN_SPEED..SWIPE_MAX_SPEED = 80..500 mm/s)
+  const speeds = [inp.swipeSpeed, 250, 400, 150];
   for (let deg = 5; deg <= 175; deg += 5) {
     const a = (deg * Math.PI) / 180;
     // team frame: deg 0 = toward the net, 90 = straight up, 180 = away from the net

@@ -97,7 +97,8 @@ describe('SlimePredictor blending', () => {
     const pr = new SlimePredictor(court, rect);
     const s0 = standing();
     pr.update(0, s0, 100);
-    expect(pr.input({ vx: 1200, vy: 0 }, 0, 'rally', false)).toBe(true);
+    // a 200 mm/s swipe (impulse ~300 mm/s): it does not reach the net wall within 50 ms on this 1v1 court
+    expect(pr.input({ vx: 200, vy: 0 }, 0, 'rally', false)).toBe(true);
     const d = pr.update(50, s0, 103);
     expect(d.x).toBeGreaterThan(s0.x + 5);
     expect(d.vx).toBeGreaterThan(0);

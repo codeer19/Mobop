@@ -64,8 +64,9 @@ test('e1: hook swipes: the ball leaves in the swipe direction, and a faster swip
   try {
     for (const p of phones) p.recordSnaps = true;
     const ids = await Promise.all(phones.map((p) => p.playerId()));
-    // Hit swipes at a fixed direction (about 19 deg above horizontal, toward the net), cycling through speeds 200 .. 1500 mm/s.
-    const speeds = [200, 1500, 200, 1100, 200, 500, 200, 1500, 350, 900];
+    // Hit swipes at a fixed direction (about 19 deg above horizontal, toward the net), cycling through speeds 90 .. 500 mm/s
+    // (SWIPE_MIN_SPEED..SWIPE_MAX_SPEED = 80..500 is power 0..1: slow < 185 mm/s, fast > 395 mm/s).
+    const speeds = [100, 500, 100, 420, 100, 250, 100, 500, 150, 400];
     for (const p of phones) await startBot(p, { forceDir: { x: 0.94, y: -0.34 }, swipeSpeed: speeds[0]!, miss: 0 });
     await waitFrame(phones[0]!, (f) => f.phase === 'rally', 15_000);
     // The speed moves on after every serve AND every hit: v2.1 rallies can run for minutes, so cycling on serves only
@@ -129,6 +130,7 @@ test('e2: real CDP touch swipes hit the ball in the swipe direction (slow and fa
     await waitFrame(phones[0]!, (f) => f.phase === 'rally', 15_000);
     const t0 = Date.now();
     let k = 0;
+    const sendDelay = { fast: 0.28, slow: 0.33 };
     const realHits = (): Row[] => rows(phones, ids).filter((r) => r.sent !== null && attempts.some((a) => a.phone.label === r.phone && a.vx !== null && Math.abs(r.sent!.vx - a.vx) < 1e-6));
     while (Date.now() - t0 < 140_000) {
       const doneSlow = realHits().filter((r) => !r.contaminated && r.power < 0.4).length;
@@ -139,14 +141,30 @@ test('e2: real CDP touch swipes hit the ball in the swipe direction (slow and fa
         if (!f || !me || f.phase !== 'rally' || f.paused) continue;
         const eta = contactEta(court, me, f.ball);
         if (!eta) continue;
-        const tEff = eta.t - 0.12;
-        if (tEff > 0.3 || tEff < 0.04) continue;
+        // v2.2: the swipe is sent when the finger lifts (or after 150 ms / 30 mm), so it leaves `sendDelay[mode]` s after touchStart
+        // (measured from the previous attempts); the 0.35 s swing must still be open when the ball arrives.
+        // Slow = a short swipe (half the travel); fast = a long one. Both about 25 mm / 12 mm of finger travel at the same angle.
+        const fits = (m: 'slow' | 'fast'): boolean => {
+          const tEff = eta.t - 0.12 - sendDelay[m];
+          return tEff <= 0.25 && tEff >= 0.02;
+        };
+        const preferred: 'slow' | 'fast' = k % 2 === 0 ? 'fast' : 'slow';
+        const other: 'slow' | 'fast' = preferred === 'fast' ? 'slow' : 'fast';
+        const mode = fits(preferred) ? preferred : fits(other) ? other : null;
+        if (!mode) continue;
         if (attempts.length && Date.now() - attempts.at(-1)!.at < 1800) continue;
+        k++;
         const dir = court.rects.find((r) => r.playerId === ids[phones.indexOf(p)])!.team === 0 ? 1 : -1;
-        const mode: 'slow' | 'fast' = k++ % 2 === 0 ? 'fast' : 'slow';
         const sentBefore = p.sent.length;
-        const s = await realSwipe(p, { x: 195 - dir * 70, y: 700 }, { x: 195 + dir * 70, y: 640 }, mode === 'fast' ? 40 : 240, 6);
+        const sc = mode === 'fast' ? 2 : 0.5; // fast: 50 mm of finger travel, slow: 12 mm
+        const s = await realSwipe(p, { x: 195 - dir * 70 * sc, y: 670 + 30 * sc }, { x: 195 + dir * 70 * sc, y: 670 - 30 * sc }, mode === 'fast' ? 40 : 140, 6);
+        // the page may send the swipe a moment after the last touch event was acknowledged: wait for it
+        for (let w = 0; w < 40 && !p.sent.slice(sentBefore).some((x) => x.event === 'input:flick'); w++) await sleep(25);
         const flick = p.sent.slice(sentBefore).find((x) => x.event === 'input:flick');
+        if (flick) {
+          const d = (flick.t - s.startedAt) / 1000;
+          sendDelay[mode] = sendDelay[mode] * 0.6 + d * 0.4;
+        }
         attempts.push({ phone: p, mode, at: s.startedAt, vx: flick ? (flick.payload as { vx: number }).vx : null });
       }
       await sleep(30);

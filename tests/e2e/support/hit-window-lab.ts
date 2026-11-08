@@ -93,7 +93,7 @@ function windowMs(dx: number, angle: number, speed: number): { lo: number; hi: n
 console.log(`court: floorY ${court.floorY.toFixed(1)}, netTopY ${court.netTopY.toFixed(1)}, netX ${court.netX}, slime x0 ${court.rects[0]!.x + 35}, R ${PLAYER_RADIUS_MM}`);
 console.log('angle = degrees above horizontal toward the net; columns: dx of the ball (mm, + toward net) -> [hit-window width ms | share of those hits that clear the net]');
 const dxs = [-24, -16, -8, 0, 8, 16, 24];
-for (const speed of [500, 800, 1100]) {
+for (const speed of [200, 350, 500]) {
   for (const angle of [90, 75, 60, 45]) {
     const row = dxs.map((dx) => {
       const w = windowMs(dx, angle, speed);

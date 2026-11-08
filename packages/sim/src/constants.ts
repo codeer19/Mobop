@@ -63,17 +63,27 @@ export const PLAYER_RADIUS_MM = 8;
  * (~100 mm above the floor) stays below the top edge of a 150 mm screen.
  */
 export const PLAYER_GRAVITY = 1100;
-/** Ground friction: constant deceleration of a slime's horizontal speed on the floor (mm/s^2). A push glides, then settles. */
-export const GROUND_FRICTION = 1100;
+/**
+ * Ground friction: constant deceleration of a slime's horizontal speed on the floor (mm/s^2). A push
+ * glides v^2 / 2F, then settles after v / F: a gentle swipe ~40 mm, a brisk one ~130 mm in ~0.6 s.
+ */
+export const GROUND_FRICTION = 750;
 /** Fraction of slime velocity lost per second in the air (light). */
 export const PLAYER_AIR_DRAG = 0.15;
 /** Size of a swipe's impulse (velocity change, mm/s) at swipe power 0 and 1. */
-export const IMPULSE_MIN = 160;
-export const IMPULSE_MAX = 480;
-/** A ground swipe jumps only when it points more than this far above horizontal (radians, ~20 deg). */
-export const JUMP_MIN_ANGLE = (20 * Math.PI) / 180;
-/** Upward launch speed of a ground jump: at least this (a weak upward swipe still hops), at most PLAYER_JUMP_MAX_SPEED. */
-export const PLAYER_JUMP_MIN_SPEED = 200;
+export const IMPULSE_MIN = 200;
+export const IMPULSE_MAX = 560;
+/**
+ * A ground swipe launches the slime along the swipe direction when it points more than this far above
+ * horizontal (radians, 10 deg); flatter swipes slide along the floor.
+ */
+export const JUMP_MIN_ANGLE = (10 * Math.PI) / 180;
+/**
+ * Upward launch speed of a ground jump = the upward part of the impulse, at least PLAYER_JUMP_MIN_SPEED
+ * (0: fully proportional, no fixed minimum hop) and at most PLAYER_JUMP_MAX_SPEED (a launch above the cap
+ * is scaled down as a whole, so its direction is kept).
+ */
+export const PLAYER_JUMP_MIN_SPEED = 0;
 export const PLAYER_JUMP_MAX_SPEED = 480;
 /** Fraction of the impulse used for sideways steering in the air. */
 export const AIR_STEER = 0.75;
@@ -83,16 +93,17 @@ export const AIR_DIVE = 1;
 export const AIR_BOOSTS = 1;
 export const AIR_BOOST_FACTOR = 0.6;
 /** Slime speed caps (mm/s): horizontal, and overall (the whole vector is scaled, direction kept). */
-export const PLAYER_MAX_VX = 420;
+export const PLAYER_MAX_VX = 520;
 export const PLAYER_MAX_SPEED = 600;
 
 // ---------------------------------------------------------------- swipe input
 /**
- * Swipe speeds (mm/s) mapped to power 0 and 1; slower/faster swipes clamp. Client swipe velocity is
- * displacement / max(duration, 40 ms), so a brisk phone flick of 20-40 mm in 40-60 ms lands near the top.
+ * Swipe speeds (mm/s) mapped to power 0 and 1; slower/faster swipes clamp. The client measures the
+ * average finger speed of the whole swipe (displacement from touchdown / elapsed, at least 25 ms):
+ * a gentle 20 mm / 150 ms swipe is ~130 mm/s (power ~0.15), a brisk 30 mm / 80 ms one ~375 mm/s (~0.7).
  */
-export const SWIPE_MIN_SPEED = 100;
-export const SWIPE_MAX_SPEED = 1000;
+export const SWIPE_MIN_SPEED = 80;
+export const SWIPE_MAX_SPEED = 500;
 /** Shortest swipe the client recognises (mm of screen travel). Taps are not inputs. */
 export const SWIPE_MIN_TRAVEL_MM = 4;
 /** A swipe's swing can hit the ball for this many ticks (0.35 s). One hit per swing. */

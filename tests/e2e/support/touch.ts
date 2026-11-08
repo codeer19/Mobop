@@ -17,12 +17,18 @@ export async function realSwipe(phone: Phone, from: { x: number; y: number }, to
   const cdp = await phone.cdp();
   const startedAt = Date.now();
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from.x, y: from.y }] });
+  // Pacing: the moves and the touchEnd are SCHEDULED against one clock and are not awaited one by one. Awaiting each
+  // dispatchTouchEvent (the old way) waits for the page to acknowledge it; in headless software rendering that takes one
+  // frame (50-90 ms), so a "100 ms" swipe took 500-1000 ms on the page and arrived as a 30 mm/s crawl.
+  const t0 = Date.now();
+  const sends: Promise<unknown>[] = [];
   for (let i = 1; i <= steps; i++) {
-    await sleep(durationMs / steps);
     const k = i / steps;
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k }] });
+    await sleep(Math.max(0, t0 + (durationMs * i) / steps - Date.now()));
+    sends.push(cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k }] }));
   }
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  sends.push(cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }));
+  await Promise.all(sends);
   return { startedAt, endedAt: Date.now() };
 }
 

@@ -36,3 +36,31 @@ Date: 2026-11-07. Status: accepted (user brief "SLIME MOVEMENT & PHYSICS OVERHAU
 - Hits need the ball in front of the slime (QA lab: a 450 to 600 ms window when the ball is 8 to 16 mm ahead, almost none when it is behind). This is sensitive to swipe angle error.
 - Full-power hits often reach the far wall.
 - Teammates currently pass through each other.
+
+## v2.2 amendment (same day, after the user's real-phone test)
+User: "I swipe on it, it just jumps, nothing else." Cause, from `apps/client/scripts/swipe-lab.ts`, which feeds human-like finger swipes through the real gesture and sim code:
+- The client sent each swipe after its first 6 mm and 40 ms, while the finger was still speeding up. Every human swipe therefore arrived at power 0.02–0.3.
+- At that power a flat swipe slid only 12–25 mm.
+- Any swipe more than 20° above horizontal gave the same fixed 17 mm hop, from `PLAYER_JUMP_MIN_SPEED` 200.
+
+Changes:
+- **Gesture:** the whole swipe is measured. It is sent when the finger lifts, or earlier at 30 mm of travel, or 150 ms after it travelled 4 mm. Speed is the finger's average.
+- **Ground launch:** a swipe more than 10° above horizontal launches the slime along the swipe direction, with launch velocity equal to the impulse vector. There is no fixed minimum hop.
+
+| Constant | v2.1 | v2.2 |
+|---|---|---|
+| SWIPE_MIN / MAX_SPEED | 100 / 1000 | 80 / 500 |
+| IMPULSE_MIN / MAX | 160 / 480 | 200 / 560 |
+| GROUND_FRICTION | 1100 | 750 |
+| JUMP_MIN_ANGLE | 20° | 10° |
+| PLAYER_JUMP_MIN_SPEED | 200 | 0 |
+| PLAYER_MAX_VX | 420 | 520 |
+
+Lab results for a brisk 30 mm / 80 ms swipe:
+- Flat: slides 136 mm (v2.1: 31 mm).
+- 45°: launches at exactly 45° (v2.1: 47°, then a 17 mm hop).
+- Straight up: jumps 89 mm.
+
+In the e2e real-touch test (spec 15), the server's launch angle equalled the finger angle in every trial.
+
+Open question for real phones: in 1v1 the slime can travel only about 50 mm between the walls, so an ordinary swipe already crosses the whole half court.

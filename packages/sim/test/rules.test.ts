@@ -216,11 +216,11 @@ describe('control: swipe impulses', () => {
       const q = run(step(still(), [swipe('p0', v, 0)]).state, 90).state;
       return player(q, 'p0').x - 35;
     };
-    expect(glide(150)).toBeLessThan(glide(500));
-    expect(glide(500)).toBeLessThan(glide(1000));
+    expect(glide(100)).toBeLessThan(glide(160));
+    expect(glide(160)).toBeLessThan(glide(220));
   });
 
-  it('on the ground: downward parts are ignored and shallow swipes (under ~20 deg) do not jump', () => {
+  it('on the ground: downward parts are ignored and near-horizontal swipes (under ~10 deg) slide, not jump', () => {
     const below = step(still(), [swipe('p1', 600, 600)]).state;
     expect(player(below, 'p1').onGround).toBe(true);
     expect(player(below, 'p1').vy).toBe(0);
@@ -233,11 +233,11 @@ describe('control: swipe impulses', () => {
       const r = (deg * Math.PI) / 180;
       return player(step(still(), [swipe('p1', Math.cos(r) * 800, -Math.sin(r) * 800)]).state, 'p1');
     };
-    expect(a(15).onGround).toBe(true);
-    expect(a(15).vy).toBe(0);
-    expect(a(25).onGround).toBe(false);
-    expect(a(25).vy).toBeLessThan(0);
-    expect(JUMP_MIN_ANGLE).toBeCloseTo((20 * Math.PI) / 180, 9);
+    expect(a(8).onGround).toBe(true);
+    expect(a(8).vy).toBe(0);
+    expect(a(12).onGround).toBe(false);
+    expect(a(12).vy).toBeLessThan(0);
+    expect(JUMP_MIN_ANGLE).toBeCloseTo((10 * Math.PI) / 180, 9);
   });
 
   it('T2: a strong upward swipe launches; airtime 0.8-1.0 s and the apex stays on the screen (y >= R)', () => {
@@ -257,12 +257,40 @@ describe('control: swipe impulses', () => {
     expect(player(s, 'p1').x).toBe(113);
   });
 
-  it('a weak upward swipe gives a small hop', () => {
-    const r0 = step(still(), [swipe('p1', 0, -150)]);
+  it('a weak upward swipe gives a small hop: the launch is proportional, with no fixed minimum hop', () => {
+    expect(PLAYER_JUMP_MIN_SPEED).toBeLessThanOrEqual(100);
+    const r0 = step(still(), [swipe('p1', 0, -100)]);
     const s = r0.state;
-    expect(dashOf(r0.events).vy).toBeCloseTo(-PLAYER_JUMP_MIN_SPEED, 6);
+    expect(dashOf(r0.events).vy).toBeCloseTo(-impulseSpeed(swipePower(100)), 6);
     const r = runUntil(s, (q) => player(q, 'p1').onGround, 200);
     expect(r.ticks * DT).toBeLessThan(0.45);
+    expect(player(s, 'p1').vx).toBe(0);
+  });
+
+  it('a stronger upward swipe always jumps higher (until the cap)', () => {
+    const apex = (v: number) => {
+      let s = step(still(), [swipe('p1', 0, -v)]).state;
+      let minY = Infinity;
+      for (let t = 0; t < 90; t++) {
+        minY = Math.min(minY, player(s, 'p1').y);
+        s = step(s, []).state;
+      }
+      return GROUND_Y - minY;
+    };
+    const hs = [90, 130, 200, 300, 400].map(apex);
+    for (let i = 1; i < hs.length; i++) expect(hs[i]!).toBeGreaterThan(hs[i - 1]!);
+  });
+
+  it('a ground launch follows the swipe direction (shallow ones too); the vertical cap keeps the direction', () => {
+    for (const deg of [12, 15, 30, 45, 60, 75, 90, 105, 150, 168]) {
+      for (const v of [100, 250, SWIPE_MAX_SPEED, 1e5]) {
+        const a = (deg * Math.PI) / 180;
+        const p = dashOf(step(still(), [swipe('p1', Math.cos(a) * v, -Math.sin(a) * v)]).events);
+        const got = (Math.atan2(-p.vy, p.vx) * 180) / Math.PI;
+        expect(Math.abs(got - deg)).toBeLessThan(5);
+        expect(-p.vy).toBeLessThanOrEqual(PLAYER_JUMP_MAX_SPEED + 1e-9);
+      }
+    }
   });
 
   it('T3: a diagonal swipe gives a matching diagonal launch', () => {
@@ -338,15 +366,15 @@ describe('control: swipe impulses', () => {
   });
 
   it('impulses add to momentum: two equal swipes are faster than one, up to the cap', () => {
-    const one = step(still(), [swipe('p1', 300, 0)]).state;
+    const one = step(still(), [swipe('p1', 100, 0)]).state;
     const v1 = player(one, 'p1').vx;
-    const two = step(run(one, SWIPE_COOLDOWN_TICKS - 1).state, [swipe('p1', 300, 0)]).state;
+    const two = step(run(one, SWIPE_COOLDOWN_TICKS - 1).state, [swipe('p1', 100, 0)]).state;
     expect(player(two, 'p1').vx).toBeGreaterThan(v1 * 1.5);
     let s = still();
     for (let i = 0; i < 6; i++) s = step(run(s, SWIPE_COOLDOWN_TICKS - 1).state, [swipe('p1', SWIPE_MAX_SPEED, 0)]).state;
     expect(player(s, 'p1').vx).toBeLessThanOrEqual(PLAYER_MAX_VX);
     // an opposite swipe brakes instead of replacing the velocity
-    const brake = step(run(one, SWIPE_COOLDOWN_TICKS - 1).state, [swipe('p1', -300, 0)]).state;
+    const brake = step(run(one, SWIPE_COOLDOWN_TICKS - 1).state, [swipe('p1', -100, 0)]).state;
     expect(Math.abs(player(brake, 'p1').vx)).toBeLessThan(v1);
   });
 
@@ -445,15 +473,15 @@ describe('swing hits', () => {
   });
 
   it('the slime velocity is carried into the hit: a moving slime hits harder than a still one (capped)', () => {
-    const still0 = -step(contactSetup(-1, 0), [swipe('p1', -400, 0)]).state.ball.vx;
-    const moving = -step(withPlayer(contactSetup(-1, 0), 'p1', { vx: -300 }), [swipe('p1', -400, 0)]).state.ball.vx;
+    const still0 = -step(contactSetup(-1, 0), [swipe('p1', -150, 0)]).state.ball.vx;
+    const moving = -step(withPlayer(contactSetup(-1, 0), 'p1', { vx: -300 }), [swipe('p1', -150, 0)]).state.ball.vx;
     expect(moving).toBeGreaterThan(still0 + 0.5 * HIT_CARRY * 300);
     const fast = step(withPlayer(contactSetup(-1, 0), 'p1', { vx: -PLAYER_MAX_VX }), [swipe('p1', -1e6, 0)]).state.ball;
     expect(Math.hypot(fast.vx, fast.vy)).toBeLessThanOrEqual(MAX_SPEED + 8);
   });
 
   it('hit speed rises from a gentle minimum to a capped maximum with swipe power', () => {
-    const speeds = [50, 250, 400, 550, 700, 1000, 5000, 1e6].map((v) => {
+    const speeds = [50, 120, 180, 240, 300, 600, 5000, 1e6].map((v) => {
       const r = step(contactSetup(-1, 0), [swipe('p1', -v, 0)]);
       const hit = r.events.find((e) => e.type === 'hit');
       expect(hit && hit.type === 'hit' ? hit.power : -1).toBeCloseTo(swipePower(v), 12);

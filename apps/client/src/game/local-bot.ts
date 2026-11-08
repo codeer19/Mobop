@@ -28,8 +28,8 @@ import {
 export const BOT_THINK_TICKS = 6;
 /** Swipe up-and-toward-the-net once the ball centre is this close to the slime centre (mm). */
 export const BOT_HIT_RANGE_MM = PLAYER_RADIUS_MM + BALL_RADIUS_MM + 16;
-/** The hit swipe (mm/s, before swipePower): x toward the net, y up. */
-export const BOT_HIT_SWIPE = { x: 300, y: -700 } as const;
+/** The hit swipe (mm/s, before swipePower; ~381 mm/s = power ~0.7, a brisk human swipe): x toward the net, y up. */
+export const BOT_HIT_SWIPE = { x: 150, y: -350 } as const;
 /** Stand this far behind the ball (away from the net) so the hit sends it netward (mm). */
 export const BOT_BEHIND_MM = 3;
 /** No push when already this close to the target x (mm)... */
