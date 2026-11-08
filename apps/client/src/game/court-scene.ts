@@ -1,20 +1,20 @@
 import Phaser from 'phaser';
-import { BALL_RADIUS_MM, type Court, type CourtRect, type SimEvent, type Team } from '@mobop/sim';
+import { BALL_RADIUS_MM, PLAYER_RADIUS_MM, type Court, type CourtRect, type SimEvent, type Team } from '@mobop/sim';
 import type { GameStateSource, RenderFrame, RenderPlayer, TimedEvent } from '../net/contract.js';
 import { ASSETS, type AvatarId } from '../assets/manifest.js';
 import { HUD_HEIGHT } from '../ui/tokens.js';
 import { BallActor, preloadBall } from './ball-actor.js';
 import { hitBurstScale } from './ball-view.js';
-import { makeCamera, screenToWorld, type Camera } from './camera.js';
+import { makeCamera, type Camera } from './camera.js';
 import { artPlacement, courtArtIndex, netEdge } from './court-art.js';
 import { PCOLOR, teamColors } from './colors.js';
 import { reportDrawnLocal, setSceneSwipeHandler } from './debug-hook.js';
-import { earlyFlick, gestureToIntent, type GestureIntent, type PointerSample } from './gesture.js';
+import { SwipeTracker, type GestureIntent, type PointerSample } from './gesture.js';
 import { hapticLight } from './haptics.js';
 import { sfx } from './sfx.js';
-import { SlimeActor, preloadSlimes, type SlimeBody } from './slime-actor.js';
+import { SLIME_TEX, SlimeActor, preloadSlimes, type SlimeBody } from './slime-actor.js';
 import { SlimePredictor } from './slime-prediction.js';
-import { resultPose, slimeVisible } from './slime-view.js';
+import { offscreenMarker, resultPose, slimeVisible } from './slime-view.js';
 
 export interface CourtSceneOptions {
   source: GameStateSource;
@@ -32,10 +32,16 @@ const EVENT_MAX_HOLD_MS = 400;
 const FX_FPS = 22;
 /** FX sizes are authored in mm for a 9 mm ball. */
 const FX_SCALE = R / 9;
-/** Touch ripple: outer diameter in CSS px, ring width, fade time. */
-const RIPPLE_DIAMETER_PX = 40;
-const RIPPLE_RING_PX = 6;
-const RIPPLE_MS = 300;
+/** Swipe ripple (only for recognised swipes, at the swipe start): outer diameter in CSS px, ring width, fade time. */
+const RIPPLE_DIAMETER_PX = 30;
+const RIPPLE_RING_PX = 4;
+const RIPPLE_MS = 240;
+const RIPPLE_ALPHA = 0.7;
+/** Own-slime edge marker: margin from the screen edge and arrow size (CSS px). */
+const EDGE_MARGIN_PX = 24;
+const EDGE_ARROW_PX = 14;
+/** Size of the avatar face next to the edge arrow (mm, half its body width). */
+const EDGE_FACE_RADIUS_MM = 3;
 const FALLBACK_AVATARS: readonly AvatarId[] = ['pip', 'splash', 'jam', 'zest'];
 
 const TEX = {
@@ -47,13 +53,6 @@ const TEX = {
   sparkle: 'sparkle',
 } as const;
 
-interface DownState {
-  p: PointerSample;
-  /** World mm of the pointerdown. */
-  world: { x: number; y: number };
-  sent: boolean;
-}
-
 interface QueuedEvent {
   e: TimedEvent;
   at: number;
@@ -61,8 +60,8 @@ interface QueuedEvent {
 
 /**
  * Renders this phone's slice of the shared court: the volleyball and every slime inside this camera.
- * Contains no rules: everything comes from the GameStateSource; touches are forwarded as flick / tap
- * intents. The local slime is predicted cosmetically (SlimePredictor) and corrected toward the server.
+ * Contains no rules: everything comes from the GameStateSource; real swipes are forwarded as flick
+ * intents (taps send nothing). The local slime is predicted cosmetically (SlimePredictor) and corrected toward the server.
  */
 export class CourtScene extends Phaser.Scene {
   private readonly opts: CourtSceneOptions;
@@ -76,7 +75,10 @@ export class CourtScene extends Phaser.Scene {
   private predictor: SlimePredictor | null = null;
   /** Scorer of the last released point (victory / sad poses during the pause); cleared on serve. */
   private lastScorer: Team | null = null;
-  private down: DownState | null = null;
+  private readonly swipes = new SwipeTracker();
+  /** Arrow + avatar at the screen edge while your own slime is on a teammate's phone. */
+  private edgeMarker: Phaser.GameObjects.Container | null = null;
+  private edgeArrow: Phaser.GameObjects.Graphics | null = null;
 
   constructor(opts: CourtSceneOptions) {
     super({ key: 'court' });
@@ -221,15 +223,21 @@ export class CourtScene extends Phaser.Scene {
       const actor = this.actorFor(p);
       let body: SlimeBody = p;
       let landAt: number | undefined;
+      let landSpeed: number | undefined;
       if (p.id === me && this.predictor) {
         body = this.predictor.update(now, p, f.tick);
         landAt = this.predictor.lastLandMs();
+        landSpeed = this.predictor.lastLandSpeed();
       }
-      if (p.id === me) reportDrawnLocal({ x: body.x, y: body.y });
+      if (p.id === me) {
+        reportDrawnLocal({ x: body.x, y: body.y });
+        this.drawEdgeMarker(body, css);
+      }
+      // any slime inside this camera is drawn: teammates may visit each other's phones
       const visible = !this.cam || slimeVisible(body.x, body.y, this.cam);
       actor.setVisible(visible);
       if (!visible) continue;
-      actor.update(body, court.floorY, now, resultPose(f.phase, p.team, this.lastScorer, f.winner), css, landAt);
+      actor.update(body, court.floorY, now, resultPose(f.phase, p.team, this.lastScorer, f.winner), css, landAt, landSpeed);
     }
     for (const [id, a] of this.slimes) {
       if (!seen.has(id)) {
@@ -237,6 +245,46 @@ export class CourtScene extends Phaser.Scene {
         this.slimes.delete(id);
       }
     }
+  }
+
+  /**
+   * Your slime is on a teammate's phone: a cream arrow (ink outline, the ball marker's style) at the
+   * screen edge on that side, at the slime's height, with your avatar's face next to it.
+   */
+  private drawEdgeMarker(body: SlimeBody, css: number): void {
+    const cam = this.cam;
+    const rect = this.rect;
+    if (!cam || !rect) return;
+    const top = cam.viewY + (HUD_HEIGHT + 30) * css;
+    const m = offscreenMarker(body.x, body.y, cam, top, (this.court?.floorY ?? cam.viewY + cam.viewH) - 10 * css);
+    if (!m) {
+      this.edgeMarker?.setVisible(false);
+      return;
+    }
+    if (!this.edgeMarker || !this.edgeArrow) {
+      const me = this.opts.source.localPlayerId();
+      const avatar = this.avatarFor(me ?? '');
+      const sheet = ASSETS.characters.sheets[avatar];
+      this.edgeArrow = this.add.graphics();
+      const face = this.add.sprite(0, 0, SLIME_TEX.sheet(avatar), sheet.frames.idle[0] ?? 0).setOrigin(0.5, 0.6);
+      face.setScale((2 * EDGE_FACE_RADIUS_MM) / sheet.bodyWidth);
+      face.setName('face');
+      this.edgeMarker = this.add.container(0, 0, [this.edgeArrow, face]).setDepth(8);
+    }
+    const a = EDGE_ARROW_PX * css;
+    const x = m.side < 0 ? rect.x + EDGE_MARGIN_PX * css : rect.x + rect.w - EDGE_MARGIN_PX * css;
+    this.edgeMarker.setVisible(true).setPosition(x, m.y);
+    const g = this.edgeArrow;
+    g.clear();
+    g.lineStyle(3 * css, PCOLOR.ink, 1);
+    g.fillStyle(PCOLOR.cream50, 1);
+    // arrow tip points at the edge the slime is beyond; the face sits inward of it
+    const tip = m.side * (a * 1.1);
+    g.fillTriangle(tip, 0, tip - m.side * a, -a, tip - m.side * a, a);
+    g.strokeTriangle(tip, 0, tip - m.side * a, -a, tip - m.side * a, a);
+    const face = this.edgeMarker.getByName('face') as Phaser.GameObjects.Sprite | null;
+    // cells face right: mirror the face so it looks toward the arrow
+    face?.setPosition(-m.side * (a * 0.2 + EDGE_FACE_RADIUS_MM * 1.3), 0).setScale(Math.abs(face.scaleX) * m.side, face.scaleY);
   }
 
   // ---------------------------------------------------------------- events + FX
@@ -275,8 +323,8 @@ export class CourtScene extends Phaser.Scene {
       }
       case 'land':
         if (e.playerId !== me) this.slimes.get(e.playerId)?.onLand(now);
-        this.puff(e.x - 9, court.floorY - 0.5, 0.7);
-        this.puff(e.x + 9, court.floorY - 0.5, 0.7);
+        this.puff(e.x - 0.75 * PLAYER_RADIUS_MM, court.floorY - 0.5, 0.55);
+        this.puff(e.x + 0.75 * PLAYER_RADIUS_MM, court.floorY - 0.5, 0.55);
         break;
       case 'wall':
         this.ball.squashAt(0.22, 0);
@@ -370,56 +418,55 @@ export class CourtScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- input
 
+  // Only real swipes (>= 4 mm of travel, measured in mm through the camera) are inputs. A tap or a
+  // resting finger sends nothing and shows nothing.
+
+  private sample(p: Phaser.Input.Pointer): PointerSample {
+    return { x: p.x, y: p.y, t: performance.now() };
+  }
+
   private onDown(p: Phaser.Input.Pointer): void {
     sfx.unlock();
     if (!this.cam) return;
-    const sample = { x: p.x, y: p.y, t: performance.now() };
-    const world = screenToWorld(this.cam, p.x, p.y);
-    this.down = { p: sample, world, sent: false };
-    // Every touch gets feedback.
-    this.ripple(world.x, world.y);
+    this.swipes.down(this.sample(p));
   }
 
-  /** Touch ripple: a cream ring with an ink outline that grows and fades (approved palette). */
+  private onMove(p: Phaser.Input.Pointer): void {
+    if (!this.cam || !p.isDown) return;
+    const g = this.swipes.move(this.sample(p), this.cam);
+    if (g) this.send(g);
+  }
+
+  private onUp(p: Phaser.Input.Pointer): void {
+    if (!this.cam) return;
+    const g = this.swipes.up(this.sample(p), this.cam);
+    if (g) this.send(g);
+  }
+
+  /** Subtle swipe ripple at the swipe start: a cream ring with an ink outline that grows and fades (approved palette). */
   private ripple(x: number, y: number): void {
     const css = this.mmPerCss();
     const ring = RIPPLE_RING_PX * css;
-    const outline = 3 * css;
+    const outline = 2 * css;
     const r = (RIPPLE_DIAMETER_PX / 2) * css - ring / 2 - outline;
-    const g = this.add.graphics().setDepth(9).setPosition(x, y);
+    const g = this.add.graphics().setDepth(9).setPosition(x, y).setAlpha(RIPPLE_ALPHA);
     g.lineStyle(ring + 2 * outline, PCOLOR.ink, 1);
     g.strokeCircle(0, 0, r);
     g.lineStyle(ring, PCOLOR.cream50, 1);
     g.strokeCircle(0, 0, r);
     g.setScale(0.6);
-    this.tweens.add({ targets: g, scale: 1.15, alpha: 0, duration: RIPPLE_MS, ease: 'Quad.easeOut', onComplete: () => g.destroy() });
+    this.tweens.add({ targets: g, scale: 1.1, alpha: 0, duration: RIPPLE_MS, ease: 'Quad.easeOut', onComplete: () => g.destroy() });
   }
 
-  private onMove(p: Phaser.Input.Pointer): void {
-    const d = this.down;
-    if (!d || d.sent || !this.cam || !p.isDown) return;
-    const g = earlyFlick(d.p, { x: p.x, y: p.y, t: performance.now() }, this.cam, this.opts.dpr);
-    if (g) {
-      d.sent = true;
-      this.send(g);
-    }
-  }
-
-  private onUp(p: Phaser.Input.Pointer): void {
-    const d = this.down;
-    this.down = null;
-    if (!d || d.sent || !this.cam) return;
-    d.sent = true;
-    this.send(gestureToIntent(d.p, { x: p.x, y: p.y, t: performance.now() }, this.cam, this.opts.dpr));
-  }
-
-  /** Predict the local slime right away (cosmetic), then send the intent. Never sends positions. */
+  /** Predict the local slime right away (cosmetic), then send the swipe. Never sends positions. */
   private send(g: GestureIntent): void {
     const f = this.frame;
-    if (this.predictor && f) {
-      this.predictor.input(g.kind === 'flick' ? { kind: 'flick', vx: g.vx, vy: g.vy } : { kind: 'tap' }, performance.now(), f.phase, f.paused);
+    const now = performance.now();
+    if (this.predictor && f && this.predictor.input({ vx: g.vx, vy: g.vy }, now, f.phase, f.paused)) {
+      const me = this.opts.source.localPlayerId();
+      if (me) this.slimes.get(me)?.onSwipe(now);
     }
-    if (g.kind === 'flick') this.opts.source.flick({ touchX: g.touchX, touchY: g.touchY, vx: g.vx, vy: g.vy });
-    else this.opts.source.tap({ touchX: g.touchX, touchY: g.touchY });
+    this.ripple(g.touchX, g.touchY);
+    this.opts.source.flick({ touchX: g.touchX, touchY: g.touchY, vx: g.vx, vy: g.vy });
   }
 }

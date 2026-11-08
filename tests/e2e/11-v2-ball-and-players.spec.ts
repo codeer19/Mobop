@@ -183,8 +183,16 @@ test('c: a slime touching the floor never scores (hop spam while the ball is in 
     const hopper = async (p: Phone): Promise<void> => {
       const away = p === p1 ? -1 : 1;
       while (!stopHop) {
-        await p.swipe(away * 160, -300).catch(() => undefined);
-        await sleep(230);
+        // v2.1: a swipe in the air is an air boost/steer, not a hop, so hop again only once the slime has landed.
+        const grounded = await p.page
+          .evaluate(() => (window as unknown as { __mobop?: { localPlayer(): { onGround: boolean } | null } }).__mobop?.localPlayer()?.onGround ?? false)
+          .catch(() => false);
+        if (grounded) {
+          await p.swipe(away * 160, -300).catch(() => undefined);
+          await sleep(230);
+        } else {
+          await sleep(30);
+        }
       }
     };
     let stopHop = false;

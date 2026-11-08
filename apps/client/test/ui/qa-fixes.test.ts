@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { RenderFrame } from '../../src/net/contract.js';
 import { debugHookEnabled } from '../../src/game/debug-hook.js';
 import { CARD_SHORT_MM, CARD_WIDTH_MM, PX_PER_MM_KEY, PX_PER_MM_RANGE, canUseDetected, clearPxPerMm, readStoredPxPerMm } from '../../src/ui/device-metrics.js';
-import { hudFromEvents } from '../../src/ui/hud-logic.js';
+import { hudFromEvents, isFreshMatch, isStalePoint, POINT_MAX_LEAD_TICKS } from '../../src/ui/hud-logic.js';
 import { finalResult, pauseDeadline, rosterToastsAllowed, secondsUntil, splitToasts } from '../../src/ui/lobby-logic.js';
 
 function frame(o: Partial<RenderFrame> = {}): RenderFrame {
@@ -89,6 +89,37 @@ describe('QA-11 HUD follows the released point event', () => {
     expect(hudFromEvents(frame({ tick: 205, phase: 'point', score: [2, 4] }), point)).toEqual({ score: [2, 4], showPoint: true });
     expect(hudFromEvents(frame({ tick: 300, phase: 'rally', score: [2, 4] }), point)).toEqual({ score: [2, 4], showPoint: false });
     expect(hudFromEvents(frame({ score: [1, 1] }), null)).toEqual({ score: [1, 1], showPoint: false });
+  });
+});
+
+describe('BUG-1 stale point mark after a rematch', () => {
+  const old = { scorer: 1 as const, tick: 2300, score: [1, 3] as [number, number] };
+
+  it('ignores a point mark far ahead of the frame (previous match) for score and banner', () => {
+    expect(hudFromEvents(frame({ tick: 230, phase: 'rally', score: [0, 0] }), old)).toEqual({ score: [0, 0], showPoint: false });
+    expect(hudFromEvents(frame({ tick: 230, phase: 'point', score: [1, 0] }), old)).toEqual({ score: [1, 0], showPoint: false });
+    expect(isStalePoint(frame({ tick: 230 }), old)).toBe(true);
+  });
+
+  it('still lets a point slightly ahead of the frame win', () => {
+    const fresh = { scorer: 0 as const, tick: 236, score: [1, 0] as [number, number] };
+    expect(hudFromEvents(frame({ tick: 230, phase: 'rally', score: [0, 0] }), fresh)).toEqual({ score: [1, 0], showPoint: true });
+    const edge = { ...fresh, tick: 230 + POINT_MAX_LEAD_TICKS };
+    expect(hudFromEvents(frame({ tick: 230, phase: 'rally', score: [0, 0] }), edge)).toEqual({ score: [1, 0], showPoint: true });
+    expect(isStalePoint(frame({ tick: 230 }), fresh)).toBe(false);
+  });
+
+  it('hands back to the frame once it catches up', () => {
+    const fresh = { scorer: 0 as const, tick: 236, score: [1, 0] as [number, number] };
+    expect(hudFromEvents(frame({ tick: 240, phase: 'point', score: [1, 0] }), fresh)).toEqual({ score: [1, 0], showPoint: true });
+    expect(hudFromEvents(frame({ tick: 400, phase: 'rally', score: [1, 0] }), fresh)).toEqual({ score: [1, 0], showPoint: false });
+  });
+
+  it('detects a new match starting (countdown at 0-0)', () => {
+    expect(isFreshMatch(frame({ phase: 'countdown', score: [0, 0] }))).toBe(true);
+    expect(isFreshMatch(frame({ phase: 'countdown', score: [2, 1] }))).toBe(false);
+    expect(isFreshMatch(frame({ phase: 'rally', score: [0, 0] }))).toBe(false);
+    expect(isFreshMatch(null)).toBe(false);
   });
 });
 

@@ -95,7 +95,27 @@ for (const n of [2, 3, 4]) {
       // rematch: every phone votes, the same teams start again at 0-0 with a countdown and a serve
       for (const p of phones) await p.tid('btn-rematch').click();
       for (const p of phones) await p.tid('screen-game').waitFor({ timeout: 15_000 });
-      for (const p of phones) expect((await p.hudScore()).join('-')).toBe('0-0');
+      // R6.2: the new match starts at 0-0. Right after the game screen appears a phone may still show the old score for a moment
+      // (the HUD polls the interpolator, which is reset only when the new game:layout arrives); measure how long and fail if it lasts.
+      const staleSince = Date.now();
+      const staleLog: Record<string, unknown>[] = [];
+      for (const p of phones) {
+        let hud = (await p.hudScore()).join('-');
+        if (hud !== '0-0') staleLog.push({ phone: p.label, hud, afterMs: Date.now() - staleSince });
+        while (hud !== '0-0' && Date.now() - staleSince < 3000) {
+          await sleep(30);
+          hud = (await p.hudScore()).join('-');
+        }
+        if (staleLog.some((s) => s.phone === p.label)) {
+          // evidence for the cause: the new match's tick vs the tick of the last point event of the OLD match (hudFromEvents keeps the old
+          // score while frame.tick < point.tick, and a new match restarts at tick 0)
+          const fr = await p.frame();
+          const oldPoints = p.simEvents().filter((e) => e.ev.type === 'point');
+          staleLog.push({ phone: p.label, hud: `settled ${hud}`, afterMs: Date.now() - staleSince, frameTick: fr?.tick, frameScore: fr?.score.join('-'), lastPointEventTick: oldPoints.at(-1)?.tick, pointEvents: oldPoints.length });
+        }
+        expect(hud, `${p.label}: HUD score within 3 s of the rematch screen (stale readings: ${JSON.stringify(staleLog)})`).toBe('0-0');
+      }
+      if (staleLog.length) record(`rematchStaleHud.n${n}`, { finalScore: final.score, staleLog });
       await waitFrame(phones[0]!, (f) => f.phase === 'rally' && f.score.join('-') === '0-0', 20_000);
       const roomAfter = phones[0]!.roomState()!;
       expect(roomAfter.players.map((x) => `${x.id}:${x.team}`).sort(), 'same teams after rematch').toEqual(room.players.map((x) => `${x.id}:${x.team}`).sort());

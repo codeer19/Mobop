@@ -1,9 +1,10 @@
 import {
+  AIR_BOOSTS,
   AIR_DRAG,
   APEX_MAX_ABOVE_TOP_MM,
   BALL_RADIUS_MM,
   GRAVITY,
-  GROUND_DECEL,
+  GROUND_FRICTION,
   MAX_SPEED,
   MAX_UP_SPEED,
   MIN_BOUNCE_EVENT_SPEED,
@@ -14,7 +15,7 @@ import {
   PLAYER_RADIUS_MM,
   RESTITUTION,
 } from './constants.js';
-import type { Ball, Court, CourtRect, PlayerBody, SimEvent } from './types.js';
+import type { Ball, Court, PlayerBody, SimEvent, Team } from './types.js';
 
 /*
  * Substep integrators. They MUTATE the working copies passed in; match.ts only ever passes fresh
@@ -109,27 +110,37 @@ export function ballSubstep(court: Court, b: Ball, h: number, tieSide: -1 | 1, e
   return null;
 }
 
-/** Allowed x range of a slime's centre on its own phone. */
-export function slimeXRange(rect: CourtRect): { lo: number; hi: number } {
-  const lo = rect.x + PLAYER_RADIUS_MM;
-  const hi = rect.x + rect.w - PLAYER_RADIUS_MM;
+/** The PlayerBody fields slime motion reads and writes (also used by the client's local prediction). */
+export type SlimeKinematics = Pick<PlayerBody, 'id' | 'team' | 'x' | 'y' | 'vx' | 'vy' | 'onGround' | 'airBoostsLeft'>;
+
+/**
+ * Allowed x range of a slime's centre: its TEAM's whole side of the court (teammates' phones and the
+ * gaps between them included). The outer court edge and the net plane are walls for slimes over the
+ * full height (also above the net top).
+ */
+export function slimeXRange(court: Pick<Court, 'width' | 'netX' | 'netHalfWidth'>, team: Team): { lo: number; hi: number } {
+  const R = PLAYER_RADIUS_MM;
+  const lo = team === 0 ? R : court.netX + court.netHalfWidth + R;
+  const hi = team === 0 ? court.netX - court.netHalfWidth - R : court.width - R;
   if (lo > hi) {
-    const mid = rect.x + rect.w / 2;
+    const mid = (lo + hi) / 2;
     return { lo: mid, hi: mid };
   }
   return { lo, hi };
 }
 
 /**
- * One slime substep: gravity and air drag in the air, ground deceleration on the floor, confinement to
- * its own phone (x), the top of the screen (y >= R) and the floor. Pushes 'land' on touching down.
+ * One slime substep: gravity and light air drag in the air, ground friction on the floor (a push glides,
+ * then settles), confinement to its team's side (x; only the into-wall velocity is zeroed), the top of
+ * the screen (y >= R) and the floor (landing: vy = 0, no bounce, air boosts refilled). Pushes 'land'.
  */
-export function slimeSubstep(court: Court, rect: CourtRect, p: PlayerBody, h: number, events: SimEvent[]): void {
+export function slimeSubstep(court: Court, p: SlimeKinematics, h: number, events: SimEvent[]): void {
   const R = PLAYER_RADIUS_MM;
   const groundY = court.floorY - R;
-  if (p.onGround && p.vy >= 0) {
+  if (p.onGround && p.vy >= 0 && p.y >= groundY - 1e-6) {
     p.vy = 0;
-    const dv = GROUND_DECEL * h;
+    p.y = groundY;
+    const dv = GROUND_FRICTION * h;
     p.vx = Math.abs(p.vx) <= dv ? 0 : p.vx - Math.sign(p.vx) * dv;
   } else {
     p.onGround = false;
@@ -141,7 +152,7 @@ export function slimeSubstep(court: Court, rect: CourtRect, p: PlayerBody, h: nu
   p.x += p.vx * h;
   p.y += p.vy * h;
 
-  const { lo, hi } = slimeXRange(rect);
+  const { lo, hi } = slimeXRange(court, p.team);
   if (p.x < lo) {
     p.x = lo;
     if (p.vx < 0) p.vx = 0;
@@ -158,6 +169,7 @@ export function slimeSubstep(court: Court, rect: CourtRect, p: PlayerBody, h: nu
     p.y = groundY;
     p.vy = 0;
     p.onGround = true;
+    p.airBoostsLeft = AIR_BOOSTS;
   }
 }
 

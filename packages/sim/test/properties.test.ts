@@ -1,14 +1,17 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
+  AIR_BOOSTS,
   BALL_RADIUS_MM,
   COUNTDOWN_TICKS,
   MAX_SUBSTEP_MM,
+  PLAYER_MAX_SPEED,
   PLAYER_RADIUS_MM,
   TICK_HZ,
 } from '../src/constants.js';
 import { buildCourt } from '../src/court.js';
 import { createMatch, setPaused, sideOf, step } from '../src/match.js';
+import { slimeXRange } from '../src/physics.js';
 import type { Court, DeviceSlot, Intent, SimEvent, SimState, Team } from '../src/types.js';
 import { coralCount, deepClone } from './helpers.js';
 
@@ -222,25 +225,64 @@ describe('properties', () => {
       }),
       cfg,
     );
-    expect(contacts).toBeGreaterThan(200);
+    // coverage check only: the property above must have seen many real contacts (smaller v2.1 slimes touch less often)
+    expect(contacts).toBeGreaterThan(120);
   });
 
-  it('slimes stay on their own phone, inside the screen and above the floor', () => {
+  it('slimes stay on their team side, inside the screen and above the floor, and never exceed the speed cap from a swipe', () => {
     fc.assert(
       fc.property(courtArb, fc.integer(), actionsArb, (court, seed, actions) => {
-        const { states } = play(court, seed, actions);
+        const { states, events } = play(court, seed, actions);
         for (const s of states) {
-          s.players.forEach((p, i) => {
-            const r = court.rects[i]!;
-            expect(p.x).toBeGreaterThanOrEqual(r.x + PLAYER_RADIUS_MM - 1e-9);
-            expect(p.x).toBeLessThanOrEqual(r.x + r.w - PLAYER_RADIUS_MM + 1e-9);
+          s.players.forEach((p) => {
+            const { lo, hi } = slimeXRange(court, p.team);
+            expect(p.x).toBeGreaterThanOrEqual(lo - 1e-9);
+            expect(p.x).toBeLessThanOrEqual(hi + 1e-9);
             expect(p.y).toBeGreaterThanOrEqual(PLAYER_RADIUS_MM - 1e-9);
             expect(p.y).toBeLessThanOrEqual(court.floorY - PLAYER_RADIUS_MM + 1e-9);
             expect(sideOf(court, p.x)).toBe(p.team);
+            expect(p.airBoostsLeft).toBeGreaterThanOrEqual(0);
+            expect(p.airBoostsLeft).toBeLessThanOrEqual(AIR_BOOSTS);
           });
+        }
+        for (const ev of events) {
+          for (const e of ev) {
+            if (e.type === 'dash') expect(Math.hypot(e.vx, e.vy)).toBeLessThanOrEqual(PLAYER_MAX_SPEED + 1e-9);
+          }
         }
       }),
       cfg,
+    );
+  });
+
+  it('T6: a slime never crosses the net plane, at any height, under random swipes', () => {
+    // every slime swipes hard toward the net from random heights; the ball is held far away
+    const swipeArb = fc.array(
+      fc.record({ vx: fc.double({ min: -3000, max: 3000, noNaN: true }), vy: fc.double({ min: -3000, max: 3000, noNaN: true }), every: fc.integer({ min: 1, max: 12 }) }),
+      { minLength: 20, maxLength: 60 },
+    );
+    fc.assert(
+      fc.property(courtArb, swipeArb, (court, swipes) => {
+        let s: SimState = { ...createMatch(court, { seed: 1 }), phase: 'rally', phaseTicks: 0, serveHoldTicks: 1e9, ball: { x: 0, y: -5000, vx: 0, vy: 0 } };
+        let t = 0;
+        for (const w of swipes) {
+          for (let k = 0; k < w.every; k++, t++) {
+            const intents: Intent[] =
+              k === 0
+                ? s.players.map((p) => ({ kind: 'flick', playerId: p.id, touchX: 0, touchY: 0, vx: (p.team === 0 ? 1 : -1) * Math.abs(w.vx), vy: w.vy, renderTick: s.tick }))
+                : [];
+            const prev = s;
+            s = step(s, intents).state;
+            s.players.forEach((p, i) => {
+              const before = prev.players[i]!;
+              expect(sideOf(court, p.x)).toBe(p.team);
+              expect(sideOf(court, before.x)).toBe(p.team);
+              expect(Math.abs(p.x - court.netX)).toBeGreaterThanOrEqual(court.netHalfWidth + PLAYER_RADIUS_MM - 1e-9);
+            });
+          }
+        }
+      }),
+      { numRuns: 60 },
     );
   });
 

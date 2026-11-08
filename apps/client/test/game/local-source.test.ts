@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COUNTDOWN_TICKS, PLAYER_RADIUS_MM, buildCourt, createMatch, type PlayerBody, type SimState } from '@mobop/sim';
+import { COUNTDOWN_TICKS, PLAYER_RADIUS_MM, buildCourt, createMatch, step, type PlayerBody, type SimState } from '@mobop/sim';
 import { BOT_HIT_RANGE_MM, BOT_THINK_TICKS, botIntent } from '../../src/game/local-bot.js';
 import { LocalGameSource, PRACTICE_AVATARS, PRACTICE_BOT_ID, PRACTICE_PLAYER_ID, lerpAngle } from '../../src/game/local-source.js';
 
@@ -52,6 +52,21 @@ describe('practice bot (v2 slime)', () => {
     expect(i?.kind === 'flick' && i.vx < 0 && i.vy === 0).toBe(true);
     // already in the middle: nothing to do
     expect(botIntent(rally({ x: 30, y: 60, vx: 0, vy: 50 }), PRACTICE_BOT_ID)).toBeNull();
+  });
+
+  it('with impulse controls it glides back home and settles there (no oscillation)', () => {
+    let s = rally({ x: 30, y: -2000, vx: 0, vy: 0 }, { x: botRect.x + botRect.w - PLAYER_RADIUS_MM });
+    s = { ...s, serveHoldTicks: 1e9 };
+    let swipes = 0;
+    for (let t = 0; t < 180; t++) {
+      const i = botIntent(s, PRACTICE_BOT_ID);
+      if (i) swipes++;
+      s = step(s, i ? [i] : []).state;
+    }
+    const me = s.players[1]!;
+    expect(Math.abs(me.x - (botRect.x + botRect.w / 2))).toBeLessThan(12);
+    expect(me.vx).toBe(0);
+    expect(swipes).toBeLessThan(6);
   });
 
   it('is beatable: it only thinks every BOT_THINK_TICKS, never outside a rally, never in the air, never in cooldown', () => {

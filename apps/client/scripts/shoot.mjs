@@ -1,4 +1,4 @@
-// Visual self-check for the v2 client (slimes + volleyball). Builds the client, starts the game server
+﻿// Visual self-check for the v2 client (slimes + volleyball). Builds the client, starts the game server
 // and `vite preview` on free ports, and saves screenshots (390 x 844 @2x, touch) to docs/qa/client-v2/:
 //   practice: serve, a slime dash (real CDP touch swipe), a hit with trail, the POINT banner, results;
 //   online: the lobby with the 1V2 diagram (3 clients) and the 2V2 diagram (4 clients), then a 2V2 rally.
@@ -11,10 +11,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
+//
+// v2.1 movement evidence (impulse swipes, team-side movement, smaller slimes) into docs/qa/client-v2.1/:
+//   node apps/client/scripts/shoot.mjs --v2.1
+//   practice: idle slime, mid-air after a real upward touch swipe, after a horizontal glide, a tap that
+//   does nothing; online 2V2: a coral slime standing on its teammate's phone (+ the edge marker on its own).
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
 const client = path.join(root, 'apps/client');
-const out = path.join(root, 'docs/qa/client-v2');
+const V21 = process.argv.includes('--v2.1');
+const out = path.join(root, V21 ? 'docs/qa/client-v2.1' : 'docs/qa/client-v2');
 mkdirSync(out, { recursive: true });
 
 const children = [];
@@ -238,19 +244,180 @@ async function online(browser, serverPort) {
   for (const x of [ctxA, b.ctx, c.ctx, d.ctx]) await x.close();
 }
 
+/** Samples the local slime every ~16 ms for `ms` (in the page). */
+async function track(page, ms) {
+  return page.evaluate(async (dur) => {
+    const out = [];
+    const t0 = performance.now();
+    while (performance.now() - t0 < dur) {
+      const me = window.__mobop.localPlayer();
+      const d = window.__mobop.drawnLocal();
+      if (me) out.push({ t: Math.round(performance.now() - t0), x: me.x, y: me.y, vy: me.vy, onGround: me.onGround, dx: d?.x ?? null, dy: d?.y ?? null });
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+    return out;
+  }, ms);
+}
+
+async function practiceV21(browser) {
+  const ctx = await browser.newContext(phone);
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(globalThis.BASE + '/?practice=1');
+  await p.getByTestId('screen-game').waitFor();
+  // serve hold: rally phase, ball hanging, slimes on their spots
+  await waitFrame(p, () => {
+    const f = window.__mobop?.frame();
+    return f && f.phase === 'rally' && f.ball.vx === 0 && f.ball.vy === 0;
+  });
+  await shot(p, 'v21-01-practice-idle', 120);
+  const report = { errors };
+  const cdp = await ctx.newCDPSession(p);
+  const tp = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+
+  // a tap does nothing
+  const t0 = await p.evaluate(() => window.__mobop.localPlayer());
+  await tp('touchStart', 200, 560);
+  await sleep(60);
+  await tp('touchEnd');
+  await sleep(250);
+  const t1 = await p.evaluate(() => window.__mobop.localPlayer());
+  report.tap = { dxMm: +(t1.x - t0.x).toFixed(3), dyMm: +(t1.y - t0.y).toFixed(3) };
+
+  // real upward touch swipe: ~38 mm up in ~50 ms, screenshot near the apex
+  if (process.argv.includes('--debug')) {
+    await p.evaluate(() => {
+      window.__ptr = [];
+      for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+        window.addEventListener(t, (e) => window.__ptr.push(`${t}:${Math.round(e.clientY)}@${Math.round(e.timeStamp)}`), true);
+      }
+    });
+  }
+  const before = await p.evaluate(() => window.__mobop.localPlayer());
+  // CDP round trips are slow in headless (~170 ms each), so the events are queued without waiting:
+  // the page then sees one quick flick, as from a real finger
+  await Promise.all([tp('touchStart', 150, 700), tp('touchMove', 150, 630), tp('touchMove', 150, 560), tp('touchMove', 150, 490), tp('touchEnd')]);
+  const trackP = track(p, 1300);
+  await sleep(330);
+  await shot(p, 'v21-02-practice-midair', 0);
+  const path1 = await trackP;
+  report.jumpTrace = path1.filter((_, i) => i % 6 === 0).map((s) => `${s.t}:${s.y.toFixed(1)}${s.onGround ? 'g' : 'a'}`).join(' ');
+  report.phaseAfterJump = await p.evaluate(() => window.__mobop.frame()?.phase);
+  if (process.argv.includes('--debug')) {
+    await p.evaluate(() => window.__mobop.swipe(0, -900));
+    const hk = await track(p, 600);
+    report.ptr = await p.evaluate(() => window.__ptr);
+    report.hookJumpTrace = hk.filter((_, i) => i % 4 === 0).map((s) => `${s.t}:${s.y.toFixed(1)}${s.onGround ? 'g' : 'a'}`).join(' ');
+  }
+  const air = path1.filter((s) => !s.onGround);
+  report.jump = {
+    startY: before.y,
+    apexAboveStartMm: +(before.y - Math.min(...path1.map((s) => s.y))).toFixed(1),
+    airtimeMsApprox: air.length ? air[air.length - 1].t - air[0].t + 16 : 0,
+    landed: path1[path1.length - 1].onGround,
+  };
+
+  // real horizontal touch swipe left: ~11 mm in ~35 ms; the slime glides and settles (coral side is
+  // only ~50 mm wide in practice, so a gentle push)
+  await sleep(300);
+  const g0 = await p.evaluate(() => window.__mobop.localPlayer());
+  await Promise.all([tp('touchStart', 250, 700), tp('touchMove', 220, 700), tp('touchMove', 190, 701), tp('touchEnd')]);
+  const trackG = track(p, 700);
+  await sleep(520);
+  await shot(p, 'v21-03-practice-after-glide', 0);
+  const path2 = await trackG;
+  report.glide = {
+    movedMm: +(path2[path2.length - 1].x - g0.x).toFixed(1),
+    maxVerticalMotionMm: +Math.max(...path2.map((s) => Math.abs(s.y - g0.y))).toFixed(3),
+    allOnGround: path2.every((s) => s.onGround),
+    settledAtMs: (() => {
+      const end = path2[path2.length - 1].x;
+      const s = path2.find((q) => Math.abs(q.x - end) < 0.05);
+      return s ? s.t : null;
+    })(),
+  };
+  await ctx.close();
+  return report;
+}
+
+async function onlineV21(browser, serverPort) {
+  const ctxA = await browser.newContext(phone);
+  const a = await ctxA.newPage();
+  a.on('pageerror', (e) => console.error('[A]', e.message));
+  await a.goto(`${globalThis.BASE}/?server=${encodeURIComponent(`http://127.0.0.1:${serverPort}`)}`);
+  await a.getByTestId('btn-play').click();
+  await a.getByTestId('btn-create').click();
+  await a.getByTestId('name-input').fill('Mia');
+  await a.getByTestId('btn-name-ok').click();
+  await a.getByTestId('screen-lobby').waitFor();
+  const code = (await a.getByTestId('code-tiles').innerText()).replace(/\s+/g, '');
+  const others = [];
+  for (const n of ['Leo', 'Ava', 'Kai']) others.push(await joinRoom(browser, code, serverPort, n));
+  const pages = [a, ...others.map((o) => o.page)];
+  await sleep(1200);
+  for (const p of pages) await p.getByTestId('btn-ready').click();
+  await a.getByTestId('btn-start').click({ timeout: 10_000 });
+  for (const p of pages) await p.getByTestId('screen-arrange').waitFor();
+  for (const p of pages) await p.getByTestId('btn-placed').click();
+  for (const p of pages) await p.getByTestId('screen-game').waitFor();
+  // which page shows which phone (slot order = court rects)
+  for (const p of pages) await waitFrame(p, () => !!window.__mobop?.court() && !!window.__mobop?.localPlayer(), null, 30_000);
+  const info = await Promise.all(
+    pages.map((p) =>
+      p.evaluate(() => {
+        const h = window.__mobop;
+        const me = h?.localPlayer();
+        const rects = h?.court()?.rects ?? [];
+        return { slot: rects.findIndex((r) => r.playerId === me?.id), id: me?.id };
+      }),
+    ),
+  );
+  const bySlot = [];
+  info.forEach((x, i) => (bySlot[x.slot] = pages[i]));
+  const phone1 = bySlot[0];
+  const phone2 = bySlot[1];
+  await waitFrame(phone1, () => window.__mobop?.frame()?.phase === 'rally', null, 30_000);
+  // coral slime of phone 1 pushes right a few times (swipes 100 ms apart) onto phone 2
+  for (let i = 0; i < 4; i++) {
+    await phone1.evaluate(() => window.__mobop.swipe(900, 0));
+    await sleep(100);
+  }
+  await sleep(250);
+  const where = await phone1.evaluate(() => {
+    const h = window.__mobop;
+    const me = h.localPlayer();
+    const r = h.court().rects;
+    return { x: me.x, y: me.y, phone2: { x: r[1].x, w: r[1].w }, netX: h.court().netX };
+  });
+  await Promise.all([shot(phone2, 'v21-04-online-2v2-phone2-teammate-visit', 0), shot(phone1, 'v21-05-online-2v2-phone1-edge-marker', 0)]);
+  for (const x of [ctxA, ...others.map((o) => o.ctx)]) await x.close();
+  return where;
+}
+
 async function main() {
   const serverPort = await freePort();
   const webPort = await freePort();
   const vite = path.join(root, 'node_modules/vite/bin/vite.js');
   const tsx = path.join(root, 'node_modules/tsx/dist/cli.mjs');
 
-  await run([vite, 'build'], { cwd: client, env: { ...process.env, VITE_SERVER_URL: `http://127.0.0.1:${serverPort}` } });
+  // --v2.1 drives the online slimes through window.__mobop, which online builds only install with VITE_DEBUG_HOOK=1
+  const hook = V21 ? { VITE_DEBUG_HOOK: '1' } : {};
+  await run([vite, 'build'], { cwd: client, env: { ...process.env, ...hook, VITE_SERVER_URL: `http://127.0.0.1:${serverPort}` } });
   await start([tsx, 'apps/server/src/main.ts'], { cwd: root, env: { ...process.env, PORT: String(serverPort) } }, 'listening');
   await start([vite, 'preview', '--port', String(webPort), '--strictPort', '--host', '127.0.0.1'], { cwd: client }, String(webPort));
   globalThis.BASE = `http://127.0.0.1:${webPort}`;
 
   const browser = await launchChromium();
   try {
+    if (V21) {
+      const r = await practiceV21(browser);
+      console.log('PRACTICE_V21', JSON.stringify(r));
+      const w = await onlineV21(browser, serverPort);
+      console.log('ONLINE_V21', JSON.stringify(w));
+      if (r.errors.length) throw new Error('page errors: ' + r.errors.join('; '));
+      return;
+    }
     const r = await practice(browser);
     console.log('PRACTICE', JSON.stringify(r));
     await online(browser, serverPort);

@@ -17,15 +17,18 @@ Simple arcade volleyball across phones. Every player controls a **slime characte
 | 3 | 1v2 | Coral · Cyan · Cyan |
 | 4 | 2v2 | Coral · Coral · Cyan · Cyan |
 
-- Each player's slime stays on **their own phone**. It can't leave its phone's x-range or pass the net. Teammates share their team's side, so the ball passes freely between teammates' phones and over the net.
+- Each slime may move anywhere on **its team's side** of the court, including teammates' phones (the gap between same-team phones is open space). The **net plane is a wall for slimes over the full height**, and the outer court edges are walls. The ball is not restricted by this: it flies over the net.
+- All slimes are the same size (`PLAYER_RADIUS_MM`, one constant), smaller than before, in world mm. Every phone therefore draws them at the same physical size.
 
-## Control: swipe
-- **Swipe** in any direction to dash your slime that way. Upward swipes jump, but only from the ground. In the air a swipe can steer sideways or slam down, never lift, so slimes can't fly. The swing still hits the ball in the full swipe direction.
-- Swipe speed sets the power. It is normalised to 0..1 between a minimum and a maximum swipe speed, so long or very fast swipes are capped.
-- **Tap** for a small hop straight up.
-- Each swipe opens a short **swing** (0.35 s). If your slime touches the ball during the swing, the ball is hit **in the swipe direction**. Hit speed rises from a gentle minimum to a capped maximum with the swipe's power. One swing hits at most once.
-- If the slime touches the ball without an active swing, the ball just bounces off its round body (a passive bump).
-- Input cooldown: 120 ms between swipes per player.
+## Control: swipe (v2.1, 2026-11-07)
+- Only a real **swipe** moves your slime: at least 4 mm of travel on the screen. Taps and touches do nothing. Swipes count anywhere on your own phone; you don't have to start on the slime.
+- A swipe is an **impulse** added to the slime's momentum, in the swipe direction. Strength comes from swipe speed in mm/s, normalised 0..1 between a minimum and a maximum and capped.
+- **On the ground:** the horizontal part pushes along the floor. The slime jumps only if the swipe points clearly upward (more than about 20° above horizontal). Downward parts are ignored on the ground.
+- **In the air:** sideways swipes steer, downward swipes dive, and one extra upward boost is allowed per airtime (refilled on landing). The slime's speed is capped.
+- Momentum physics for slimes: gravity, light air drag, ground friction that lets a push glide and settle, and landing without bounce. A jump keeps a slime airborne for about 0.8–1 s.
+- Each swipe opens a short **swing** (0.35 s). If your slime touches the ball during the swing, the ball is hit in the swipe direction plus part of the slime's own velocity, so faster swipes and faster slimes hit harder, up to a cap. One swing hits at most once.
+- If the slime touches the ball without an active swing, the ball bounces off its round body (a passive bump).
+- Input cooldown: 70 ms between swipes per player.
 
 ## Scoring
 - A point is scored **only** when the **ball** touches the floor. The team on the **other** side of where it landed gets 1 point, and exactly one point is awarded per landing.

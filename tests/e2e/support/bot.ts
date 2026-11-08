@@ -1,13 +1,15 @@
 import {
   BALL_RADIUS_MM,
-  DASH_MAX_SPEED,
-  DASH_MIN_SPEED,
   GRAVITY,
-  GROUND_DECEL,
+  GROUND_FRICTION,
+  IMPULSE_MAX,
+  IMPULSE_MIN,
   PLAYER_RADIUS_MM,
   SWIPE_MAX_SPEED,
   SWIPE_MIN_SPEED,
 } from '@mobop/sim';
+import { baseBrainK } from './bot-constants.js';
+import { botStep, brainDecide, type BotMemo } from './bot-brain.js';
 import type { Phone } from './phone.js';
 
 /**
@@ -15,9 +17,13 @@ import type { Phone } from './phone.js';
  * Playwright round trip. It only uses what a person has: the rendered frame, its own slime and the swipe hook
  * (the same path as a finger). It never sends positions.
  *
- * Play: while the ball is predicted to come down over this phone on this team's side, dash under it (a horizontal
- * swipe sized to stop at the right spot), then swipe up toward the net (or toward the teammate's phone) when the ball is
- * about to reach the slime; the swing hits the ball in that direction.
+ * Two modes:
+ * - default: the planner of support/bot-brain.ts. It forward-simulates its own slime and the ball under the v2.1 swipe
+ *   rules (impulse, jump on a steep swipe, friction) and fires the swipe whose 0.35 s swing touches the ball and sends it
+ *   over the net (or back to the teammate). Between balls it glides under the predicted landing spot.
+ *   Offline tuning and numbers: support/sim-lab.ts.
+ * - `forceDir` set: the older scripted behaviour (glide under the ball, then one fixed-direction swipe), used by the hit
+ *   direction and power measurements (spec 12) that need a known swipe direction.
  *
  * Team frame: x = +1 means "toward the net".
  */
@@ -64,16 +70,29 @@ type BotWin = {
 /** Starts (or replaces) the bot on a phone. */
 export async function startBot(phone: Phone, opts: Partial<BotOpts> = {}): Promise<void> {
   const o: BotOpts = { ...DEFAULT_BOT, seed: phone.index * 7919, ...opts };
-  const k = { g: GRAVITY, rs: PLAYER_RADIUS_MM, rb: BALL_RADIUS_MM, decel: GROUND_DECEL, sMin: SWIPE_MIN_SPEED, sMax: SWIPE_MAX_SPEED, dMin: DASH_MIN_SPEED, dMax: DASH_MAX_SPEED };
+  const k = {
+    g: GRAVITY,
+    rs: PLAYER_RADIUS_MM,
+    rb: BALL_RADIUS_MM,
+    friction: GROUND_FRICTION,
+    sMin: SWIPE_MIN_SPEED,
+    sMax: SWIPE_MAX_SPEED,
+    iMin: IMPULSE_MIN,
+    iMax: IMPULSE_MAX,
+  };
+  // the planner is shipped to the page as source text (it has no imports and no module state)
+  const brainSrc = `const brainDecide = ${brainDecide.toString()};\nconst botStep = ${botStep.toString()};\nreturn botStep;`;
   await phone.page.evaluate(
-    ([o0, k0]) => {
+    ([o0, k0, bk0, src0]) => {
       const opts = o0 as BotOpts;
       const K = k0 as typeof k;
+      const BK0 = bk0 as ReturnType<typeof baseBrainK>;
+      const planner = new Function(src0 as string)() as typeof botStep;
       const w = window as unknown as BotWin & {
         __mobop?: {
           frame(): { phase: string; paused: boolean; ball: { x: number; y: number; vx: number; vy: number } } | null;
-          court(): { netX: number; rects: { playerId: string; team: 0 | 1; x: number; w: number }[] } | null;
-          localPlayer(): { id: string; x: number; y: number; onGround: boolean } | null;
+          court(): { netX: number; width: number; floorY: number; netHalfWidth: number; netTopY: number; rects: { playerId: string; team: 0 | 1; x: number; w: number }[] } | null;
+          localPlayer(): { id: string; x: number; y: number; vx: number; vy: number; onGround: boolean } | null;
           swipe(vx: number, vy: number): void;
         };
       };
@@ -89,6 +108,7 @@ export async function startBot(phone: Phone, opts: Partial<BotOpts> = {}): Promi
       const stats: BotStats = { swipes: 0, hitSwipes: 0, approachSwipes: 0, skipped: 0 };
       let lastSwipe = -1e9;
       let plan: { skip: boolean; aim: number } | null = null;
+      const memo: BotMemo = { plan: null, lastSwipe: -1e9, skipped: 0 };
       const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
       const step = (): void => {
         const o1 = bot.opts;
@@ -97,7 +117,38 @@ export async function startBot(phone: Phone, opts: Partial<BotOpts> = {}): Promi
         const f = hook.frame();
         const court = hook.court();
         const me = hook.localPlayer();
-        if (!f || !court || !me || f.paused || f.phase !== 'rally') {
+        if (!f || !court || !me) return;
+        if (!o1.forceDir) {
+          // ---- planner mode ----
+          const idx = court.rects.findIndex((r) => r.playerId === me.id);
+          const rect = court.rects[idx];
+          if (!rect) return;
+          const dir = rect.team === 0 ? 1 : -1;
+          const mate = court.rects[idx - dir];
+          const act = planner(
+            { ...BK0, floorY: court.floorY, netX: court.netX, netHalf: court.netHalfWidth, netTopY: court.netTopY, width: court.width },
+            { miss: o1.miss, awayProb: o1.awayProb, swipeSpeed: o1.swipeSpeed, lead: o1.lead, cooldownMs: o1.cooldownMs },
+            {
+              live: !f.paused && f.phase === 'rally',
+              me: { x: me.x, y: me.y, vx: me.vx, vy: me.vy, onGround: me.onGround, boosts: me.onGround ? 1 : 0 },
+              ball: f.ball,
+              rect: { x: rect.x, w: rect.w, team: rect.team },
+              mate: mate !== undefined && mate.team === rect.team ? { x: mate.x, w: mate.w } : null,
+            },
+            memo,
+            performance.now(),
+            rnd,
+          );
+          bot.stats.skipped = memo.skipped;
+          if (!act) return;
+          hook.swipe(act.vx, act.vy);
+          bot.stats.swipes++;
+          if (act.hit) bot.stats.hitSwipes++;
+          else bot.stats.approachSwipes++;
+          return;
+        }
+        // ---- fixed-direction mode (spec 12) ----
+        if (f.paused || f.phase !== 'rally') {
           plan = null;
           return;
         }
@@ -132,30 +183,30 @@ export async function startBot(phone: Phone, opts: Partial<BotOpts> = {}): Promi
         const aim = plan.aim;
         const tEff = t - o1.lead;
         const sx = clamp(bx - aim * 8, lo, hi);
-        if (tEff > 0.18) {
+        // An approach swipe opens a 0.35 s swing too; only move while that swing would expire before contact, so the
+        // ball is hit by the aimed swipe (v2.1 approach swipes may also brake, i.e. point away from the net).
+        if (tEff > 0.18 && tEff <= 0.4) return;
+        if (tEff > 0.4) {
+          // v2.1: a swipe ADDS an impulse to the slime's momentum and friction settles it. Aim for the speed that glides
+          // to the spot (v^2 = 2 F d) and swipe only when the needed change is at least the smallest impulse.
           const dist = Math.abs(sx - me.x);
           if (dist > 6 && me.onGround) {
-            const v = clamp(Math.sqrt(2 * K.decel * dist), K.dMin, K.dMax);
-            const sp = K.sMin + ((v - K.dMin) / (K.dMax - K.dMin)) * (K.sMax - K.sMin);
-            hook.swipe(Math.sign(sx - me.x) * sp, 0);
-            lastSwipe = t0;
-            bot.stats.swipes++;
-            bot.stats.approachSwipes++;
+            const want = Math.sign(sx - me.x) * Math.sqrt(2 * K.friction * dist);
+            const dv = want - me.vx;
+            if (Math.abs(dv) >= K.iMin * 0.9) {
+              const power = clamp((Math.abs(dv) - K.iMin) / (K.iMax - K.iMin), 0, 1);
+              const sp = K.sMin + 1 + power * (K.sMax - K.sMin);
+              hook.swipe(Math.sign(dv) * sp, 0);
+              lastSwipe = t0;
+              bot.stats.swipes++;
+              bot.stats.approachSwipes++;
+            }
           }
           return;
         }
         // contact is about to happen: swipe toward where the ball should go
-        let ux: number;
-        let uy: number;
-        if (o1.forceDir) {
-          ux = dir * o1.forceDir.x;
-          uy = o1.forceDir.y;
-        } else {
-          const dxv = Math.max(Math.abs(bx - me.x), 8);
-          const dyv = Math.min(hitY - me.y, -10);
-          ux = aim * dxv;
-          uy = dyv;
-        }
+        const ux = dir * o1.forceDir.x;
+        const uy = o1.forceDir.y;
         const len = Math.hypot(ux, uy);
         hook.swipe((ux / len) * o1.swipeSpeed, (uy / len) * o1.swipeSpeed);
         lastSwipe = t0;
@@ -167,7 +218,7 @@ export async function startBot(phone: Phone, opts: Partial<BotOpts> = {}): Promi
       const bot = { opts, stats, stop: () => window.clearInterval(timer) };
       w.__bot = bot;
     },
-    [o, k] as const,
+    [o, k, baseBrainK(), brainSrc] as const,
   );
 }
 

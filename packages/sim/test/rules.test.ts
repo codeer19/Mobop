@@ -1,17 +1,24 @@
-/** One test (or more) per rule in .kiro/steering/gameplay-rules.md (v2). */
+﻿/** One test (or more) per rule in .kiro/steering/gameplay-rules.md (v2). */
 import { describe, expect, it } from 'vitest';
 import {
+  AIR_BOOST_FACTOR,
+  AIR_BOOSTS,
   APEX_MAX_ABOVE_TOP_MM,
   BALL_RADIUS_MM,
   COUNTDOWN_TICKS,
-  DASH_MAX_SPEED,
-  DASH_MIN_SPEED,
   DT,
+  HIT_CARRY,
   HIT_MIN_SPEED,
-  HOP_SPEED,
+  IMPULSE_MAX,
+  IMPULSE_MIN,
+  JUMP_MIN_ANGLE,
   MATCH_SECONDS,
   MAX_SPEED,
   MAX_UP_SPEED,
+  PLAYER_JUMP_MAX_SPEED,
+  PLAYER_JUMP_MIN_SPEED,
+  PLAYER_MAX_SPEED,
+  PLAYER_MAX_VX,
   PLAYER_RADIUS_MM,
   POINT_PAUSE_TICKS,
   POINTS_TO_WIN,
@@ -21,13 +28,12 @@ import {
   SWIPE_COOLDOWN_TICKS,
   SWIPE_MAX_SPEED,
   SWIPE_MIN_SPEED,
-  TAP_SWING_POWER,
   TICK_HZ,
 } from '../src/constants.js';
 import { buildCourt } from '../src/court.js';
-import { dashSpeed, hitSpeed, swipePower } from '../src/hit.js';
+import { hitSpeed, impulseSpeed, swipePower } from '../src/hit.js';
 import { createMatch, servePoint, setPaused, sideOf, step } from '../src/match.js';
-import { capBallVelocity, maxUpSpeedAt } from '../src/physics.js';
+import { capBallVelocity, maxUpSpeedAt, slimeXRange } from '../src/physics.js';
 import type { SimEvent, SimState, Team } from '../src/types.js';
 import { count, court4, player, rallyState, run, runUntil, slots, swipe, tap, withPlayer } from './helpers.js';
 
@@ -38,6 +44,18 @@ const GROUND_Y = c.floorY - PLAYER_RADIUS_MM;
 /** Ball parked far above everything (no slime can reach it in a few ticks), no serve hold. */
 function quiet(over: Partial<SimState> = {}): SimState {
   return rallyState(c, { x: 35, y: -400 }, over);
+}
+
+/** Velocity right after the swipe (the 'dash' event is pushed before the tick's physics). */
+function dashOf(ev: readonly SimEvent[]): { vx: number; vy: number } {
+  const d = ev.find((e) => e.type === 'dash');
+  if (!d || d.type !== 'dash') throw new Error('no dash event');
+  return d;
+}
+
+/** Like quiet(), but the ball hangs up there (serve hold) so long runs are not interrupted by a point. */
+function still(): SimState {
+  return rallyState(c, { x: 35, y: -400 }, { serveHoldTicks: 1e9 });
 }
 
 describe('board: one slime per phone', () => {
@@ -60,7 +78,7 @@ describe('board: one slime per phone', () => {
     });
   });
 
-  it('a slime cannot leave its own phone, pass the net, rise above the screen or sink into the floor', () => {
+  it('a slime stays on its TEAM side (net plane and outer edges are walls), inside the screen and above the floor', () => {
     const dirs: [number, number][] = [
       [3000, 0],
       [-3000, 0],
@@ -69,106 +87,300 @@ describe('board: one slime per phone', () => {
       [0, -3000],
       [0, 3000],
     ];
-    let s = quiet();
+    let s = still();
     for (let t = 0; t < 600; t++) {
       const d = dirs[Math.floor(t / 9) % dirs.length]!;
       const r = step(s, s.players.map((p) => swipe(p.id, d[0], d[1])));
-      s = { ...r.state, ball: { x: 35, y: -400, vx: 0, vy: 0 } };
-      s.players.forEach((p, i) => {
-        const rect = c.rects[i]!;
-        expect(p.x).toBeGreaterThanOrEqual(rect.x + PLAYER_RADIUS_MM - 1e-9);
-        expect(p.x).toBeLessThanOrEqual(rect.x + rect.w - PLAYER_RADIUS_MM + 1e-9);
+      s = r.state;
+      s.players.forEach((p) => {
+        const { lo, hi } = slimeXRange(c, p.team);
+        expect(p.x).toBeGreaterThanOrEqual(lo - 1e-9);
+        expect(p.x).toBeLessThanOrEqual(hi + 1e-9);
         expect(p.y).toBeGreaterThanOrEqual(PLAYER_RADIUS_MM - 1e-9);
         expect(p.y).toBeLessThanOrEqual(GROUND_Y + 1e-9);
         expect(sideOf(c, p.x)).toBe(p.team);
-        expect(Math.abs(p.x - c.netX)).toBeGreaterThan(c.netHalfWidth);
+        expect(Math.abs(p.x - c.netX)).toBeGreaterThanOrEqual(c.netHalfWidth + PLAYER_RADIUS_MM - 1e-9);
       });
+    }
+  });
+
+  it('slimeXRange is the whole team side: [R, net - half - R] for coral, [net + half + R, width - R] for cyan', () => {
+    expect(slimeXRange(c, 0)).toEqual({ lo: PLAYER_RADIUS_MM, hi: c.netX - c.netHalfWidth - PLAYER_RADIUS_MM });
+    expect(slimeXRange(c, 1)).toEqual({ lo: c.netX + c.netHalfWidth + PLAYER_RADIUS_MM, hi: c.width - PLAYER_RADIUS_MM });
+  });
+
+  it('T7: in 2v2 the coral slime of phone 1 can glide through the open gap onto phone 2', () => {
+    let s = still();
+    const r1 = c.rects[1]!;
+    let maxX = 0;
+    let inGap = false;
+    for (let t = 0; t < 120; t++) {
+      s = step(s, t % 8 === 0 ? [swipe('p0', 1000, 0)] : []).state;
+      const x = player(s, 'p0').x;
+      maxX = Math.max(maxX, x);
+      if (x > c.rects[0]!.x + c.rects[0]!.w && x < r1.x) inGap = true;
+    }
+    expect(inGap).toBe(true);
+    expect(maxX).toBeGreaterThan(r1.x + PLAYER_RADIUS_MM);
+    expect(player(s, 'p0').y).toBe(GROUND_Y);
+  });
+
+  it('the net plane is a wall for slimes over the full height, also high above the net top', () => {
+    // p1 in the air well above the net top, moving fast toward the net
+    let s = withPlayer(still(), 'p1', { x: 130, y: c.netTopY - 40, vx: 400, vy: 0, onGround: false });
+    for (let t = 0; t < 60; t++) {
+      s = step(s, []).state;
+      const p = player(s, 'p1');
+      expect(p.x).toBeLessThanOrEqual(c.netX - c.netHalfWidth - PLAYER_RADIUS_MM + 1e-9);
+    }
+    // the into-wall velocity is zeroed; the fall goes on (smooth boundary, no stick)
+    expect(player(s, 'p1').vx).toBe(0);
+    expect(player(s, 'p1').onGround).toBe(true);
+  });
+
+  it('T11: the ball flies over the net while slimes cannot cross it', () => {
+    let s = rallyState(c, { x: c.netX - 30, y: 20, vx: 300, vy: 0 }, { serveHoldTicks: 0 });
+    s = withPlayer(s, 'p1', { x: 130, vx: 400 });
+    let crossed = false;
+    for (let t = 0; t < 40; t++) {
+      const r = step(s, t === 0 ? [swipe('p1', 900, -600)] : []);
+      s = r.state;
+      if (r.events.some((e) => e.type === 'cross' && e.toTeam === 1)) crossed = true;
+      expect(sideOf(c, player(s, 'p1').x)).toBe(0);
+    }
+    expect(crossed).toBe(true);
+    expect(s.ball.x).toBeGreaterThan(c.netX);
+  });
+
+  it('T8: every slime has the same hitbox radius PLAYER_RADIUS_MM', () => {
+    for (const p of createMatch(c, { seed: 1 }).players) {
+      const far = rallyState(c, { x: p.x, y: p.y - (RR + 0.3), vx: 0, vy: 0 }, { serveHoldTicks: 1e9 });
+      // with the ball held, contact still releases the hold: a far ball is never touched
+      expect(step(far, []).state.serveHoldTicks).toBe(1e9 - 1);
+      const touching = rallyState(c, { x: p.x, y: p.y - (RR - 0.3), vx: 0, vy: 0 }, { serveHoldTicks: 1e9 });
+      expect(step(touching, []).state.serveHoldTicks).toBe(0);
     }
   });
 });
 
-describe('control: swipe', () => {
+describe('control: swipe impulses', () => {
   it('swipe power is normalised between the minimum and maximum swipe speed', () => {
     expect(swipePower(0)).toBe(0);
     expect(swipePower(SWIPE_MIN_SPEED)).toBe(0);
     expect(swipePower((SWIPE_MIN_SPEED + SWIPE_MAX_SPEED) / 2)).toBeCloseTo(0.5, 9);
     expect(swipePower(SWIPE_MAX_SPEED)).toBe(1);
     expect(swipePower(1e9)).toBe(1);
+    expect(impulseSpeed(0)).toBe(IMPULSE_MIN);
+    expect(impulseSpeed(1)).toBe(IMPULSE_MAX);
+    expect(impulseSpeed(7)).toBe(IMPULSE_MAX);
   });
 
-  it('a swipe dashes the slime in the swipe direction with speed from the swipe power', () => {
-    const s = quiet();
-    const r = step(s, [swipe('p1', -600, 0)]);
-    const dash = r.events.find((e) => e.type === 'dash');
-    expect(dash).toEqual({ type: 'dash', playerId: 'p1', vx: -dashSpeed(swipePower(600)), vy: 0 });
-    const p = player(r.state, 'p1');
-    expect(p.x).toBeLessThan(113);
-    expect(p.facing).toBe(-1);
-    expect(p.swingUntil).toBe(s.tick + SWING_TICKS);
-    expect(p.swingDirX).toBeCloseTo(-1, 12);
-    expect(p.swingPower).toBeCloseTo(swipePower(600), 12);
+  it('T1: a short horizontal ground swipe moves the slime horizontally with zero vertical motion', () => {
+    let s = still();
+    const r = step(s, [swipe('p1', 300, 0)]);
+    expect(r.events).toContainEqual({ type: 'dash', playerId: 'p1', vx: expect.any(Number), vy: 0 });
+    s = r.state;
+    let prevX = 113;
+    for (let t = 0; t < 90; t++) {
+      const p = player(s, 'p1');
+      expect(p.y).toBe(GROUND_Y);
+      expect(p.vy).toBe(0);
+      expect(p.onGround).toBe(true);
+      expect(p.x).toBeGreaterThanOrEqual(prevX);
+      prevX = p.x;
+      s = step(s, []).state;
+    }
+    expect(prevX).toBeGreaterThan(113 + 3);
+    expect(player(s, 'p1').facing).toBe(1);
   });
 
-  it('dash speed rises with power and is capped (slow and very fast/long swipes clamp)', () => {
-    const speedOf = (v: number) => {
-      const e = step(quiet(), [swipe('p1', v, 0)]).events.find((x) => x.type === 'dash');
-      return e && e.type === 'dash' ? e.vx : NaN;
+  it('a ground push glides, then settles smoothly (no instant stop, no teleport)', () => {
+    const r0 = step(still(), [swipe('p1', -SWIPE_MAX_SPEED, 0)]);
+    let s = r0.state;
+    const v0 = dashOf(r0.events).vx;
+    expect(v0).toBeCloseTo(-Math.min(IMPULSE_MAX, PLAYER_MAX_VX), 6);
+    const s6 = run(s, 6).state; // 0.1 s later it is still clearly moving
+    expect(player(s6, 'p1').vx).toBeLessThan(-0.5 * PLAYER_MAX_VX);
+    let maxStep = 0;
+    let prev = player(s, 'p1').x;
+    for (let t = 0; t < 60; t++) {
+      s = step(s, []).state;
+      maxStep = Math.max(maxStep, Math.abs(player(s, 'p1').x - prev));
+      prev = player(s, 'p1').x;
+    }
+    expect(player(s, 'p1').vx).toBe(0);
+    expect(maxStep).toBeLessThanOrEqual((PLAYER_MAX_VX / 60) * 1.0001);
+    // weak pushes glide less than strong ones
+    const glide = (v: number) => {
+      // p0 (outer coral phone) has ~100 mm of team side in front of it
+      const q = run(step(still(), [swipe('p0', v, 0)]).state, 90).state;
+      return player(q, 'p0').x - 35;
     };
-    expect(speedOf(50)).toBeCloseTo(DASH_MIN_SPEED, 9);
-    expect(speedOf(SWIPE_MIN_SPEED)).toBeCloseTo(DASH_MIN_SPEED, 9);
-    const mid = speedOf(800);
-    expect(mid).toBeGreaterThan(DASH_MIN_SPEED);
-    expect(mid).toBeLessThan(DASH_MAX_SPEED);
-    expect(speedOf(SWIPE_MAX_SPEED)).toBeCloseTo(DASH_MAX_SPEED, 9);
-    expect(speedOf(1e7)).toBeCloseTo(DASH_MAX_SPEED, 9);
+    expect(glide(150)).toBeLessThan(glide(500));
+    expect(glide(500)).toBeLessThan(glide(1000));
   });
 
-  it('an upward swipe jumps; the slime falls back and lands (land event), dashes stop quickly on the ground', () => {
-    let s = step(quiet(), [swipe('p1', 0, -1500)]).state;
-    expect(player(s, 'p1').onGround).toBe(false);
-    expect(player(s, 'p1').y).toBeLessThan(GROUND_Y);
-    const landed = runUntil(s, (_q, ev) => ev.some((e) => e.type === 'land' && e.playerId === 'p1'), 120);
-    expect(landed.ticks).toBeGreaterThan(10);
-    expect(player(landed.state, 'p1').onGround).toBe(true);
-    // a full-power horizontal dash on the ground stops within ~0.3 s
-    s = step(quiet(), [swipe('p0', 1500, 0)]).state;
-    s = run(s, 18).state;
-    expect(player(s, 'p0').vx).toBe(0);
+  it('on the ground: downward parts are ignored and shallow swipes (under ~20 deg) do not jump', () => {
+    const below = step(still(), [swipe('p1', 600, 600)]).state;
+    expect(player(below, 'p1').onGround).toBe(true);
+    expect(player(below, 'p1').vy).toBe(0);
+    expect(player(below, 'p1').vx).toBeGreaterThan(0);
+    const down = step(still(), [swipe('p1', 0, 900)]);
+    expect(player(down.state, 'p1').x).toBe(113);
+    expect(player(down.state, 'p1').vy).toBe(0);
+    expect(count(down.events, 'dash')).toBe(1); // still a swing
+    const a = (deg: number) => {
+      const r = (deg * Math.PI) / 180;
+      return player(step(still(), [swipe('p1', Math.cos(r) * 800, -Math.sin(r) * 800)]).state, 'p1');
+    };
+    expect(a(15).onGround).toBe(true);
+    expect(a(15).vy).toBe(0);
+    expect(a(25).onGround).toBe(false);
+    expect(a(25).vy).toBeLessThan(0);
+    expect(JUMP_MIN_ANGLE).toBeCloseTo((20 * Math.PI) / 180, 9);
   });
 
-  it('swipes also work in the air (air dash)', () => {
-    let s = step(quiet(), [swipe('p1', 0, -1500)]).state;
-    s = run(s, 10).state;
-    expect(player(s, 'p1').onGround).toBe(false);
-    const r = step({ ...s, cooldownUntil: {} }, [swipe('p1', 1500, 0)]);
-    expect(count(r.events, 'dash')).toBe(1);
-    expect(player(r.state, 'p1').vx).toBeGreaterThan(DASH_MAX_SPEED * 0.9);
+  it('T2: a strong upward swipe launches; airtime 0.8-1.0 s and the apex stays on the screen (y >= R)', () => {
+    const r0 = step(still(), [swipe('p1', 0, -SWIPE_MAX_SPEED)]);
+    let s = r0.state;
+    expect(dashOf(r0.events).vy).toBeCloseTo(-PLAYER_JUMP_MAX_SPEED, 6);
+    let ticks = 1;
+    let minY = Infinity;
+    while (!player(s, 'p1').onGround && ticks < 200) {
+      s = step(s, []).state;
+      minY = Math.min(minY, player(s, 'p1').y);
+      ticks++;
+    }
+    expect(ticks * DT).toBeGreaterThanOrEqual(0.8);
+    expect(ticks * DT).toBeLessThanOrEqual(1.0);
+    expect(minY).toBeGreaterThan(PLAYER_RADIUS_MM);
+    expect(player(s, 'p1').x).toBe(113);
   });
 
-  it('input cooldown: 120 ms between swipes per player', () => {
-    let s = quiet();
-    const r1 = step(s, [swipe('p1', 500, 0)]);
-    expect(count(r1.events, 'dash')).toBe(1);
-    s = r1.state;
-    let accepted = -1;
-    for (let i = 1; i < 20 && accepted < 0; i++) {
-      const r = step(s, [swipe('p1', -500, 0), swipe('p2', 500, 0)]);
-      const dashes = r.events.filter((e) => e.type === 'dash');
-      // other players are not affected by p1's cooldown (only the first p2 swipe is accepted)
-      if (i === 1) expect(dashes.some((e) => e.type === 'dash' && e.playerId === 'p2')).toBe(true);
-      if (dashes.some((e) => e.type === 'dash' && e.playerId === 'p1')) accepted = i;
+  it('a weak upward swipe gives a small hop', () => {
+    const r0 = step(still(), [swipe('p1', 0, -150)]);
+    const s = r0.state;
+    expect(dashOf(r0.events).vy).toBeCloseTo(-PLAYER_JUMP_MIN_SPEED, 6);
+    const r = runUntil(s, (q) => player(q, 'p1').onGround, 200);
+    expect(r.ticks * DT).toBeLessThan(0.45);
+  });
+
+  it('T3: a diagonal swipe gives a matching diagonal launch', () => {
+    for (const deg of [35, 45, 60, 120, 135]) {
+      const a = (deg * Math.PI) / 180;
+      const s = step(still(), [swipe('p1', Math.cos(a) * SWIPE_MAX_SPEED, -Math.sin(a) * SWIPE_MAX_SPEED)]).state;
+      const p = player(s, 'p1');
+      const got = (Math.atan2(-p.vy, p.vx) * 180) / Math.PI;
+      expect(Math.abs(got - deg)).toBeLessThan(4);
+      expect(p.onGround).toBe(false);
+    }
+  });
+
+  it('T4: the jump follows a gravity arc back to the ground and lands without bounce or jitter', () => {
+    let s = step(still(), [swipe('p1', 400, -800)]).state;
+    const ys: number[] = [];
+    const landed = runUntil(s, (q, ev) => ev.some((e) => e.type === 'land' && e.playerId === 'p1'), 200);
+    expect(landed.ticks).toBeGreaterThan(20);
+    s = landed.state;
+    expect(player(s, 'p1').y).toBe(GROUND_Y);
+    expect(player(s, 'p1').vy).toBe(0);
+    for (let t = 0; t < 30; t++) {
+      s = step(s, []).state;
+      ys.push(player(s, 'p1').y);
+      expect(player(s, 'p1').onGround).toBe(true);
+    }
+    expect(new Set(ys).size).toBe(1);
+    // the arc: rises, then falls (vy increases monotonically by gravity)
+    let q = step(still(), [swipe('p1', 400, -800)]).state;
+    let prevVy = player(q, 'p1').vy;
+    for (let t = 0; t < 20; t++) {
+      q = step(q, []).state;
+      expect(player(q, 'p1').vy).toBeGreaterThan(prevVy);
+      prevVy = player(q, 'p1').vy;
+    }
+  });
+
+  it('T5: a downward swipe in the air dives: the slime lands sooner than without it', () => {
+    const up = step(still(), [swipe('p1', 0, -SWIPE_MAX_SPEED)]).state;
+    const apexish = run(up, 20).state;
+    const free = runUntil(apexish, (q) => player(q, 'p1').onGround, 200).ticks;
+    const dive = step(apexish, [swipe('p1', 0, SWIPE_MAX_SPEED)]);
+    const dived = runUntil(dive.state, (q) => player(q, 'p1').onGround, 200).ticks + 1;
+    expect(dived).toBeLessThan(free - 5);
+  });
+
+  it('in the air sideways swipes steer, and the speed is capped', () => {
+    const air = run(step(still(), [swipe('p1', 0, -SWIPE_MAX_SPEED)]).state, 10).state;
+    const r = step(air, [swipe('p1', SWIPE_MAX_SPEED, 0)]);
+    const p = player(r.state, 'p1');
+    expect(p.vx).toBeGreaterThan(0.5 * IMPULSE_MAX);
+    expect(p.vx).toBeLessThanOrEqual(PLAYER_MAX_VX);
+    expect(Math.hypot(p.vx, p.vy)).toBeLessThanOrEqual(PLAYER_MAX_SPEED + 1e-9);
+  });
+
+  it('one upward air boost per airtime (weaker than a ground jump), refilled on landing', () => {
+    let s = step(still(), [swipe('p1', 0, -400)]).state;
+    s = run(s, 15).state;
+    const vyBefore = player(s, 'p1').vy;
+    const rb = step(s, [swipe('p1', 0, -SWIPE_MAX_SPEED)]);
+    s = rb.state;
+    const boosted = player(s, 'p1');
+    expect(boosted.vy).toBeLessThan(vyBefore);
+    expect(dashOf(rb.events).vy).toBeCloseTo(-AIR_BOOST_FACTOR * PLAYER_JUMP_MAX_SPEED, 6);
+    expect(-boosted.vy).toBeLessThan(PLAYER_JUMP_MAX_SPEED);
+    expect(boosted.airBoostsLeft).toBe(0);
+    s = run(s, 15).state;
+    const vy2 = player(s, 'p1').vy;
+    s = step(s, [swipe('p1', 0, -SWIPE_MAX_SPEED)]).state;
+    expect(player(s, 'p1').vy).toBeGreaterThan(vy2); // second boost refused: only gravity acted
+    s = runUntil(s, (q) => player(q, 'p1').onGround, 300).state;
+    expect(player(s, 'p1').airBoostsLeft).toBe(AIR_BOOSTS);
+  });
+
+  it('impulses add to momentum: two equal swipes are faster than one, up to the cap', () => {
+    const one = step(still(), [swipe('p1', 300, 0)]).state;
+    const v1 = player(one, 'p1').vx;
+    const two = step(run(one, SWIPE_COOLDOWN_TICKS - 1).state, [swipe('p1', 300, 0)]).state;
+    expect(player(two, 'p1').vx).toBeGreaterThan(v1 * 1.5);
+    let s = still();
+    for (let i = 0; i < 6; i++) s = step(run(s, SWIPE_COOLDOWN_TICKS - 1).state, [swipe('p1', SWIPE_MAX_SPEED, 0)]).state;
+    expect(player(s, 'p1').vx).toBeLessThanOrEqual(PLAYER_MAX_VX);
+    // an opposite swipe brakes instead of replacing the velocity
+    const brake = step(run(one, SWIPE_COOLDOWN_TICKS - 1).state, [swipe('p1', -300, 0)]).state;
+    expect(Math.abs(player(brake, 'p1').vx)).toBeLessThan(v1);
+  });
+
+  it('T9: rapid swipes 80 ms apart all apply (no lock); the cooldown is ~70 ms', () => {
+    expect(SWIPE_COOLDOWN_TICKS).toBe(Math.round(0.07 * TICK_HZ));
+    const at = new Set([0, 1, 2, 3, 4, 5].map((k) => Math.round(k * 0.08 * TICK_HZ)));
+    let s = still();
+    let dashes = 0;
+    for (let t = 0; t <= 30; t++) {
+      const r = step(s, at.has(t) ? [swipe('p1', t % 2 ? 400 : -400, -300)] : []);
+      dashes += r.events.filter((e) => e.type === 'dash' && e.playerId === 'p1').length;
       s = r.state;
     }
-    expect(accepted).toBe(SWIPE_COOLDOWN_TICKS);
-    expect(SWIPE_COOLDOWN_TICKS).toBe(Math.round(0.12 * TICK_HZ));
+    expect(dashes).toBe(at.size);
+    // within the cooldown a second swipe is ignored; other players are not affected
+    const r1 = step(still(), [swipe('p1', 500, 0)]);
+    const r2 = step(r1.state, [swipe('p1', -500, 0), swipe('p2', 500, 0)]);
+    expect(r2.events.filter((e) => e.type === 'dash').map((e) => (e.type === 'dash' ? e.playerId : ''))).toEqual(['p2']);
+  });
+
+  it('taps and touches do nothing', () => {
+    const s = still();
+    const r = step(s, [tap('p1'), tap('p0')]);
+    expect(r.events).toEqual([]);
+    expect(r.state.players).toEqual(run(s, 1).state.players);
+    expect(r.state.cooldownUntil).toEqual({});
   });
 
   it('ignores zero, non-finite and unknown-player swipes', () => {
-    const s = quiet();
+    const s = still();
     for (const i of [swipe('p1', 0, 0), swipe('p1', NaN, 1), swipe('p1', Infinity, 0), swipe('nobody', 500, 0)]) {
       const r = step(s, [i]);
       expect(count(r.events, 'dash')).toBe(0);
-      expect(r.state.players).toEqual(s.players);
+      expect(r.state.players).toEqual(step(s, []).state.players);
     }
   });
 
@@ -178,33 +390,15 @@ describe('control: swipe', () => {
     expect(r.events.filter((e) => e.type === 'dash')).toEqual([]);
     expect(r.state.players).toEqual(s.players);
   });
-});
 
-describe('control: tap', () => {
-  it('a tap is a small hop straight up with a gentle upward swing toward the net', () => {
-    const s = quiet();
-    const r = step(s, [tap('p1')]);
-    expect(r.events).toContainEqual({ type: 'dash', playerId: 'p1', vx: 0, vy: -HOP_SPEED });
-    const p = player(r.state, 'p1');
-    expect(p.x).toBe(113);
-    expect(p.onGround).toBe(false);
+  it('a swipe opens a 0.35 s swing in the swipe direction with its power', () => {
+    const s = still();
+    const p = player(step(s, [swipe('p1', -600, 0)]).state, 'p1');
+    expect(p.facing).toBe(-1);
     expect(p.swingUntil).toBe(s.tick + SWING_TICKS);
-    expect(p.swingPower).toBe(TAP_SWING_POWER);
-    expect(p.swingDirX).toBeGreaterThan(0); // toward the net (coral)
-    expect(p.swingDirY).toBeLessThan(-0.9);
-    const q = player(step(quiet(), [tap('p2')]).state, 'p2');
-    expect(q.swingDirX).toBeLessThan(0); // cyan: toward the net is left
-  });
-
-  it('a tap in the air does not hop but still opens a swing', () => {
-    let s = step(quiet(), [tap('p1')]).state;
-    s = run(s, 8).state;
-    const before = player(s, 'p1');
-    const r = step(s, [tap('p1')]);
-    expect(count(r.events, 'dash')).toBe(0);
-    const p = player(r.state, 'p1');
-    expect(p.vy).toBeGreaterThan(before.vy); // only gravity acted
-    expect(p.swingUntil).toBe(s.tick + SWING_TICKS);
+    expect(p.swingDirX).toBeCloseTo(-1, 12);
+    expect(p.swingPower).toBeCloseTo(swipePower(600), 12);
+    expect(SWING_TICKS * DT).toBeCloseTo(0.35, 9);
   });
 });
 
@@ -236,15 +430,40 @@ describe('swing hits', () => {
     }
   });
 
+  it('T10: an airborne slime (after a jump) hits the ball', () => {
+    // p1 jumps from the floor; ~0.3 s later it is high in the air and swipes at a ball beside its head
+    let s = step(still(), [swipe('p1', 0, -SWIPE_MAX_SPEED)]).state;
+    s = run(s, 18).state;
+    const p = player(s, 'p1');
+    expect(p.onGround).toBe(false);
+    expect(GROUND_Y - p.y).toBeGreaterThan(50);
+    s = { ...s, serveHoldTicks: 0, ball: { x: p.x + RR - 1, y: p.y - 2, vx: 0, vy: 0 } };
+    const r = step(s, [swipe('p1', 800, -300)]);
+    const hit = r.events.find((e) => e.type === 'hit');
+    expect(hit).toMatchObject({ type: 'hit', playerId: 'p1' });
+    expect(r.state.ball.vx).toBeGreaterThan(200);
+  });
+
+  it('the slime velocity is carried into the hit: a moving slime hits harder than a still one (capped)', () => {
+    const still0 = -step(contactSetup(-1, 0), [swipe('p1', -400, 0)]).state.ball.vx;
+    const moving = -step(withPlayer(contactSetup(-1, 0), 'p1', { vx: -300 }), [swipe('p1', -400, 0)]).state.ball.vx;
+    expect(moving).toBeGreaterThan(still0 + 0.5 * HIT_CARRY * 300);
+    const fast = step(withPlayer(contactSetup(-1, 0), 'p1', { vx: -PLAYER_MAX_VX }), [swipe('p1', -1e6, 0)]).state.ball;
+    expect(Math.hypot(fast.vx, fast.vy)).toBeLessThanOrEqual(MAX_SPEED + 8);
+  });
+
   it('hit speed rises from a gentle minimum to a capped maximum with swipe power', () => {
-    const speeds = [100, 400, 700, 1000, 1300, 1500, 5000, 1e6].map((v) => {
+    const speeds = [50, 250, 400, 550, 700, 1000, 5000, 1e6].map((v) => {
       const r = step(contactSetup(-1, 0), [swipe('p1', -v, 0)]);
       const hit = r.events.find((e) => e.type === 'hit');
       expect(hit && hit.type === 'hit' ? hit.power : -1).toBeCloseTo(swipePower(v), 12);
       return Math.hypot(r.state.ball.vx, r.state.ball.vy);
     });
-    expect(speeds[0]).toBeCloseTo(HIT_MIN_SPEED, -1);
-    for (let i = 1; i < 6; i++) expect(speeds[i]!).toBeGreaterThan(speeds[i - 1]!);
+    // power 0: HIT_MIN_SPEED plus the carried slime velocity (air steer of the weakest impulse)
+    expect(speeds[0]).toBeGreaterThanOrEqual(HIT_MIN_SPEED);
+    expect(speeds[0]).toBeLessThan(HIT_MIN_SPEED + HIT_CARRY * IMPULSE_MIN + 5);
+    for (let i = 1; i < 5; i++) expect(speeds[i]!).toBeGreaterThan(speeds[i - 1]!);
+    for (let i = 5; i < 8; i++) expect(speeds[i]!).toBeGreaterThanOrEqual(speeds[i - 1]! - 1e-6);
     expect(speeds[5]).toBeCloseTo(speeds[6]!, 6);
     expect(speeds[7]).toBeCloseTo(speeds[6]!, 6);
     for (const v of speeds) expect(v).toBeLessThanOrEqual(MAX_SPEED + 8);
@@ -306,7 +525,7 @@ describe('swing hits', () => {
     expect(r.state.touches).toEqual({ team: 0, count: 1 });
     // teammate p0 hits it next (ball moved next to p0 by the test harness)
     s = withPlayer(r.state, 'p0', { x: 50, y: 80, onGround: false });
-    s = { ...s, ball: { x: 30, y: 75, vx: 0, vy: 0 } };
+    s = { ...s, ball: { x: 36, y: 75, vx: 0, vy: 0 } };
     r = step(s, [swipe('p0', -300, -900)]);
     expect(r.events.find((e) => e.type === 'hit')).toMatchObject({ playerId: 'p0', touch: 2 });
     // crossing the net resets possession
@@ -339,7 +558,7 @@ describe('no tunnelling through a dashing slime', () => {
         s = withPlayer(s, 'p1', { x: 98, y: 70, onGround: false });
         s = swing
           ? step(s, [swipe('p1', ux * 5000, uy * 5000)]).state
-          : step(withPlayer(s, 'p1', { vx: ux * DASH_MAX_SPEED, vy: uy * DASH_MAX_SPEED }), []).state;
+          : step(withPlayer(s, 'p1', { vx: ux * PLAYER_MAX_SPEED, vy: uy * PLAYER_MAX_SPEED }), []).state;
         for (let t = 0; t < 12 && s.phase === 'rally'; t++) {
           const p = player(s, 'p1');
           const rx = s.ball.x - p.x;
@@ -403,7 +622,7 @@ describe('scoring', () => {
       [230, 1],
       [75, 0],
     ] as const) {
-      const r = run(rallyState(c, { x, y: 60 }), 300);
+      const r = run(rallyState(c, { x, y: 60 }), 200);
       const points = r.events.filter((e) => e.type === 'point');
       expect(points).toHaveLength(1);
       expect(points[0]).toEqual({ type: 'point', scorer: landed === 0 ? 1 : 0, reason: 'floor', score: landed === 0 ? [0, 1] : [1, 0] });

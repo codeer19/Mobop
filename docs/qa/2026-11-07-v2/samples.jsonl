@@ -2,3 +2,11 @@
 {"key":"scoreSync.n4","at":"2026-11-08T07:14:19.193Z","value":{"points":[{"skewMs":42,"eventToHudMs":[109,91,128,92]},{"skewMs":36,"eventToHudMs":[95,90,44,89]},{"skewMs":40,"eventToHudMs":[92,94,93,87]}]}}
 {"key":"scoreSync.n2","at":"2026-11-08T08:01:34.569Z","value":{"points":[{"skewMs":11,"eventToHudMs":[141,142]},{"skewMs":9,"eventToHudMs":[121,117]},{"skewMs":13,"eventToHudMs":[105,124]}]}}
 {"key":"scoreSync.n4","at":"2026-11-08T08:01:57.704Z","value":{"points":[{"skewMs":26,"eventToHudMs":[109,108,108,110]},{"skewMs":27,"eventToHudMs":[112,115,73,107]},{"skewMs":104,"eventToHudMs":[106,108,220,106]}]}}
+{"key":"scoreSync.n2","at":"2026-11-08T11:03:57.651Z","value":{"points":[{"skewMs":24,"eventToHudMs":[135,149]},{"skewMs":14,"eventToHudMs":[111,106]},{"skewMs":13,"eventToHudMs":[135,128]}]}}
+{"key":"scoreSync.n4","at":"2026-11-08T11:04:17.232Z","value":{"points":[{"skewMs":37,"eventToHudMs":[142,99,98,143]},{"skewMs":37,"eventToHudMs":[96,91,95,100]},{"skewMs":35,"eventToHudMs":[90,96,91,89]}]}}
+{"key":"scoreSync.n2","at":"2026-11-08T12:24:01.960Z","value":{"points":[{"skewMs":11,"eventToHudMs":[134,134]},{"skewMs":13,"eventToHudMs":[134,137]},{"skewMs":12,"eventToHudMs":[115,117]}]}}
+{"key":"scoreSync.n4","at":"2026-11-08T12:24:21.305Z","value":{"points":[{"skewMs":33,"eventToHudMs":[84,123,84,87]},{"skewMs":33,"eventToHudMs":[123,81,123,126]},{"skewMs":36,"eventToHudMs":[83,125,83,79]}]}}
+{"key":"scoreSync.n2","at":"2026-11-08T13:29:46.286Z","value":{"points":[{"skewMs":19,"eventToHudMs":[129,137]},{"skewMs":14,"eventToHudMs":[128,134]},{"skewMs":20,"eventToHudMs":[107,143]}]}}
+{"key":"scoreSync.n4","at":"2026-11-08T13:30:05.801Z","value":{"points":[{"skewMs":43,"eventToHudMs":[92,145,94,89]},{"skewMs":35,"eventToHudMs":[101,98,98,94]},{"skewMs":37,"eventToHudMs":[97,95,93,94]}]}}
+{"key":"scoreSync.n2","at":"2026-11-08T13:53:37.820Z","value":{"points":[{"skewMs":21,"eventToHudMs":[129,140]},{"skewMs":19,"eventToHudMs":[101,140]},{"skewMs":15,"eventToHudMs":[115,117]}]}}
+{"key":"scoreSync.n4","at":"2026-11-08T13:53:57.808Z","value":{"points":[{"skewMs":41,"eventToHudMs":[81,92,99,104]},{"skewMs":74,"eventToHudMs":[91,93,44,89]},{"skewMs":34,"eventToHudMs":[92,89,92,46]}]}}

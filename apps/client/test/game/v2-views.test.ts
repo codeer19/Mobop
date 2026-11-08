@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { BALL_RADIUS_MM, MAX_SPEED, PLAYER_RADIUS_MM } from '@mobop/sim';
+import { BALL_RADIUS_MM, MAX_SPEED, PLAYER_MAX_VX, PLAYER_RADIUS_MM } from '@mobop/sim';
 import { ASSETS } from '../../src/assets/manifest.js';
 import { FAST_SPEED, SPIN_REPEAT_RAD, ballLook, ballScale, hitBurstScale, shadowWidth, spinFrame, trailPose } from '../../src/game/ball-view.js';
 import {
+  BREATH_AMOUNT,
+  BREATH_MS,
+  GHOST_SPEED,
   HIT_MS,
   IDLE_SPEED,
+  LAND_FULL_SPEED,
   LAND_MS,
+  PRELAUNCH_MS,
   feetY,
+  offscreenMarker,
+  slimeGhost,
   resultPose,
   selectSlimeAnim,
   slimeFrame,
@@ -134,6 +141,53 @@ describe('slime sprite scaling and squash', () => {
     expect(s.sx).toBeGreaterThan(1.1);
     expect(s.sx * s.sy).toBeCloseTo(1);
     expect(slimeSquash({ vx: 0, vy: 0, onGround: true }, LAND_MS * 3)).toEqual({ sx: 1, sy: 1 });
+  });
+
+  it('T8: every slime sheet is drawn at the same physical size: body width = 2 x PLAYER_RADIUS_MM (one shared constant)', () => {
+    const sheets = Object.values(ASSETS.characters.sheets);
+    expect(sheets.length).toBe(5);
+    const widths = sheets.map((s) => s.bodyWidth * slimePlacement(s).scale);
+    for (const w of widths) expect(w).toBeCloseTo(2 * PLAYER_RADIUS_MM, 9);
+    const scales = new Set(sheets.map((s) => slimePlacement(s).scale));
+    expect(scales.size).toBe(1);
+    expect(PLAYER_RADIUS_MM).toBe(8);
+  });
+
+  it('land squash scales with the impact speed; the pre-launch squash is short; hits pop; idle breathes', () => {
+    const g = { vx: 0, vy: 0, onGround: true };
+    const soft = slimeSquash(g, { msSinceLand: 0, landSpeed: 80 });
+    const hard = slimeSquash(g, { msSinceLand: 0, landSpeed: LAND_FULL_SPEED });
+    expect(hard.sx).toBeGreaterThan(soft.sx);
+    expect(soft.sx).toBeGreaterThan(1);
+    const pre = slimeSquash(g, { msSinceLand: Infinity, msSinceSwipe: PRELAUNCH_MS / 2 });
+    expect(pre.sx).toBeGreaterThan(1.05);
+    expect(pre.sy).toBeLessThan(0.95);
+    expect(slimeSquash(g, { msSinceLand: Infinity, msSinceSwipe: PRELAUNCH_MS + 1 })).toEqual({ sx: 1, sy: 1 });
+    expect(PRELAUNCH_MS).toBeLessThanOrEqual(100);
+    const pop = slimeSquash(g, { msSinceLand: Infinity, msSinceHit: HIT_MS / 2 });
+    expect(pop.sx).toBeGreaterThan(1.05);
+    expect(pop.sy).toBeGreaterThan(1.05);
+    const b1 = slimeSquash(g, { msSinceLand: Infinity, now: BREATH_MS / 4 });
+    expect(b1.sy).toBeCloseTo(1 + BREATH_AMOUNT, 6);
+    expect(b1.sx * b1.sy).toBeCloseTo(1, 9);
+    // in the air: stretch along the velocity, no breathing
+    const air = slimeSquash({ vx: 0, vy: -400, onGround: false }, { msSinceLand: Infinity, now: BREATH_MS / 4 });
+    expect(air.sy).toBeGreaterThan(1.03);
+  });
+
+  it('a faint ghost trails a fast slime only', () => {
+    expect(slimeGhost(GHOST_SPEED - 1, 0)).toBeNull();
+    const g = slimeGhost(PLAYER_MAX_VX, 0)!;
+    expect(g.dx).toBeLessThan(0);
+    expect(g.alpha).toBeLessThanOrEqual(0.35);
+    expect(slimeGhost(-PLAYER_MAX_VX, 0)!.dx).toBeGreaterThan(0);
+  });
+
+  it('your slime off this screen (on a teammate phone) gets an edge marker on that side', () => {
+    const view = { viewX: 78, viewY: 0, viewW: 70, viewH: 150 };
+    expect(offscreenMarker(113, 124, view, 30, 120)).toBeNull();
+    expect(offscreenMarker(35, 124, view, 30, 120)).toEqual({ side: -1, y: 120 });
+    expect(offscreenMarker(200, 10, view, 30, 120)).toEqual({ side: 1, y: 30 });
   });
 
   it('team base shrinks and fades with height; visibility follows the camera', () => {

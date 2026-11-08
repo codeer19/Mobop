@@ -20,7 +20,8 @@ export function slots(n: number, w = 70, h = 150): DeviceSlot[] {
 
 /**
  * 4 phones, 70 x 150 mm, gap 8. Rects: p0 0..70, p1 78..148 (coral), p2 156..226, p3 234..304 (cyan).
- * netX 152, floorY 132, netTopY 69. Slimes start at x = 35, 113, 191, 269 and y = 120.
+ * netX 152, netHalfWidth 8, floorY 132, netTopY 69. Slimes start at x = 35, 113, 191, 269 and y = 124
+ * (PLAYER_RADIUS_MM 8). Coral slimes move in x 8..136, cyan in 168..296 (team sides).
  */
 export function court4(): Court {
   return buildCourt(slots(4));

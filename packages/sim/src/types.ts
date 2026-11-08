@@ -21,7 +21,10 @@ export interface DeviceSlot {
   heightMm: number;
 }
 
-/** The world rectangle a phone shows (its camera). Each player's slime stays inside its own rect. */
+/**
+ * The world rectangle a phone shows (its camera). A slime starts at the centre of its own rect and may move anywhere on
+ * its team's side (slimeXRange), including teammates' rects; the net plane is a wall for slimes.
+ */
 export interface CourtRect {
   playerId: string;
   team: Team;
@@ -79,6 +82,8 @@ export interface PlayerBody {
   swingPower: number;
   /** After a hit, this slime only separates from the ball (no velocity change) while tick < noBumpUntil, so the hit keeps its direction. */
   noBumpUntil: number;
+  /** Upward air boosts left in the current airtime (refilled on landing). */
+  airBoostsLeft: number;
 }
 
 /**
@@ -134,8 +139,8 @@ export interface SimState {
 
 /**
  * Player intents. Clients never send ball or slime positions.
- * flick = a swipe: dash/jump the slime in the swipe direction; its swing can hit the ball.
- * tap   = a short hop straight up with a gentle upward swing.
+ * flick = a swipe: adds an impulse to the slime's momentum in the swipe direction (applySwipe); its swing can hit the ball.
+ * tap   = kept for wire compatibility only: a no-op in v2.1 (the client never sends it).
  * touchX/touchY are sent for diagnostics only and ignored by the v2 rules.
  */
 export type Intent =

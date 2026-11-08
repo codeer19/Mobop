@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCourt, createMatch, step } from '../src/index.js';
+import { AIR_BOOST_FACTOR, PLAYER_GRAVITY, PLAYER_RADIUS_MM, buildCourt, createMatch, jumpSpeed, impulseSpeed, step, swipePower } from '../src/index.js';
 import type { Intent, SimState } from '../src/types.js';
 
 const court = buildCourt([
@@ -8,8 +8,8 @@ const court = buildCourt([
 ]);
 const up = (id: string, s: SimState): Intent => ({ kind: 'flick', playerId: id, touchX: 0, touchY: 0, vx: 0, vy: -300, renderTick: s.tick });
 
-describe('slimes cannot fly (regression, real-phone e2e 2026-11-07)', () => {
-  it('repeated up-swipes in the air add no lift; the slime keeps landing', () => {
+describe('slimes cannot fly (regression, real-phone e2e 2026-11-07; v2.1 allows one air boost per airtime)', () => {
+  it('repeated up-swipes add at most one boost per airtime; the slime keeps landing', () => {
     let s = createMatch(court, { seed: 3 });
     let lands = 0;
     let minY = Infinity;
@@ -19,8 +19,11 @@ describe('slimes cannot fly (regression, real-phone e2e 2026-11-07)', () => {
       lands += r.events.filter((e) => e.type === 'land' && e.playerId === 'a').length;
       if (s.phase === 'rally') minY = Math.min(minY, s.players[0]!.y);
     }
-    expect(lands).toBeGreaterThan(30);
-    // a ground jump at this power rises ~13 mm; flying used to reach the top edge (y = 12)
-    expect(court.floorY - 12 - minY).toBeLessThan(25);
+    expect(lands).toBeGreaterThan(20);
+    // drag-free bound: a ground jump plus one boost from its apex
+    const v = jumpSpeed(impulseSpeed(swipePower(300)));
+    const bound = (v * v + (AIR_BOOST_FACTOR * v) ** 2) / (2 * PLAYER_GRAVITY);
+    expect(court.floorY - PLAYER_RADIUS_MM - minY).toBeLessThanOrEqual(bound + 0.5);
+    expect(court.floorY - PLAYER_RADIUS_MM - minY).toBeGreaterThan(10);
   });
 });

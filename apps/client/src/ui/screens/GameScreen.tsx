@@ -8,7 +8,7 @@ import { makeCamera } from '../../game/camera.js';
 import { GOAL_PILL_WIDTH, GoalPill, ScorePill } from '../components/Hud.js';
 import { Box, Title, UiText } from '../components/Layout.js';
 import { Banner, BANNER_PAD, Panel, teamBannerTone } from '../components/Surfaces.js';
-import { hudFromEvents } from '../hud-logic.js';
+import { hudFromEvents, isFreshMatch, isStalePoint } from '../hud-logic.js';
 import { avatarMap, namePillText, pauseDeadline, secondsUntil, teamName } from '../lobby-logic.js';
 import { SCREEN } from '../tokens.js';
 
@@ -63,6 +63,11 @@ export function GameScreen({ source, myName, players, paused, roomCode, onResult
     }, HUD_MS);
     return () => window.clearInterval(id);
   }, [source]);
+
+  // BUG-1: drop a point mark left over from the previous match (rematch restarts ticks at 0).
+  useEffect(() => {
+    if (point && (isStalePoint(frame, point) || isFreshMatch(frame))) setPoint(null);
+  }, [frame, point]);
 
   const onEvent = useCallback(
     (e: TimedEvent) => {

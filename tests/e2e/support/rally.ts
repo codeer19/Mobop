@@ -11,9 +11,11 @@ export interface Sample {
   vy: number;
   paused: boolean;
   phase: string;
+  /** Every slime as rendered at the same moment (x, y), in court.rects order. */
+  slimes: { x: number; y: number }[];
 }
 
-type TraceWindow = { __trace?: (number | string)[][]; __traceOn?: boolean; __raf?: number; __t0?: number; __mobop?: { frame(): Frame | null } };
+type TraceWindow = { __trace?: (number | string | number[])[][]; __traceOn?: boolean; __raf?: number; __t0?: number; __mobop?: { frame(): Frame | null } };
 
 /**
  * Starts recording `__mobop.frame()` every 8 ms (the data a phone renders). Software-rendered headless Chromium only reaches
@@ -23,7 +25,7 @@ type TraceWindow = { __trace?: (number | string)[][]; __traceOn?: boolean; __raf
 export async function startTrace(phone: Phone): Promise<void> {
   await phone.page.evaluate(() => {
     const w = window as unknown as TraceWindow;
-    const rows: (number | string)[][] = [];
+    const rows: (number | string | number[])[][] = [];
     w.__trace = rows;
     w.__traceOn = true;
     w.__raf = 0;
@@ -35,7 +37,7 @@ export async function startTrace(phone: Phone): Promise<void> {
       }
       const f = w.__mobop?.frame();
       const last = rows[rows.length - 1];
-      if (f && (!last || last[1] !== f.tick)) rows.push([performance.timeOrigin + performance.now(), f.tick, f.ball.x, f.ball.y, f.ball.vx, f.ball.vy, f.paused ? 1 : 0, f.phase]);
+      if (f && (!last || last[1] !== f.tick)) rows.push([performance.timeOrigin + performance.now(), f.tick, f.ball.x, f.ball.y, f.ball.vx, f.ball.vy, f.paused ? 1 : 0, f.phase, f.players.flatMap((p) => [p.x, p.y])]);
     }, 8);
     const loop = (): void => {
       if (!w.__traceOn) return;
@@ -54,8 +56,14 @@ export async function stopTrace(phone: Phone): Promise<Sample[]> {
     return { rows: w.__trace ?? [], fps: (w.__raf ?? 0) / ((performance.now() - (w.__t0 ?? 0)) / 1000) };
   });
   phone.renderFps = res.fps;
-  return res.rows.map((r) => ({ t: r[0] as number, tick: r[1] as number, x: r[2] as number, y: r[3] as number, vx: r[4] as number, vy: r[5] as number, paused: r[6] === 1, phase: r[7] as string }));
+  return res.rows.map((r) => ({ t: r[0] as number, tick: r[1] as number, x: r[2] as number, y: r[3] as number, vx: r[4] as number, vy: r[5] as number, paused: r[6] === 1, phase: r[7] as string, slimes: pairsOf(r[8] as number[]) }));
 }
+function pairsOf(flat: number[]): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  for (let i = 0; i + 1 < flat.length; i += 2) out.push({ x: flat[i]!, y: flat[i + 1]! });
+  return out;
+}
+
 export interface Continuity {
   samples: number;
   /** Consecutive-sample pairs that were evaluated (inside the window and the rally). */
@@ -99,34 +107,69 @@ export function continuity(s: readonly Sample[], onlyTicks?: [number, number]): 
   return { samples: s.length, pairs, rateHz: span > 0 ? s.length / span : 0, maxStepMm: maxStep, maxJumpMm: maxJump, worst, maxTickGap: maxGap };
 }
 
-/** Ball position of trace `b` at tick `tick`, linearly interpolated, or null outside its range. */
-function ballAtTick(b: readonly Sample[], tick: number): { x: number; y: number } | null {
+/** Ball position of trace `b` at tick `tick` and the tick gap of the two samples it was interpolated from. */
+function ballAtTickGap(b: readonly Sample[], tick: number): { x: number; y: number; gap: number; from: number; to: number } | null {
   for (let i = 1; i < b.length; i++) {
     const p = b[i - 1]!;
     const q = b[i]!;
     if (tick >= p.tick && tick <= q.tick && q.tick > p.tick) {
       const k = (tick - p.tick) / (q.tick - p.tick);
-      return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k };
+      return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, gap: q.tick - p.tick, from: p.tick, to: q.tick };
     }
   }
   return null;
 }
 
-/** Largest disagreement (mm) between two phones about where the ball was at the same sim tick. */
-export function crossPhoneAgreement(a: readonly Sample[], b: readonly Sample[], contactTicks: readonly number[] = []): { compared: number; maxDiffMm: number } {
+/**
+ * A sim event at tick c shows up in the rendered ball from about c - 3 (snapshots arrive every 2 ticks and the renderer blends the velocity of the two
+ * snapshots around the sample) to c + 1. Pairs of samples whose span comes within this slack of an event are not continuity evidence.
+ */
+export const CONTACT_SLACK_TICKS = 3;
+
+export interface Agreement {
+  compared: number;
+  maxDiffMm: number;
+  /** The worst comparison: tick, the two positions, the sample gap on the other phone and what was near the ball. */
+  worst: { tick: number; ax: number; ay: number; bx: number; by: number; gapTicks: number; slimeMm: number; netMm: number } | null;
+}
+
+/**
+ * Largest disagreement (mm) between two phones about where the ball was at the same sim tick. Ticks within 3 of a contact event
+ * are skipped. `court` is optional; when given, comparisons where the ball is within a slime's reach or the net body's reach
+ * (a silent, un-evented contact is possible: bumps slower than 60 mm/s emit no event) are skipped as well and counted in `skippedNearContact`.
+ */
+export function crossPhoneAgreement(a: readonly Sample[], b: readonly Sample[], contactTicks: readonly number[] = [], court?: Court): Agreement & { skippedNearContact: number; maxDiffNearContactMm: number } {
   let max = 0;
+  let maxNear = 0;
   let n = 0;
+  let skipped = 0;
+  let worst: Agreement['worst'] = null;
   for (const s of a) {
     // a contact between the two samples around this tick makes linear interpolation wrong, not the phones
     if (contactTicks.some((t) => Math.abs(t - s.tick) <= 3)) continue;
-    const other = ballAtTick(b, s.tick);
+    const other = ballAtTickGap(b, s.tick);
     if (!other) continue;
+    // the other phone's sample pair around this tick must not straddle a contact either (linear interpolation across it is wrong)
+    if (contactTicks.some((t) => t >= other.from - CONTACT_SLACK_TICKS && t <= other.to + CONTACT_SLACK_TICKS)) continue;
+    const diff = Math.hypot(s.x - other.x, s.y - other.y);
+    const slimeMm = nearestSlimeMm(s);
+    const netMm = court ? netGapMm(court, s) : Infinity;
+    if (court && (slimeMm < PLAYER_REACH_MM || netMm < NET_REACH_MM)) {
+      skipped++;
+      maxNear = Math.max(maxNear, diff);
+      continue;
+    }
     n++;
-    max = Math.max(max, Math.hypot(s.x - other.x, s.y - other.y));
+    if (diff > max) worst = { tick: s.tick, ax: s.x, ay: s.y, bx: other.x, by: other.y, gapTicks: other.gap, slimeMm: Number(slimeMm.toFixed(1)), netMm: Number(netMm.toFixed(1)) };
+    max = Math.max(max, diff);
   }
-  return { compared: n, maxDiffMm: max };
+  return { compared: n, maxDiffMm: max, worst, skippedNearContact: skipped, maxDiffNearContactMm: maxNear };
 }
 
+/** Ball centre this close to a slime centre (slime radius 8 + ball radius 9 + 3 mm): a soft bump may have happened without an event. */
+export const PLAYER_REACH_MM = 20;
+/** Ball surface this close to the net body: a soft net bounce may have happened without an event. */
+export const NET_REACH_MM = 12;
 export interface DiskStats {
   /** Pixels inside the disk (screenshot pixels). */
   total: number;
@@ -199,7 +242,11 @@ export interface SeamStats {
   right: number;
   left: number;
   maxJumpMm: number;
-  worst: { tickA: number; tickB: number; xa: number; xb: number } | null;
+  /** Pairs left out because the ball was within reach of a slime or the net body (an un-evented soft contact is possible). */
+  skippedNearContact: number;
+  /** Largest jump among those left-out pairs (reported, not asserted). */
+  maxJumpNearContactMm: number;
+  worst: { tickA: number; tickB: number; xa: number; xb: number; slimeMmA: number; slimeMmB: number; netMmA: number; netMmB: number } | null;
 }
 
 /**
@@ -207,30 +254,35 @@ export interface SeamStats {
  * counts when it is a rally pair within (gap / 2 + 20 mm) of the seam and no ball contact (hit, bump, wall, net, floor,
  * point, serve) happened between them; the jump is the deviation from the motion the ball's own velocity predicts.
  */
-export function seamContinuity(samples: readonly Sample[], court: Court, contactTicks: readonly number[]): SeamStats[] {
+export function seamContinuity(samples: readonly Sample[], court: Court, contactTicks: readonly number[], skipNearContact = false): SeamStats[] {
   const out: SeamStats[] = [];
   for (let i = 0; i + 1 < court.rects.length; i++) {
     const a0 = court.rects[i]!;
     const b0 = court.rects[i + 1]!;
     const centre = (a0.x + a0.w + b0.x) / 2;
     const near = court.gapMm / 2 + 20;
-    const st: SeamStats = { seam: i, kind: a0.team === b0.team ? 'teammates' : 'net', pairs: 0, right: 0, left: 0, maxJumpMm: 0, worst: null };
+    const st: SeamStats = { seam: i, kind: a0.team === b0.team ? 'teammates' : 'net', pairs: 0, right: 0, left: 0, maxJumpMm: 0, skippedNearContact: 0, maxJumpNearContactMm: 0, worst: null };
     for (let k = 1; k < samples.length; k++) {
       const a = samples[k - 1]!;
       const b = samples[k]!;
       if (b.tick <= a.tick || a.paused || b.paused || a.phase !== 'rally' || b.phase !== 'rally') continue;
       if (Math.min(Math.abs(a.x - centre), Math.abs(b.x - centre)) > near && (a.x - centre) * (b.x - centre) > 0) continue;
-      if (contactTicks.some((t) => t >= a.tick - 1 && t <= b.tick + 1)) continue;
+      if (contactTicks.some((t) => t >= a.tick - CONTACT_SLACK_TICKS && t <= b.tick + CONTACT_SLACK_TICKS)) continue;
       if ((a.x - centre) * (b.x - centre) < 0) {
         if (a.x < centre) st.right++;
         else st.left++;
       }
-      st.pairs++;
       const dt = (b.tick - a.tick) / 60;
       const jump = Math.hypot(b.x - (a.x + ((a.vx + b.vx) / 2) * dt), b.y - (a.y + ((a.vy + b.vy) / 2) * dt));
+      if (skipNearContact && (Math.min(nearestSlimeMm(a), nearestSlimeMm(b)) < PLAYER_REACH_MM || Math.min(netGapMm(court, a), netGapMm(court, b)) < NET_REACH_MM)) {
+        st.skippedNearContact++;
+        st.maxJumpNearContactMm = Math.max(st.maxJumpNearContactMm, jump);
+        continue;
+      }
+      st.pairs++;
       if (jump > st.maxJumpMm) {
         st.maxJumpMm = jump;
-        st.worst = { tickA: a.tick, tickB: b.tick, xa: a.x, xb: b.x };
+        st.worst = { tickA: a.tick, tickB: b.tick, xa: a.x, xb: b.x, slimeMmA: Number(nearestSlimeMm(a).toFixed(1)), slimeMmB: Number(nearestSlimeMm(b).toFixed(1)), netMmA: Number(netGapMm(court, a).toFixed(1)), netMmB: Number(netGapMm(court, b).toFixed(1)) };
       }
     }
     out.push(st);
@@ -238,14 +290,30 @@ export function seamContinuity(samples: readonly Sample[], court: Court, contact
   return out;
 }
 
+/** Distance (mm) between the ball centre and the nearest slime centre of a sample. */
+export function nearestSlimeMm(s: Sample): number {
+  return s.slimes.reduce((m, p) => Math.min(m, Math.hypot(p.x - s.x, p.y - s.y)), Infinity);
+}
+
+/** Distance (mm) from the ball centre to the net body (a capsule from the net top to the floor). */
+export function netGapMm(court: Court, s: Sample): number {
+  const qy = Math.min(Math.max(s.y, court.netTopY), court.floorY);
+  return Math.hypot(s.x - court.netX, s.y - qy) - court.netHalfWidth;
+}
+
 /** Ticks of every sim event that changes the ball's velocity or position outside the integrator. */
 export function contactTicksOf(events: readonly { tick: number; ev: { type: string } }[]): number[] {
   const kinds = new Set(['hit', 'bump', 'wall', 'net', 'floor', 'point', 'serve', 'matchEnd']);
   return events.filter((e) => kinds.has(e.ev.type)).map((e) => e.tick);
 }
-/** True if a ball of radius  mm centred at (x, y) overlaps the phone's screen. */
+/** True if a ball of radius 
+ mm centred at (x, y) overlaps the phone's screen. */
 export function ballOnScreen(rect: { x: number; y: number; w: number; h: number }, vw: number, vh: number, x: number, y: number, r = 8): boolean {
   const scale = vw / rect.w;
   const c = worldToScreen(rect, vw, vh, x, y);
   return c.x + r * scale > 0 && c.x - r * scale < vw && c.y + r * scale > 0 && c.y - r * scale < vh;
 }
+
+
+
+

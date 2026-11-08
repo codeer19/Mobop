@@ -1,4 +1,5 @@
 import {
+  AIR_BOOSTS,
   COUNTDOWN_TICKS,
   DT,
   GRAVITY,
@@ -17,7 +18,7 @@ import {
   SPIN_DECAY,
   TICK_HZ,
 } from './constants.js';
-import { applyIntent, isAudibleBump, resolveContact } from './hit.js';
+import { applyIntent, isAudibleBump, resolveContact, untangle } from './hit.js';
 import { ballSubstep, slimeSubstep } from './physics.js';
 import { nextRandom } from './rng.js';
 import type {
@@ -140,6 +141,7 @@ export function startPlayer(court: Court, rect: CourtRect): PlayerBody {
     swingDirY: 0,
     swingPower: 0,
     noBumpUntil: 0,
+    airBoostsLeft: AIR_BOOSTS,
   };
 }
 
@@ -232,11 +234,16 @@ function applyIntents(
   for (const intent of intents) {
     const p = players.find((q) => q.id === intent.playerId);
     if (!p) continue;
-    applyIntent(s.court, p, intent, s.tick, cooldownUntil, events);
+    applyIntent(p, intent, s.tick, cooldownUntil, events);
   }
 }
 
-/** Enough substeps that ball and slimes move at most MAX_SUBSTEP_MM relative to each other. */
+/**
+ * Enough substeps that ball and slimes move at most MAX_SUBSTEP_MM relative to each other. Swipes are
+ * applied before this is computed, so the slime speeds already include this tick's impulses (at most
+ * PLAYER_MAX_SPEED; a long fall can be a bit faster, which the current speed covers). Contacts never
+ * speed a slime up within a tick.
+ */
 function substepCount(ballSpeed: number, players: readonly PlayerBody[]): number {
   let slime = 0;
   for (const p of players) slime = Math.max(slime, Math.sqrt(p.vx * p.vx + p.vy * p.vy));
@@ -246,11 +253,7 @@ function substepCount(ballSpeed: number, players: readonly PlayerBody[]): number
 }
 
 function moveSlimes(court: Court, players: PlayerBody[], h: number, events: SimEvent[]): void {
-  for (let k = 0; k < players.length; k++) {
-    const rect = court.rects[k];
-    const p = players[k]!;
-    if (rect) slimeSubstep(court, rect, p, h, events);
-  }
+  for (const p of players) slimeSubstep(court, p, h, events);
 }
 
 function decaySpin(spin: number): number {
@@ -292,7 +295,7 @@ function stepRally(s: SimState, intents: readonly Intent[], events: SimEvent[]):
     for (let k = 0; k < players.length; k++) {
       const p = players[k]!;
       const contactEvents: SimEvent[] = [];
-      const c = resolveContact(court, court.rects[k], p, ball, spin, s.tick, tieSide, contactEvents);
+      const c = resolveContact(court, p, ball, spin, s.tick, tieSide, contactEvents);
       for (const ev of contactEvents) {
         events.push(ev);
         if (ev.type === 'cross') touches = { team: null, count: 0 };
@@ -307,6 +310,15 @@ function stepRally(s: SimState, intents: readonly Intent[], events: SimEvent[]):
       } else if (isAudibleBump(c) && !bumped.has(p.id)) {
         bumped.add(p.id);
         events.push({ type: 'bump', playerId: p.id, x: ball.x, y: ball.y });
+      }
+    }
+    // teammates can share space: a ball squeezed between two slimes must not stay inside either
+    if (players.length > 1) {
+      const untangleEvents: SimEvent[] = [];
+      untangle(court, players, ball, tieSide, untangleEvents);
+      for (const ev of untangleEvents) {
+        events.push(ev);
+        if (ev.type === 'cross') touches = { team: null, count: 0 };
       }
     }
     if (hold === 0) {

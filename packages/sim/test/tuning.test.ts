@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { BALL_RADIUS_MM, DT, PLAYER_RADIUS_MM, SERVE_HOLD_TICKS } from '../src/constants.js';
 import { createMatch, servePoint, sideOf, step } from '../src/match.js';
 import type { SimState } from '../src/types.js';
@@ -70,10 +70,10 @@ function swipeHit(sx: number, sy: number, vx: number, vy: number): Flight {
 }
 
 /** Ball centre at mid height: the slime sits below-left of it by the contact distance. */
-const medium = swipeHit(113 - RR * Math.SQRT1_2, MID + RR * Math.SQRT1_2, 590, -590); // |v| 834 -> power 0.51
-const mediumFromOuterEdge = swipeHit(95 - RR * Math.SQRT1_2, MID + RR * Math.SQRT1_2, 590, -590);
-const gentleUp = swipeHit(113, MID + RR, 0, -300); // power 0.11
-const gentleUpFromFloor = swipeHit(113, c.floorY - PLAYER_RADIUS_MM, 30, -300);
+const medium = swipeHit(113 - RR * Math.SQRT1_2, MID + RR * Math.SQRT1_2, 325, -325); // |v| 460 -> power 0.40 (HIT_CARRY adds the slime's own air-steer velocity)
+const mediumFromOuterEdge = swipeHit(95 - RR * Math.SQRT1_2, MID + RR * Math.SQRT1_2, 325, -325);
+const gentleUp = swipeHit(113, MID + RR, 0, -200); // power 0.11
+const gentleUpFromFloor = swipeHit(113, c.floorY - PLAYER_RADIUS_MM, 20, -200);
 const strongest = swipeHit(113, MID + RR, 0, -5000); // full power straight up from mid height
 const strongestFromTop = swipeHit(113, PLAYER_RADIUS_MM, 0, -5000); // slime jumped to the top edge
 const smash = swipeHit(100, 40, 1500, 1500); // full-power diagonal down from high on the inner coral phone
@@ -93,6 +93,91 @@ function untouchedServe(team: 0 | 1): Flight {
 const serve0 = untouchedServe(0);
 const serve1 = untouchedServe(1);
 
+// ---------------------------------------------------------------- slime movement (v2.1)
+const GROUND_Y = c.floorY - PLAYER_RADIUS_MM;
+
+function stillRally(): SimState {
+  return rallyState(c, { x: 35, y: -400 }, { serveHoldTicks: 1e9 });
+}
+
+/** One swipe by p0 (outer coral phone, x = 35); stats until it is back on the ground and at rest. */
+function slimeMove(vx: number, vy: number): { airtime: number; apexAboveFloorMm: number; minY: number; glideMm: number; settleS: number } {
+  let s = step(stillRally(), [swipe('p0', vx, vy)]).state;
+  let ticks = 1;
+  let air = 0;
+  let minY = s.players[0]!.y;
+  while (ticks < 600) {
+    const p = s.players[0]!;
+    if (!p.onGround) air = ticks;
+    if (p.onGround && p.vx === 0 && ticks > 1) break;
+    s = step(s, []).state;
+    minY = Math.min(minY, s.players[0]!.y);
+    ticks++;
+  }
+  return {
+    airtime: +((air + (air > 0 ? 1 : 0)) * DT).toFixed(3),
+    apexAboveFloorMm: +(GROUND_Y - minY).toFixed(1),
+    minY: +minY.toFixed(1),
+    glideMm: +(s.players[0]!.x - 35).toFixed(1),
+    settleS: +(ticks * DT).toFixed(3),
+  };
+}
+
+/** Seconds for p0 to travel one phone width (70 mm) with a strong swipe every `every` ticks (0 = one swipe). */
+function crossPhone(every: number): number {
+  let s = stillRally();
+  for (let t = 0; t < 600; t++) {
+    const intents = t === 0 || (every > 0 && t % every === 0) ? [swipe('p0', 1000, 0)] : [];
+    s = step(s, intents).state;
+    if (s.players[0]!.x - 35 >= PHONE_W) return +((t + 1) * DT).toFixed(3);
+  }
+  return Infinity;
+}
+
+const fullJump = slimeMove(0, -1000);
+const weakJump = slimeMove(0, -200);
+const diagJump = slimeMove(700, -700);
+const weakPush = slimeMove(150, 0);
+const mediumPush = slimeMove(500, 0);
+const strongPush = slimeMove(1000, 0);
+
+describe('slime movement tuning (v2.1)', () => {
+  it('reports the measurements', () => {
+    console.log(
+      'SLIME_TUNING',
+      JSON.stringify(
+        {
+          radiusMm: PLAYER_RADIUS_MM,
+          fullJump_0_m1000: fullJump,
+          weakJump_0_m200: weakJump,
+          diagonalJump_700_m700: diagJump,
+          weakPush_150: weakPush,
+          mediumPush_500: mediumPush,
+          strongPush_1000: strongPush,
+          crossPhoneOneSwipeS: crossPhone(0),
+          crossPhoneSwipeEvery80msS: crossPhone(5),
+        },
+        null,
+        2,
+      ),
+    );
+  });
+
+  it('a full jump stays up 0.8-1.0 s and its apex stays on the screen', () => {
+    expect(fullJump.airtime).toBeGreaterThanOrEqual(0.8);
+    expect(fullJump.airtime).toBeLessThanOrEqual(1.0);
+    expect(fullJump.minY).toBeGreaterThan(PLAYER_RADIUS_MM);
+  });
+
+  it('pushes glide and settle: weak < medium < strong, a strong push settles within ~0.5 s', () => {
+    expect(weakPush.glideMm).toBeGreaterThan(2);
+    expect(weakPush.glideMm).toBeLessThan(mediumPush.glideMm);
+    expect(mediumPush.glideMm).toBeLessThan(strongPush.glideMm);
+    expect(strongPush.settleS).toBeLessThan(0.6);
+    expect(crossPhone(5)).toBeLessThan(0.4);
+  });
+});
+
 describe('tuning targets (4 phones, 70 x 150 mm, gap 8)', () => {
   it('reports the measurements', () => {
     const fmt = (f: Flight) => ({
@@ -109,10 +194,10 @@ describe('tuning targets (4 phones, 70 x 150 mm, gap 8)', () => {
       'TUNING',
       JSON.stringify(
         {
-          mediumDiagonal_p1_mid_590_m590: fmt(medium),
+          mediumDiagonal_p1_mid_325_m325: fmt(medium),
           mediumDiagonal_p1_outerEdge: fmt(mediumFromOuterEdge),
-          gentleUp_p1_mid_0_m300: fmt(gentleUp),
-          gentleUp_p1_floor_30_m300: fmt(gentleUpFromFloor),
+          gentleUp_p1_mid_0_m200: fmt(gentleUp),
+          gentleUp_p1_floor_20_m200: fmt(gentleUpFromFloor),
           strongestUp_p1_mid: fmt(strongest),
           strongestUp_p1_topEdge: fmt(strongestFromTop),
           smashDown_p1: fmt(smash),

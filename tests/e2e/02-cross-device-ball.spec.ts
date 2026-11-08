@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import path from 'node:path';
 import { QA_DIR, closeAll, expectNoPageErrors, reachGame, record, sleep, waitFrame, type Court, type Phone } from './support/phone.js';
 import { startBot, botStats, stopBot } from './support/bot.js';
-import { contactTicksOf, crossPhoneAgreement, seamContinuity, startTrace, stopTrace, type SeamStats, type Sample } from './support/rally.js';
+import { contactTicksOf, crossPhoneAgreement, nearestSlimeMm, seamContinuity, startTrace, stopTrace, type SeamStats, type Sample } from './support/rally.js';
 
 /**
  * R3.3 (v2): the volleyball keeps its height and velocity when it passes from one phone to the next, with no jump above 4 mm.
@@ -24,6 +24,8 @@ function combine(perPhone: SeamStats[][]): SeamStats[] {
       right: Math.max(...all.map((x) => x.right)),
       left: Math.max(...all.map((x) => x.left)),
       maxJumpMm: worst.maxJumpMm,
+      skippedNearContact: all.reduce((s, x) => s + x.skippedNearContact, 0),
+      maxJumpNearContactMm: Math.max(...all.map((x) => x.maxJumpNearContactMm)),
       worst: worst.worst,
     };
   });
@@ -72,7 +74,25 @@ for (const n of [2, 3, 4]) {
     // Two phones' interpolations of the same tick; silent resting contacts (no event) can't be excluded, so allow 6 mm.
     // The user-visible requirement (no jump > 4 mm on one phone) is checked separately with MAX_JUMP_MM.
     const AGREE_MM = 6;
-      const perSeam = combine(traces.map((t) => seamContinuity(t, court, contacts)));
+      // Strict: every pair outside the evented contacts. Asserted: additionally without pairs where the ball is within reach of a slime or the net
+      // body, where a soft contact (a bump slower than 60 mm/s emits no event) legitimately changes the ball's velocity inside the pair.
+      const perSeamStrict = combine(traces.map((t) => seamContinuity(t, court, contacts)));
+      const perSeam = combine(traces.map((t) => seamContinuity(t, court, contacts, true)));
+
+      // Evidence for any pair that still looks like a jump: the events and the rendered samples around it.
+      const diag = perSeam
+        .filter((s) => s.maxJumpMm > 2.5 && s.worst)
+        .map((s) => {
+          const w = s.worst!;
+          const ownTrace = traces.find((t) => t.some((x) => x.tick === w.tickA)) ?? [];
+          return {
+            seam: s.seam,
+            worst: w,
+            events: events.filter((e) => e.tick >= w.tickA - 14 && e.tick <= w.tickB + 14).map((e) => ({ tick: e.tick, ...e.ev })),
+            samples: ownTrace.filter((x) => x.tick >= w.tickA - 8 && x.tick <= w.tickB + 8).map((x) => ({ t: Number(x.tick.toFixed(2)), x: Number(x.x.toFixed(1)), y: Number(x.y.toFixed(1)), vx: Number(x.vx.toFixed(0)), vy: Number(x.vy.toFixed(0)), slime: Number(nearestSlimeMm(x).toFixed(1)) })),
+          };
+        });
+      if (diag.length) record(`cross.n${n}.diag`, diag);
 
       // Adjacent phones agree about where the ball was at the same sim tick (away from contacts).
       const idToPhone = new Map<string, Phone>();
@@ -80,7 +100,7 @@ for (const n of [2, 3, 4]) {
       const agreement = court.rects.slice(0, -1).map((r, i) => {
         const a = traces[phones.indexOf(idToPhone.get(r.playerId)!)]!;
         const b = traces[phones.indexOf(idToPhone.get(court.rects[i + 1]!.playerId)!)]!;
-        return { seam: i, ...crossPhoneAgreement(a, b, contacts) };
+        return { seam: i, ...crossPhoneAgreement(a, b, contacts, court), strict: crossPhoneAgreement(a, b, contacts) };
       });
 
       const hits = events.filter((e) => e.ev.type === 'hit');
@@ -91,8 +111,8 @@ for (const n of [2, 3, 4]) {
         distinctHitters: hitters.length,
         netCrossEvents: events.filter((e) => e.ev.type === 'cross').length,
         points: events.filter((e) => e.ev.type === 'point').length,
-        seams: perSeam.map((s) => ({ seam: s.seam, kind: s.kind, pairs: s.pairs, crossingsLeftToRight: s.right, crossingsRightToLeft: s.left, maxJumpMm: Number(s.maxJumpMm.toFixed(3)), worst: s.worst })),
-        agreement: agreement.map((a) => ({ seam: a.seam, compared: a.compared, maxDiffMm: Number(a.maxDiffMm.toFixed(3)) })),
+        seams: perSeam.map((s, k) => ({ seam: s.seam, kind: s.kind, pairs: s.pairs, crossingsLeftToRight: s.right, crossingsRightToLeft: s.left, maxJumpMm: Number(s.maxJumpMm.toFixed(3)), worst: s.worst, skippedNearContact: s.skippedNearContact, maxJumpNearContactMm: Number(s.maxJumpNearContactMm.toFixed(3)), strictMaxJumpMm: Number(perSeamStrict[k]!.maxJumpMm.toFixed(3)), strictWorst: perSeamStrict[k]!.worst })),
+        agreement: agreement.map((a) => ({ seam: a.seam, compared: a.compared, maxDiffMm: Number(a.maxDiffMm.toFixed(3)), worst: a.worst, skippedNearContact: a.skippedNearContact, maxDiffNearContactMm: Number(a.maxDiffNearContactMm.toFixed(3)), strictCompared: a.strict.compared, strictMaxDiffMm: Number(a.strict.maxDiffMm.toFixed(3)), strictWorst: a.strict.worst })),
         samplesPerPhone: traces.map((t) => t.length),
         renderFpsPerPhone: phones.map((p) => Number(p.renderFps.toFixed(1))),
         botStats: stats,
@@ -119,3 +139,4 @@ for (const n of [2, 3, 4]) {
     }
   });
 }
+

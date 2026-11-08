@@ -2,102 +2,143 @@
   "board.n2": {
     "format": "1V1",
     "tickSpreadSeries": [
-      0.2,
-      0.2,
-      0.2,
+      0,
       0.4,
-      0.8,
-      0.3,
+      0.1,
       0.4,
-      0.5,
       0.3,
-      0.9
+      0.6,
+      0.2,
+      0.3,
+      0.1,
+      0.5
     ],
-    "medianTickSpread": 0.37,
-    "maxTickSpread": 0.92
+    "medianTickSpread": 0.31,
+    "maxTickSpread": 0.64
   },
   "board.n3": {
     "format": "1V2",
     "tickSpreadSeries": [
-      0.9,
-      0.7,
-      0.1,
-      0.3,
-      0.2,
-      0.3,
-      0.3,
+      0,
+      0,
       0.4,
-      0.9,
-      0.5
+      0.8,
+      0.4,
+      0.2,
+      0.4,
+      0.8,
+      0.8,
+      1.2
     ],
-    "medianTickSpread": 0.42,
-    "maxTickSpread": 0.87
+    "medianTickSpread": 0.4,
+    "maxTickSpread": 1.23
   },
   "board.n4": {
     "format": "2V2",
     "tickSpreadSeries": [
       0,
       0.4,
-      0.4,
-      0.3,
+      0.6,
+      0.5,
+      0.7,
+      0.5,
       0.5,
       0.3,
-      0.3,
-      0.9,
-      0.8,
-      0.4
+      2.4,
+      2.7
     ],
-    "medianTickSpread": 0.39,
-    "maxTickSpread": 0.86
+    "medianTickSpread": 0.5,
+    "maxTickSpread": 2.7
   },
   "cross.n2": {
-    "durationS": 10,
-    "hitEvents": 3,
+    "durationS": 10.1,
+    "hitEvents": 4,
     "distinctHitters": 2,
-    "netCrossEvents": 5,
-    "points": 1,
+    "netCrossEvents": 4,
+    "points": 2,
     "seams": [
       {
         "seam": 0,
         "kind": "net",
-        "pairs": 92,
+        "pairs": 93,
         "crossingsLeftToRight": 2,
         "crossingsRightToLeft": 2,
-        "maxJumpMm": 2.175,
+        "maxJumpMm": 0.092,
         "worst": {
-          "tickA": 543.879143994278,
-          "tickB": 546.4080499999999,
-          "xa": 81.35753671433133,
-          "xb": 77.23793800614507
+          "tickA": 606.0123039957085,
+          "tickB": 609.3134699957085,
+          "xa": 85.18852061335238,
+          "xb": 90.60178942734329,
+          "slimeMmA": 113.8,
+          "slimeMmB": 128.3,
+          "netMmA": 89.8,
+          "netMmB": 96.3
+        },
+        "skippedNearContact": 0,
+        "maxJumpNearContactMm": 0,
+        "strictMaxJumpMm": 0.092,
+        "strictWorst": {
+          "tickA": 606.0123039957085,
+          "tickB": 609.3134699957085,
+          "xa": 85.18852061335238,
+          "xb": 90.60178942734329,
+          "slimeMmA": 113.8,
+          "slimeMmB": 128.3,
+          "netMmA": 89.8,
+          "netMmB": 96.3
         }
       }
     ],
     "agreement": [
       {
         "seam": 0,
-        "compared": 197,
-        "maxDiffMm": 0.32
+        "compared": 186,
+        "maxDiffMm": 0.253,
+        "worst": {
+          "tick": 298.20400400143086,
+          "ax": 89.05728109688297,
+          "ay": 21.590552232745488,
+          "bx": 89.06359842252256,
+          "by": 21.84352214063346,
+          "gapTicks": 3.740518002860881,
+          "slimeMm": 57.9,
+          "netMm": 42.2
+        },
+        "skippedNearContact": 0,
+        "maxDiffNearContactMm": 0,
+        "strictCompared": 186,
+        "strictMaxDiffMm": 0.253,
+        "strictWorst": {
+          "tick": 298.20400400143086,
+          "ax": 89.05728109688297,
+          "ay": 21.590552232745488,
+          "bx": 89.06359842252256,
+          "by": 21.84352214063346,
+          "gapTicks": 3.740518002860881,
+          "slimeMm": 57.9,
+          "netMm": null
+        }
       }
     ],
     "samplesPerPhone": [
-      215,
-      212
+      219,
+      216
     ],
     "renderFpsPerPhone": [
-      36.9,
-      36.9
+      37.7,
+      37.6
     ],
     "botStats": [
       {
-        "swipes": 9,
+        "swipes": 7,
         "hitSwipes": 5,
-        "approachSwipes": 4,
+        "approachSwipes": 2,
         "skipped": 0
       },
       {
         "swipes": 4,
-        "hitSwipes": 3,
-        "approachSwipes": 1,
+        "hitSwipes": 4,
+        "approachSwipes": 0,
         "skipped": 0
       }
     ],
@@ -107,68 +148,150 @@
     ]
   },
   "cross.n3": {
-    "durationS": 10.1,
-    "hitEvents": 4,
-    "distinctHitters": 1,
-    "netCrossEvents": 4,
-    "points": 1,
+    "durationS": 10,
+    "hitEvents": 8,
+    "distinctHitters": 3,
+    "netCrossEvents": 6,
+    "points": 0,
     "seams": [
       {
         "seam": 0,
         "kind": "net",
-        "pairs": 54,
-        "crossingsLeftToRight": 1,
-        "crossingsRightToLeft": 2,
-        "maxJumpMm": 2.466,
+        "pairs": 169,
+        "crossingsLeftToRight": 3,
+        "crossingsRightToLeft": 3,
+        "maxJumpMm": 0.122,
         "worst": {
-          "tickA": 377.71659000572106,
-          "tickB": 382.4255640057195,
-          "xa": 95.52196679345194,
-          "xb": 115.97622485821873
+          "tickA": 680.0860940014288,
+          "tickB": 684.8843840014289,
+          "xa": 98.66526553483611,
+          "xb": 91.06414089909458,
+          "slimeMmA": 21.3,
+          "slimeMmB": 29.1,
+          "netMmA": 70.8,
+          "netMmB": 82.5
+        },
+        "skippedNearContact": 0,
+        "maxJumpNearContactMm": 0,
+        "strictMaxJumpMm": 0.122,
+        "strictWorst": {
+          "tickA": 680.0860940014288,
+          "tickB": 684.8843840014289,
+          "xa": 98.66526553483611,
+          "xb": 91.06414089909458,
+          "slimeMmA": 21.3,
+          "slimeMmB": 29.1,
+          "netMmA": 70.8,
+          "netMmB": 82.5
         }
       },
       {
         "seam": 1,
         "kind": "teammates",
-        "pairs": 69,
-        "crossingsLeftToRight": 2,
-        "crossingsRightToLeft": 2,
-        "maxJumpMm": 0.131,
+        "pairs": 61,
+        "crossingsLeftToRight": 1,
+        "crossingsRightToLeft": 1,
+        "maxJumpMm": 0.11,
         "worst": {
-          "tickA": 474.2014560071519,
-          "tickB": 479.0153759985685,
-          "xa": 115.80541854926288,
-          "xb": 128.3500085239747
+          "tickA": 495.96520599570795,
+          "tickB": 500.6507919899863,
+          "xa": 150.44423810669858,
+          "xb": 155.26963226857856,
+          "slimeMmA": 166.6,
+          "slimeMmB": 162.2,
+          "netMmA": 127,
+          "netMmB": 126
+        },
+        "skippedNearContact": 0,
+        "maxJumpNearContactMm": 0,
+        "strictMaxJumpMm": 0.11,
+        "strictWorst": {
+          "tickA": 495.96520599570795,
+          "tickB": 500.6507919899863,
+          "xa": 150.44423810669858,
+          "xb": 155.26963226857856,
+          "slimeMmA": 166.6,
+          "slimeMmB": 162.2,
+          "netMmA": 127,
+          "netMmB": 126
         }
       }
     ],
     "agreement": [
       {
         "seam": 0,
-        "compared": 143,
-        "maxDiffMm": 0.41
+        "compared": 138,
+        "maxDiffMm": 0.384,
+        "worst": {
+          "tick": 482.07791400429005,
+          "ax": 135.87141211195456,
+          "ay": -39.374825996221,
+          "bx": 135.86497853016166,
+          "by": -38.99082805657286,
+          "gapTicks": 5.2142439971387375,
+          "slimeMm": 164.1,
+          "netMm": 117.3
+        },
+        "skippedNearContact": 2,
+        "maxDiffNearContactMm": 0.305,
+        "strictCompared": 140,
+        "strictMaxDiffMm": 0.384,
+        "strictWorst": {
+          "tick": 482.07791400429005,
+          "ax": 135.87141211195456,
+          "ay": -39.374825996221,
+          "bx": 135.86497853016166,
+          "by": -38.99082805657286,
+          "gapTicks": 5.2142439971387375,
+          "slimeMm": 164.1,
+          "netMm": null
+        }
       },
       {
         "seam": 1,
-        "compared": 138,
-        "maxDiffMm": 0.419
+        "compared": 134,
+        "maxDiffMm": 0.381,
+        "worst": {
+          "tick": 701.2829459985692,
+          "ax": 65.6250245208929,
+          "ay": -45.45287973113155,
+          "bx": 65.63424203555456,
+          "by": -45.07218393934699,
+          "gapTicks": 5.037037985694724,
+          "slimeMm": 91.2,
+          "netMm": 107.1
+        },
+        "skippedNearContact": 1,
+        "maxDiffNearContactMm": 0.209,
+        "strictCompared": 135,
+        "strictMaxDiffMm": 0.381,
+        "strictWorst": {
+          "tick": 701.2829459985692,
+          "ax": 65.6250245208929,
+          "ay": -45.45287973113155,
+          "bx": 65.63424203555456,
+          "by": -45.07218393934699,
+          "gapTicks": 5.037037985694724,
+          "slimeMm": 91.2,
+          "netMm": null
+        }
       }
     ],
     "samplesPerPhone": [
-      160,
-      156,
-      160
+      166,
+      161,
+      164
     ],
     "renderFpsPerPhone": [
-      26.4,
-      26.5,
-      26.4
+      27.4,
+      27.5,
+      27.6
     ],
     "botStats": [
       {
-        "swipes": 0,
-        "hitSwipes": 0,
-        "approachSwipes": 0,
+        "swipes": 6,
+        "hitSwipes": 4,
+        "approachSwipes": 2,
         "skipped": 0
       },
       {
@@ -178,8 +301,8 @@
         "skipped": 0
       },
       {
-        "swipes": 2,
-        "hitSwipes": 1,
+        "swipes": 3,
+        "hitSwipes": 2,
         "approachSwipes": 1,
         "skipped": 0
       }
@@ -193,105 +316,228 @@
   "cross.n4": {
     "durationS": 10,
     "hitEvents": 5,
-    "distinctHitters": 4,
-    "netCrossEvents": 4,
+    "distinctHitters": 3,
+    "netCrossEvents": 3,
     "points": 1,
     "seams": [
       {
         "seam": 0,
         "kind": "teammates",
-        "pairs": 43,
-        "crossingsLeftToRight": 1,
+        "pairs": 93,
+        "crossingsLeftToRight": 2,
         "crossingsRightToLeft": 2,
-        "maxJumpMm": 0.166,
+        "maxJumpMm": 0.127,
         "worst": {
-          "tickA": 681.2889080100134,
-          "tickB": 687.2990600042913,
-          "xa": 49.25754611030704,
-          "xb": 69.24087710201907
+          "tickA": 478.1874759985696,
+          "tickB": 483.0357220100131,
+          "xa": 79.86788023954993,
+          "xb": 74.75257735790186,
+          "slimeMmA": 168.2,
+          "slimeMmB": 166.7,
+          "netMmA": 125.6,
+          "netMmB": 127
+        },
+        "skippedNearContact": 0,
+        "maxJumpNearContactMm": 0,
+        "strictMaxJumpMm": 0.127,
+        "strictWorst": {
+          "tickA": 478.1874759985696,
+          "tickB": 483.0357220100131,
+          "xa": 79.86788023954993,
+          "xb": 74.75257735790186,
+          "slimeMmA": 168.2,
+          "slimeMmB": 166.7,
+          "netMmA": 125.6,
+          "netMmB": 127
         }
       },
       {
         "seam": 1,
         "kind": "net",
-        "pairs": 68,
+        "pairs": 109,
         "crossingsLeftToRight": 2,
-        "crossingsRightToLeft": 2,
-        "maxJumpMm": 0.162,
+        "crossingsRightToLeft": 1,
+        "maxJumpMm": 0.134,
         "worst": {
-          "tickA": 603.6106280100148,
-          "tickB": 609.8066500100144,
-          "xa": 148.05475331487742,
-          "xb": 131.91883496565808
+          "tickA": 302.34166399427806,
+          "tickB": 307.0798219942779,
+          "xa": 131.25349477914963,
+          "xb": 135.916716135675,
+          "slimeMmA": 29.4,
+          "slimeMmB": 40.5,
+          "netMmA": 62,
+          "netMmB": 75.3
+        },
+        "skippedNearContact": 0,
+        "maxJumpNearContactMm": 0,
+        "strictMaxJumpMm": 0.134,
+        "strictWorst": {
+          "tickA": 302.34166399427806,
+          "tickB": 307.0798219942779,
+          "xa": 131.25349477914963,
+          "xb": 135.916716135675,
+          "slimeMmA": 29.4,
+          "slimeMmB": 40.5,
+          "netMmA": 62,
+          "netMmB": 75.3
         }
       },
       {
         "seam": 2,
         "kind": "teammates",
-        "pairs": 58,
-        "crossingsLeftToRight": 2,
+        "pairs": 28,
+        "crossingsLeftToRight": 1,
         "crossingsRightToLeft": 1,
-        "maxJumpMm": 0.167,
+        "maxJumpMm": 0.125,
         "worst": {
-          "tickA": 781.3988339985685,
-          "tickB": 787.6990579985687,
-          "xa": 243.2470575988194,
-          "xb": 226.7766272360335
+          "tickA": 698.5712360000002,
+          "tickB": 703.1188040028611,
+          "xa": 252.2879870050233,
+          "xb": 272.18831629539784,
+          "slimeMmA": 137.2,
+          "slimeMmB": 131.6,
+          "netMmA": 121.5,
+          "netMmB": 134.9
+        },
+        "skippedNearContact": 0,
+        "maxJumpNearContactMm": 0,
+        "strictMaxJumpMm": 0.125,
+        "strictWorst": {
+          "tickA": 698.5712360000002,
+          "tickB": 703.1188040028611,
+          "xa": 252.2879870050233,
+          "xb": 272.18831629539784,
+          "slimeMmA": 137.2,
+          "slimeMmB": 131.6,
+          "netMmA": 121.5,
+          "netMmB": 134.9
         }
       }
     ],
     "agreement": [
       {
         "seam": 0,
-        "compared": 120,
-        "maxDiffMm": 2.382
+        "compared": 112,
+        "maxDiffMm": 0.44,
+        "worst": {
+          "tick": 324.7812239957083,
+          "ax": 152.95851658210404,
+          "ay": -42.48887821601815,
+          "bx": 152.95179699431847,
+          "by": -42.04843656636422,
+          "gapTicks": 5.679744005722455,
+          "slimeMm": 115.7,
+          "netMm": 103.9
+        },
+        "skippedNearContact": 0,
+        "maxDiffNearContactMm": 0,
+        "strictCompared": 112,
+        "strictMaxDiffMm": 0.44,
+        "strictWorst": {
+          "tick": 324.7812239957083,
+          "ax": 152.95851658210404,
+          "ay": -42.48887821601815,
+          "bx": 152.95179699431847,
+          "by": -42.04843656636422,
+          "gapTicks": 5.679744005722455,
+          "slimeMm": 115.7,
+          "netMm": null
+        }
       },
       {
         "seam": 1,
-        "compared": 121,
-        "maxDiffMm": 5.47
+        "compared": 112,
+        "maxDiffMm": 0.574,
+        "worst": {
+          "tick": 353.4807339985689,
+          "ax": 179.33700565012032,
+          "ay": -7.70482267100253,
+          "bx": 179.32634832718375,
+          "by": -7.1313624917261595,
+          "gapTicks": 6.221820005722407,
+          "slimeMm": 87.5,
+          "netMm": 74.1
+        },
+        "skippedNearContact": 0,
+        "maxDiffNearContactMm": 0,
+        "strictCompared": 112,
+        "strictMaxDiffMm": 0.574,
+        "strictWorst": {
+          "tick": 353.4807339985689,
+          "ax": 179.33700565012032,
+          "ay": -7.70482267100253,
+          "bx": 179.32634832718375,
+          "by": -7.1313624917261595,
+          "gapTicks": 6.221820005722407,
+          "slimeMm": 87.5,
+          "netMm": null
+        }
       },
       {
         "seam": 2,
-        "compared": 121,
-        "maxDiffMm": 1.823
+        "compared": 112,
+        "maxDiffMm": 0.575,
+        "worst": {
+          "tick": 445.31920000572194,
+          "ax": 115.89622082827704,
+          "ay": 24.475021691045306,
+          "bx": 115.90597957215779,
+          "by": 25.04966009408968,
+          "gapTicks": 5.919540005722354,
+          "slimeMm": 44.7,
+          "netMm": 49.2
+        },
+        "skippedNearContact": 0,
+        "maxDiffNearContactMm": 0,
+        "strictCompared": 112,
+        "strictMaxDiffMm": 0.575,
+        "strictWorst": {
+          "tick": 445.31920000572194,
+          "ax": 115.89622082827704,
+          "ay": 24.475021691045306,
+          "bx": 115.90597957215779,
+          "by": 25.04966009408968,
+          "gapTicks": 5.919540005722354,
+          "slimeMm": 44.7,
+          "netMm": null
+        }
       }
     ],
     "samplesPerPhone": [
-      136,
-      132,
-      134,
-      129
+      137,
+      138,
+      137,
+      139
     ],
     "renderFpsPerPhone": [
-      21.1,
-      21.1,
-      21.1,
-      20.9
+      22.7,
+      22.7,
+      22.7,
+      22.7
     ],
     "botStats": [
       {
-        "swipes": 7,
+        "swipes": 4,
         "hitSwipes": 3,
-        "approachSwipes": 4,
-        "skipped": 0
-      },
-      {
-        "swipes": 1,
-        "hitSwipes": 1,
-        "approachSwipes": 0,
-        "skipped": 0
-      },
-      {
-        "swipes": 1,
-        "hitSwipes": 1,
-        "approachSwipes": 0,
-        "skipped": 0
-      },
-      {
-        "swipes": 3,
-        "hitSwipes": 2,
         "approachSwipes": 1,
+        "skipped": 0
+      },
+      {
+        "swipes": 4,
+        "hitSwipes": 3,
+        "approachSwipes": 1,
+        "skipped": 0
+      },
+      {
+        "swipes": 5,
+        "hitSwipes": 2,
+        "approachSwipes": 3,
+        "skipped": 1
+      },
+      {
+        "swipes": 0,
+        "hitSwipes": 0,
+        "approachSwipes": 0,
         "skipped": 0
       }
     ],
@@ -305,71 +551,71 @@
   "scoreSync.n2": {
     "laterPoints": [
       {
-        "skewMs": 9,
+        "skewMs": 19,
         "eventToHudMs": [
-          121,
-          117
+          101,
+          140
         ]
       },
       {
-        "skewMs": 13,
+        "skewMs": 15,
         "eventToHudMs": [
-          105,
-          124
+          115,
+          117
         ]
       }
     ],
-    "scoreSkewMs": 11,
-    "bannerSkewMs": 11,
+    "scoreSkewMs": 21,
+    "bannerSkewMs": 21,
     "eventReceiptToHudMs": [
-      141,
-      142
+      129,
+      140
     ],
-    "scorer": "CORAL"
+    "scorer": "CYAN"
   },
   "scoreSync.n4": {
     "laterPoints": [
       {
-        "skewMs": 27,
+        "skewMs": 74,
         "eventToHudMs": [
-          112,
-          115,
-          73,
-          107
+          91,
+          93,
+          44,
+          89
         ]
       },
       {
-        "skewMs": 104,
+        "skewMs": 34,
         "eventToHudMs": [
-          106,
-          108,
-          220,
-          106
+          92,
+          89,
+          92,
+          46
         ]
       }
     ],
-    "scoreSkewMs": 26,
-    "bannerSkewMs": 26,
+    "scoreSkewMs": 41,
+    "bannerSkewMs": 41,
     "eventReceiptToHudMs": [
-      109,
-      108,
-      108,
-      110
+      81,
+      92,
+      99,
+      104
     ],
     "scorer": "CYAN"
   },
   "reconnect": {
-    "pauseShownAfterCloseMs": 159,
-    "seatReclaimedToLayoutMs": 815,
-    "seatReclaimedToResumeMessageMs": 839,
+    "pauseShownAfterCloseMs": 182,
+    "seatReclaimedToLayoutMs": 915,
+    "seatReclaimedToResumeMessageMs": 932,
     "countdownSpacingMs": [
-      986,
-      1008
+      995,
+      980
     ],
     "secondsLeftWhenPaused": 30
   },
   "reopenRejoin": {
-    "menuToGameMs": 1327,
+    "menuToGameMs": 1492,
     "rejoiningLabelSeen": true
   },
   "pauseCountdown": {
@@ -390,14 +636,14 @@
     ]
   },
   "networkBlip": {
-    "pausedAfterOfflineMs": 295,
-    "resumedAfterOnlineMs": 1698
+    "pausedAfterOfflineMs": 351,
+    "resumedAfterOnlineMs": 2933
   },
   "holdExpiry": {
-    "closeToLobbyMs": 30564
+    "closeToLobbyMs": 30377
   },
   "holdExpiryShort": {
-    "closeToLobbyMs": 6552,
+    "closeToLobbyMs": 6386,
     "holdMs": 6000,
     "reopenedAppLandedOn": "menu"
   },
@@ -406,7 +652,7 @@
     "match2": "3-0"
   },
   "results.prod": {
-    "final": "0-5"
+    "final": "5-0"
   },
   "uiAudit": {
     "toastsAtAuditTime": {
@@ -598,41 +844,41 @@
     "returnedToLobby": true
   },
   "qa7.floorClamp": {
-    "samples": 280,
+    "samples": 179,
     "floorEvents": 3,
-    "samplesAtFloor": 75,
+    "samplesAtFloor": 64,
     "maxSinkBelowFloorMm": 0,
     "maxPastWallMm": 0,
     "renderFps": [
-      7.5,
-      7.5,
-      7.5,
-      7.5
+      5.7,
+      5.6,
+      5.6,
+      5.6
     ]
   },
   "a.volleyball": {
-    "phone": "Mia",
+    "phone": "Leo",
     "ballScreenCssPx": {
-      "x": 228.6,
+      "x": 161.4,
       "y": 295.4,
       "radius": 50.4
     },
     "diskPixels": {
       "total": 23060,
       "lime": 0,
-      "cream": 12927,
-      "yellow": 2777,
-      "purple": 1568,
-      "ink": 4773
+      "cream": 10831,
+      "yellow": 5726,
+      "purple": 0,
+      "ink": 5459
     },
     "shares": {
       "lime": 0,
-      "cream": 0.561,
-      "yellow": 0.12,
-      "purple": 0.068,
-      "ink": 0.207
+      "cream": 0.47,
+      "yellow": 0.248,
+      "purple": 0,
+      "ink": 0.237
     },
-    "screenshot": "a-volleyball-phone1.png"
+    "screenshot": "a-volleyball-phone2.png"
   },
   "b.players": {
     "moverPhone": "Mia",
@@ -673,10 +919,10 @@
       {
         "phone": "Mia",
         "dxs": [
-          -18.44,
-          -18.44,
-          -18.44,
-          -18.44
+          -26.82,
+          -26.82,
+          -26.82,
+          -26.82
         ]
       },
       {
@@ -709,8 +955,8 @@
     ]
   },
   "c1.parkedBall": {
-    "parkedSeconds": 4.53,
-    "samples": 60,
+    "parkedSeconds": 4.46,
+    "samples": 54,
     "allSlimesOnFloor": true,
     "scoreValues": [
       "0-0"
@@ -718,16 +964,16 @@
     "note": "the product holds a still ball in the air for 3 s countdown + 1.5 s serve hold only; longer holds do not exist (see report)"
   },
   "c2.hopSpam": {
-    "slimeLandingsBeforeFirstBallLanding": 10,
+    "slimeLandingsBeforeFirstBallLanding": 6,
     "landingsPerSlime": [
-      6,
-      4
+      3,
+      3
     ],
     "pointEvents": 1,
     "floorEvents": 1,
     "scoreAfterFirstLanding": [
-      0,
-      1
+      1,
+      0
     ],
     "scoring": {
       "floors": 1,
@@ -739,24 +985,24 @@
       "badScoreSteps": 0,
       "doublePoints": 0,
       "finalScore": [
-        0,
-        1
+        1,
+        0
       ],
       "scoreSeries": [
-        "0-1"
+        "1-0"
       ]
     }
   },
   "c3.longRally": {
     "rallies": [
       {
-        "seconds": 12.9,
-        "hits": 7
+        "seconds": 15,
+        "hits": 9
       }
     ],
-    "longestSeconds": 12.9,
-    "longestHits": 7,
-    "slimeLandEvents": 8,
+    "longestSeconds": 15,
+    "longestHits": 9,
+    "slimeLandEvents": 10,
     "scoring": {
       "floors": 1,
       "points": 1,
@@ -776,37 +1022,59 @@
     }
   },
   "e1.hits": {
-    "hitEvents": 29,
-    "cleanHits": 23,
+    "hitEvents": 34,
+    "cleanHits": 31,
     "slow": {
-      "n": 2,
-      "meanSpeedMmS": 229
+      "n": 23,
+      "meanSpeedMmS": 253
     },
     "fast": {
-      "n": 13,
-      "meanSpeedMmS": 518
+      "n": 3,
+      "meanSpeedMmS": 519
     },
-    "maxAngleErrDeg": 1.77,
+    "maxAngleErrDeg": 1.61,
     "table": [
       {
         "phone": "Mia",
         "sentSpeedMmS": 200,
-        "power": 0.04,
+        "power": 0.11,
         "sentAngleDeg": -20,
-        "ballAngleDeg": -18,
-        "ballSpeedMmS": 228,
-        "simHitSpeedMmS": 231,
-        "angleErrDeg": 1.8,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 253,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.7,
         "capped": false
       },
       {
         "phone": "Mia",
-        "sentSpeedMmS": 1500,
-        "power": 1,
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 252,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
         "sentAngleDeg": -20,
         "ballAngleDeg": -19,
-        "ballSpeedMmS": 516,
-        "simHitSpeedMmS": 520,
+        "ballSpeedMmS": 252,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.6,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 252,
+        "simHitSpeedMmS": 253,
         "angleErrDeg": 0.6,
         "capped": false
       },
@@ -815,230 +1083,296 @@
         "sentSpeedMmS": 1500,
         "power": 1,
         "sentAngleDeg": -20,
-        "ballAngleDeg": -19,
-        "ballSpeedMmS": 516,
-        "simHitSpeedMmS": 520,
-        "angleErrDeg": 0.8,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 1500,
-        "power": 1,
-        "sentAngleDeg": -20,
         "ballAngleDeg": -20,
         "ballSpeedMmS": 518,
         "simHitSpeedMmS": 520,
-        "angleErrDeg": 0.3,
+        "angleErrDeg": 0.2,
         "capped": false
       },
       {
         "phone": "Mia",
-        "sentSpeedMmS": 1500,
+        "sentSpeedMmS": 1100,
         "power": 1,
         "sentAngleDeg": -20,
-        "ballAngleDeg": -19,
-        "ballSpeedMmS": 517,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 519,
         "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.2,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -18,
+        "ballSpeedMmS": 250,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 1.6,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 253,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.7,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 350,
+        "power": 0.28,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 302,
+        "simHitSpeedMmS": 303,
         "angleErrDeg": 0.4,
         "capped": false
       },
       {
         "phone": "Mia",
-        "sentSpeedMmS": 1500,
-        "power": 1,
+        "sentSpeedMmS": 200,
+        "power": 0.11,
         "sentAngleDeg": -20,
-        "ballAngleDeg": -20,
-        "ballSpeedMmS": 519,
-        "simHitSpeedMmS": 520,
-        "angleErrDeg": 0.2,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 254,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.8,
         "capped": false
       },
       {
         "phone": "Mia",
-        "sentSpeedMmS": 1500,
-        "power": 1,
+        "sentSpeedMmS": 200,
+        "power": 0.11,
         "sentAngleDeg": -20,
-        "ballAngleDeg": -20,
-        "ballSpeedMmS": 519,
-        "simHitSpeedMmS": 520,
-        "angleErrDeg": 0.2,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 259,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 1.2,
         "capped": false
       },
       {
         "phone": "Mia",
-        "sentSpeedMmS": 1500,
-        "power": 1,
+        "sentSpeedMmS": 200,
+        "power": 0.11,
         "sentAngleDeg": -20,
-        "ballAngleDeg": -20,
-        "ballSpeedMmS": 518,
-        "simHitSpeedMmS": 520,
-        "angleErrDeg": 0.3,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 252,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.6,
         "capped": false
       },
       {
         "phone": "Mia",
-        "sentSpeedMmS": 1500,
-        "power": 1,
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 259,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 1.2,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 350,
+        "power": 0.28,
         "sentAngleDeg": -20,
         "ballAngleDeg": -20,
-        "ballSpeedMmS": 519,
-        "simHitSpeedMmS": 520,
+        "ballSpeedMmS": 302,
+        "simHitSpeedMmS": 303,
+        "angleErrDeg": 0.4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 254,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.8,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 252,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.6,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 254,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.8,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 252,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.6,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 350,
+        "power": 0.28,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 302,
+        "simHitSpeedMmS": 303,
+        "angleErrDeg": 0.4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 254,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.8,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 253,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.7,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 260,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 1.2,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 252,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.6,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 350,
+        "power": 0.28,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 302,
+        "simHitSpeedMmS": 303,
+        "angleErrDeg": 0.4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 254,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.8,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 252,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.6,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 252,
+        "simHitSpeedMmS": 253,
         "angleErrDeg": 0.3,
         "capped": false
       },
       {
         "phone": "Mia",
         "sentSpeedMmS": 200,
-        "power": 0.04,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -20,
-        "ballSpeedMmS": 230,
-        "simHitSpeedMmS": 231,
-        "angleErrDeg": 0.3,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 1500,
-        "power": 1,
+        "power": 0.11,
         "sentAngleDeg": -20,
         "ballAngleDeg": -19,
-        "ballSpeedMmS": 515,
-        "simHitSpeedMmS": 520,
+        "ballSpeedMmS": 254,
+        "simHitSpeedMmS": 253,
         "angleErrDeg": 0.8,
         "capped": false
       },
       {
         "phone": "Mia",
-        "sentSpeedMmS": 1500,
+        "sentSpeedMmS": 350,
+        "power": 0.28,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 303,
+        "simHitSpeedMmS": 303,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.11,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 253,
+        "simHitSpeedMmS": 253,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1100,
         "power": 1,
         "sentAngleDeg": -20,
         "ballAngleDeg": -20,
         "ballSpeedMmS": 519,
         "simHitSpeedMmS": 520,
-        "angleErrDeg": 0.3,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 1500,
-        "power": 1,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -20,
-        "ballSpeedMmS": 518,
-        "simHitSpeedMmS": 520,
-        "angleErrDeg": 0.3,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 1500,
-        "power": 1,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -20,
-        "ballSpeedMmS": 519,
-        "simHitSpeedMmS": 520,
-        "angleErrDeg": 0.3,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 1500,
-        "power": 1,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -19,
-        "ballSpeedMmS": 517,
-        "simHitSpeedMmS": 520,
-        "angleErrDeg": 0.4,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 500,
-        "power": 0.26,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -19,
-        "ballSpeedMmS": 295,
-        "simHitSpeedMmS": 298,
-        "angleErrDeg": 1.4,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 500,
-        "power": 0.26,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -19,
-        "ballSpeedMmS": 296,
-        "simHitSpeedMmS": 298,
-        "angleErrDeg": 0.5,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 500,
-        "power": 0.26,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -20,
-        "ballSpeedMmS": 297,
-        "simHitSpeedMmS": 298,
-        "angleErrDeg": 0.3,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 500,
-        "power": 0.26,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -19,
-        "ballSpeedMmS": 296,
-        "simHitSpeedMmS": 298,
-        "angleErrDeg": 0.5,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 500,
-        "power": 0.26,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -19,
-        "ballSpeedMmS": 295,
-        "simHitSpeedMmS": 298,
-        "angleErrDeg": 1.4,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 500,
-        "power": 0.26,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -19,
-        "ballSpeedMmS": 294,
-        "simHitSpeedMmS": 298,
-        "angleErrDeg": 1.4,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 500,
-        "power": 0.26,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -19,
-        "ballSpeedMmS": 294,
-        "simHitSpeedMmS": 298,
-        "angleErrDeg": 1.4,
-        "capped": false
-      },
-      {
-        "phone": "Mia",
-        "sentSpeedMmS": 500,
-        "power": 0.26,
-        "sentAngleDeg": -20,
-        "ballAngleDeg": -19,
-        "ballSpeedMmS": 297,
-        "simHitSpeedMmS": 298,
-        "angleErrDeg": 0.5,
+        "angleErrDeg": 0.2,
         "capped": false
       }
     ]
@@ -1069,27 +1403,52 @@
         "phone": "Leo",
         "mode": "fast",
         "flickSent": true
+      },
+      {
+        "phone": "Leo",
+        "mode": "slow",
+        "flickSent": true
       }
     ],
     "hits": [
       {
         "phone": "Leo",
         "power": 0,
-        "sentSpeedMmS": 52,
+        "sentSpeedMmS": 66,
         "sentAngleDeg": -157,
-        "ballAngleDeg": -157,
-        "ballSpeedMmS": 219,
-        "angleErrDeg": 0.4,
+        "ballAngleDeg": -151,
+        "ballSpeedMmS": 290,
+        "angleErrDeg": 6.1,
         "contaminated": false
       },
       {
         "phone": "Leo",
         "power": 0,
-        "sentSpeedMmS": 71,
+        "sentSpeedMmS": 39,
         "sentAngleDeg": -157,
-        "ballAngleDeg": -158,
-        "ballSpeedMmS": 217,
-        "angleErrDeg": 1.5,
+        "ballAngleDeg": -151,
+        "ballSpeedMmS": 289,
+        "angleErrDeg": 6,
+        "contaminated": false
+      },
+      {
+        "phone": "Leo",
+        "power": 0,
+        "sentSpeedMmS": 69,
+        "sentAngleDeg": -157,
+        "ballAngleDeg": -150,
+        "ballSpeedMmS": 293,
+        "angleErrDeg": 7.1,
+        "contaminated": false
+      },
+      {
+        "phone": "Leo",
+        "power": 0,
+        "sentSpeedMmS": 68,
+        "sentAngleDeg": -157,
+        "ballAngleDeg": -153,
+        "ballSpeedMmS": 283,
+        "angleErrDeg": 3.8,
         "contaminated": false
       },
       {
@@ -1097,70 +1456,68 @@
         "power": 0,
         "sentSpeedMmS": 40,
         "sentAngleDeg": -157,
-        "ballAngleDeg": -158,
-        "ballSpeedMmS": 218,
-        "angleErrDeg": 1.2,
-        "contaminated": false
-      },
-      {
-        "phone": "Leo",
-        "power": 0,
-        "sentSpeedMmS": 67,
-        "sentAngleDeg": -157,
-        "ballAngleDeg": -157,
-        "ballSpeedMmS": 219,
-        "angleErrDeg": 0.3,
-        "contaminated": false
+        "ballAngleDeg": -32,
+        "ballSpeedMmS": 216,
+        "angleErrDeg": 124.4,
+        "contaminated": true
       }
     ]
   },
   "match.n2": {
     "format": "1v1",
-    "playSeconds": 25.5,
-    "finalScore": "3-0",
+    "playSeconds": 35.7,
+    "finalScore": "3-2",
     "winnerTeam": 0,
     "scoreSeriesHud": [
       "0-0",
       "1-0",
-      "2-0",
-      "3-0"
+      "1-1",
+      "2-1",
+      "2-2",
+      "3-2"
     ],
     "scoreSeriesSim": [
       "1-0",
-      "2-0",
-      "3-0"
+      "1-1",
+      "2-1",
+      "2-2",
+      "3-2"
     ],
-    "floorEvents": 3,
-    "pointEvents": 3,
-    "serveEvents": 3,
+    "floorEvents": 5,
+    "pointEvents": 5,
+    "serveEvents": 5,
     "serveTeams": [
+      0,
       1,
+      0,
       1,
-      1
+      0
     ],
     "floorTeams": [
       1,
+      0,
       1,
+      0,
       1
     ],
-    "hits": 7,
+    "hits": 11,
     "hitsPerPhone": {
-      "Mia": 3,
-      "Leo": 4
+      "Mia": 6,
+      "Leo": 5
     },
     "distinctHitters": 2,
-    "slimeLandings": 9,
+    "slimeLandings": 13,
     "botStats": [
       {
-        "swipes": 8,
-        "hitSwipes": 3,
-        "approachSwipes": 5,
-        "skipped": 2
+        "swipes": 10,
+        "hitSwipes": 8,
+        "approachSwipes": 2,
+        "skipped": 4
       },
       {
-        "swipes": 11,
-        "hitSwipes": 8,
-        "approachSwipes": 3,
+        "swipes": 9,
+        "hitSwipes": 7,
+        "approachSwipes": 2,
         "skipped": 6
       }
     ],
@@ -1168,21 +1525,21 @@
   },
   "match.n3": {
     "format": "1v2",
-    "playSeconds": 40.1,
+    "playSeconds": 43.1,
     "finalScore": "2-3",
     "winnerTeam": 1,
     "scoreSeriesHud": [
       "0-0",
       "0-1",
-      "0-2",
-      "1-2",
+      "1-1",
+      "2-1",
       "2-2",
       "2-3"
     ],
     "scoreSeriesSim": [
       "0-1",
-      "0-2",
-      "1-2",
+      "1-1",
+      "2-1",
       "2-2",
       "2-3"
     ],
@@ -1190,43 +1547,43 @@
     "pointEvents": 5,
     "serveEvents": 5,
     "serveTeams": [
-      0,
-      0,
-      0,
       1,
-      1
-    ],
-    "floorTeams": [
-      0,
       0,
       1,
       1,
       0
     ],
-    "hits": 12,
+    "floorTeams": [
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "hits": 19,
     "hitsPerPhone": {
-      "Mia": 3,
-      "Leo": 4,
-      "Zoe": 5
+      "Mia": 7,
+      "Leo": 9,
+      "Zoe": 3
     },
     "distinctHitters": 3,
-    "slimeLandings": 18,
+    "slimeLandings": 21,
     "botStats": [
       {
-        "swipes": 8,
-        "hitSwipes": 6,
-        "approachSwipes": 2,
-        "skipped": 4
+        "swipes": 15,
+        "hitSwipes": 12,
+        "approachSwipes": 3,
+        "skipped": 5
       },
       {
-        "swipes": 17,
-        "hitSwipes": 11,
-        "approachSwipes": 6,
+        "swipes": 23,
+        "hitSwipes": 14,
+        "approachSwipes": 9,
         "skipped": 3
       },
       {
-        "swipes": 10,
-        "hitSwipes": 6,
+        "swipes": 7,
+        "hitSwipes": 3,
         "approachSwipes": 4,
         "skipped": 2
       }
@@ -1236,9 +1593,9 @@
   "f.1v2.bothCyanHit": {
     "seconds": 12.1,
     "hitsPerPlayer": {
-      "p_38e5 (coral slot 1)": 1,
-      "p_1ec6 (cyan slot 2)": 1,
-      "p_32a3 (cyan slot 3)": 4
+      "p_ada7 (coral slot 1)": 1,
+      "p_11ef (cyan slot 2)": 2,
+      "p_fbfd (cyan slot 3)": 1
     },
     "rects": [
       {
@@ -1260,73 +1617,69 @@
   },
   "match.n4": {
     "format": "2v2",
-    "playSeconds": 44.5,
-    "finalScore": "2-3",
+    "playSeconds": 56.4,
+    "finalScore": "1-3",
     "winnerTeam": 1,
     "scoreSeriesHud": [
       "0-0",
-      "1-0",
+      "0-1",
       "1-1",
       "1-2",
-      "2-2",
-      "2-3"
+      "1-3"
     ],
     "scoreSeriesSim": [
-      "1-0",
+      "0-1",
       "1-1",
       "1-2",
-      "2-2",
-      "2-3"
+      "1-3"
     ],
-    "floorEvents": 5,
-    "pointEvents": 5,
-    "serveEvents": 5,
+    "floorEvents": 4,
+    "pointEvents": 4,
+    "serveEvents": 4,
     "serveTeams": [
       1,
-      1,
-      0,
-      0,
-      1
-    ],
-    "floorTeams": [
-      1,
-      0,
       0,
       1,
       0
     ],
-    "hits": 15,
+    "floorTeams": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "hits": 32,
     "hitsPerPhone": {
       "Mia": 4,
-      "Leo": 3,
-      "Zoe": 5,
-      "Kai": 3
+      "Leo": 13,
+      "Zoe": 13,
+      "Kai": 2
     },
     "distinctHitters": 4,
-    "slimeLandings": 18,
+    "slimeLandings": 32,
     "botStats": [
       {
         "swipes": 11,
-        "hitSwipes": 5,
-        "approachSwipes": 6,
-        "skipped": 2
-      },
-      {
-        "swipes": 10,
         "hitSwipes": 4,
-        "approachSwipes": 6,
-        "skipped": 3
+        "approachSwipes": 7,
+        "skipped": 4
       },
       {
-        "swipes": 14,
-        "hitSwipes": 7,
-        "approachSwipes": 7,
-        "skipped": 2
+        "swipes": 29,
+        "hitSwipes": 17,
+        "approachSwipes": 12,
+        "skipped": 5
+      },
+      {
+        "swipes": 31,
+        "hitSwipes": 22,
+        "approachSwipes": 9,
+        "skipped": 7
       },
       {
         "swipes": 7,
-        "hitSwipes": 5,
-        "approachSwipes": 2,
+        "hitSwipes": 3,
+        "approachSwipes": 4,
         "skipped": 1
       }
     ],
@@ -1337,34 +1690,34 @@
       "phone": "Mia",
       "mode": "real-touch",
       "kind": "left",
-      "sentVx": -39.680911680911684,
+      "sentVx": -67.07892651096476,
       "sentVy": 0,
-      "dxEnd": -6.880000000000003,
+      "dxEnd": -11.401666666666678,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": -6.8800314290127496,
+      "drawnDxEnd": -11.401703839148194,
       "latency": {
-        "pointerDownToSendMs": 263.699951171875,
-        "sendToDrawnMoveMs": 26.699951171875,
-        "sendToDashEventMs": 53.099853515625,
-        "sendToServerSlimeMovesMs": 85
+        "pointerDownToSendMs": 298.39990234375,
+        "sendToDrawnMoveMs": 2.199951171875,
+        "sendToDashEventMs": 18.800048828125,
+        "sendToServerSlimeMovesMs": 131.89990234375
       }
     },
     {
       "phone": "Mia",
       "mode": "real-touch",
       "kind": "right",
-      "sentVx": 54.04482529366441,
+      "sentVx": 42.63708278082336,
       "sentVy": 0,
-      "dxEnd": 6.880000000000003,
+      "dxEnd": 11.401666666666692,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": 6.880010289087629,
+      "drawnDxEnd": 11.401780993079868,
       "latency": {
-        "pointerDownToSendMs": 82.900146484375,
-        "sendToDrawnMoveMs": 30.199951171875,
-        "sendToDashEventMs": 57.5,
-        "sendToServerSlimeMovesMs": 167.099853515625
+        "pointerDownToSendMs": 210,
+        "sendToDrawnMoveMs": 26.60009765625,
+        "sendToDashEventMs": 25.699951171875,
+        "sendToServerSlimeMovesMs": 76.699951171875
       }
     },
     {
@@ -1372,50 +1725,50 @@
       "mode": "real-touch",
       "kind": "up",
       "sentVx": 0,
-      "sentVy": -63.90984341558819,
+      "sentVy": -54.87526198886584,
       "dxEnd": 0,
       "dyEnd": 0,
-      "riseMm": 8.210257927820237,
-      "drawnDxEnd": -0.1276911567465291,
+      "riseMm": 17.267757137295433,
+      "drawnDxEnd": -0.017822774342143077,
       "latency": {
-        "pointerDownToSendMs": 140.099853515625,
-        "sendToDrawnMoveMs": 27.900146484375,
-        "sendToDashEventMs": 26,
-        "sendToServerSlimeMovesMs": 137.699951171875
+        "pointerDownToSendMs": 163.400146484375,
+        "sendToDrawnMoveMs": 27.89990234375,
+        "sendToDashEventMs": 25.5,
+        "sendToServerSlimeMovesMs": 134.7998046875
       }
     },
     {
       "phone": "Leo",
       "mode": "real-touch",
       "kind": "left",
-      "sentVx": -41.068100847693515,
+      "sentVx": -55.97620770034563,
       "sentVy": 0,
-      "dxEnd": -6.8799999999999955,
+      "dxEnd": -11.401666666666685,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": -6.575508668156999,
+      "drawnDxEnd": -11.401735306811474,
       "latency": {
-        "pointerDownToSendMs": 111.199951171875,
-        "sendToDrawnMoveMs": 27.300048828125,
-        "sendToDashEventMs": 52.39990234375,
-        "sendToServerSlimeMovesMs": 133.89990234375
+        "pointerDownToSendMs": 209.699951171875,
+        "sendToDrawnMoveMs": 2.39990234375,
+        "sendToDashEventMs": 19.599853515625,
+        "sendToServerSlimeMovesMs": 104.800048828125
       }
     },
     {
       "phone": "Leo",
       "mode": "real-touch",
       "kind": "right",
-      "sentVx": 52.58071344669371,
+      "sentVx": 47.975309687159644,
       "sentVy": 0,
-      "dxEnd": 6.8799999999999955,
+      "dxEnd": 11.401666666666685,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": 6.880005998457179,
+      "drawnDxEnd": 11.40170319749771,
       "latency": {
-        "pointerDownToSendMs": 85.699951171875,
-        "sendToDrawnMoveMs": 31.199951171875,
-        "sendToDashEventMs": 29.699951171875,
-        "sendToServerSlimeMovesMs": 140.300048828125
+        "pointerDownToSendMs": 186.89990234375,
+        "sendToDrawnMoveMs": 31.800048828125,
+        "sendToDashEventMs": 24.10009765625,
+        "sendToServerSlimeMovesMs": 111.60009765625
       }
     },
     {
@@ -1423,16 +1776,16 @@
       "mode": "real-touch",
       "kind": "up",
       "sentVx": 0,
-      "sentVy": -39.36598377732214,
+      "sentVy": -45.38995996970395,
       "dxEnd": 0,
       "dyEnd": 0,
-      "riseMm": 8.378638088661774,
-      "drawnDxEnd": -0.2443801074406622,
+      "riseMm": 17.305020806797188,
+      "drawnDxEnd": -0.2834546436732097,
       "latency": {
-        "pointerDownToSendMs": 115.699951171875,
-        "sendToDrawnMoveMs": 26.800048828125,
-        "sendToDashEventMs": 53,
-        "sendToServerSlimeMovesMs": 137.400146484375
+        "pointerDownToSendMs": 197.39990234375,
+        "sendToDrawnMoveMs": 27.400146484375,
+        "sendToDashEventMs": 18.699951171875,
+        "sendToServerSlimeMovesMs": 101.300048828125
       }
     },
     {
@@ -1441,15 +1794,15 @@
       "kind": "left",
       "sentVx": -500,
       "sentVy": 0,
-      "dxEnd": -15.387301587301604,
+      "dxEnd": -26.82,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": -14.017112172369444,
+      "drawnDxEnd": -26.817302106694456,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 30.2998046875,
-        "sendToDashEventMs": 29.89990234375,
-        "sendToServerSlimeMovesMs": 109.39990234375
+        "sendToDrawnMoveMs": 33.5,
+        "sendToDashEventMs": 32.5,
+        "sendToServerSlimeMovesMs": 106.699951171875
       }
     },
     {
@@ -1458,15 +1811,15 @@
       "kind": "right",
       "sentVx": 500,
       "sentVy": 0,
-      "dxEnd": 15.387301587301607,
+      "dxEnd": 22.82,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": 15.3881056575636,
+      "drawnDxEnd": 21.117268066952043,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 34.5,
-        "sendToDashEventMs": 27.199951171875,
-        "sendToServerSlimeMovesMs": 108.2998046875
+        "sendToDrawnMoveMs": 24.5,
+        "sendToDashEventMs": 23.89990234375,
+        "sendToServerSlimeMovesMs": 101.300048828125
       }
     },
     {
@@ -1477,13 +1830,13 @@
       "sentVy": -500,
       "dxEnd": 0,
       "dyEnd": 0,
-      "riseMm": 18.32625925335624,
-      "drawnDxEnd": -1.6057157559459796,
+      "riseMm": 39.831675424899274,
+      "drawnDxEnd": -2.3619468635073773,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 26.300048828125,
-        "sendToDashEventMs": 25.800048828125,
-        "sendToServerSlimeMovesMs": 134.699951171875
+        "sendToDrawnMoveMs": 25.60009765625,
+        "sendToDashEventMs": 24.900146484375,
+        "sendToServerSlimeMovesMs": 101.800048828125
       }
     },
     {
@@ -1492,15 +1845,15 @@
       "kind": "left",
       "sentVx": -500,
       "sentVy": 0,
-      "dxEnd": -15.387301587301593,
+      "dxEnd": -22.820000000000007,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": -15.38835588725135,
+      "drawnDxEnd": -20.70535868370864,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 31.199951171875,
-        "sendToDashEventMs": 50.60009765625,
-        "sendToServerSlimeMovesMs": 104.39990234375
+        "sendToDrawnMoveMs": 27.599853515625,
+        "sendToDashEventMs": 25.699951171875,
+        "sendToServerSlimeMovesMs": 104.2998046875
       }
     },
     {
@@ -1509,15 +1862,15 @@
       "kind": "right",
       "sentVx": 500,
       "sentVy": 0,
-      "dxEnd": 15.387301587301593,
+      "dxEnd": 41.11467261904774,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": 15.388800050715076,
+      "drawnDxEnd": 41.11711480377389,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 30.300048828125,
-        "sendToDashEventMs": 27.5,
-        "sendToServerSlimeMovesMs": 116.800048828125
+        "sendToDrawnMoveMs": 32.300048828125,
+        "sendToDashEventMs": 31.2001953125,
+        "sendToServerSlimeMovesMs": 112.10009765625
       }
     },
     {
@@ -1528,13 +1881,13 @@
       "sentVy": -500,
       "dxEnd": 0,
       "dyEnd": 0,
-      "riseMm": 18.648484153002656,
-      "drawnDxEnd": -0.0000023858881945670873,
+      "riseMm": 39.87003082592075,
+      "drawnDxEnd": -1.072491989220154,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 30.39990234375,
-        "sendToDashEventMs": 27.89990234375,
-        "sendToServerSlimeMovesMs": 108.699951171875
+        "sendToDrawnMoveMs": 30.60009765625,
+        "sendToDashEventMs": 54,
+        "sendToServerSlimeMovesMs": 109.10009765625
       }
     }
   ],
@@ -1542,27 +1895,27 @@
     "real-touch": {
       "pointerDownToSend": {
         "n": 6,
-        "medianMs": 116,
-        "maxMs": 264,
-        "minMs": 83
+        "medianMs": 210,
+        "maxMs": 298,
+        "minMs": 163
       },
       "sendToDrawnMove": {
         "n": 6,
-        "medianMs": 28,
-        "maxMs": 31,
-        "minMs": 27
+        "medianMs": 27,
+        "maxMs": 32,
+        "minMs": 2
       },
       "sendToDashEvent": {
         "n": 6,
-        "medianMs": 53,
-        "maxMs": 58,
-        "minMs": 26
+        "medianMs": 24,
+        "maxMs": 26,
+        "minMs": 19
       },
       "sendToServerSlimeMoves": {
         "n": 6,
-        "medianMs": 138,
-        "maxMs": 167,
-        "minMs": 85
+        "medianMs": 112,
+        "maxMs": 135,
+        "minMs": 77
       }
     },
     "hook": {
@@ -1574,23 +1927,237 @@
       },
       "sendToDrawnMove": {
         "n": 6,
-        "medianMs": 30,
-        "maxMs": 35,
-        "minMs": 26
+        "medianMs": 31,
+        "maxMs": 34,
+        "minMs": 25
       },
       "sendToDashEvent": {
         "n": 6,
-        "medianMs": 28,
-        "maxMs": 51,
-        "minMs": 26
+        "medianMs": 31,
+        "maxMs": 54,
+        "minMs": 24
       },
       "sendToServerSlimeMoves": {
         "n": 6,
-        "medianMs": 109,
-        "maxMs": 135,
-        "minMs": 104
+        "medianMs": 107,
+        "maxMs": 112,
+        "minMs": 101
       }
     },
     "note": "localhost, headless software rendering, 2 phones; the render frame period bounds sendToDrawnMove"
+  },
+  "cross.n3.diag": [
+    {
+      "seam": 1,
+      "worst": {
+        "tickA": 528.2096839914169,
+        "tickB": 532.575558,
+        "xa": 152.92782879165145,
+        "xb": 135.16519219010362,
+        "slimeMmA": 51.5,
+        "slimeMmB": 23.2,
+        "netMmA": 71.5,
+        "netMmB": 53.5
+      },
+      "events": [
+        {
+          "tick": 523,
+          "type": "dash",
+          "playerId": "p_954791b892ebf45c",
+          "vx": 64.41718455884964,
+          "vy": -240.4082056541681
+        },
+        {
+          "tick": 523,
+          "type": "land",
+          "playerId": "p_f1bcb0a7f1500025",
+          "x": 57.64
+        },
+        {
+          "tick": 534,
+          "type": "hit",
+          "playerId": "p_954791b892ebf45c",
+          "team": 1,
+          "x": 130.39703368593305,
+          "y": 82.51367859650513,
+          "power": 0.27777777777777773,
+          "touch": 1
+        }
+      ],
+      "samples": [
+        {
+          "t": 521.73,
+          "x": 180.8,
+          "y": 43.7,
+          "vx": -260,
+          "vy": 157,
+          "slime": 102.7
+        },
+        {
+          "t": 525.4,
+          "x": 165,
+          "y": 54.2,
+          "vx": -258,
+          "vy": 184,
+          "slime": 73.4
+        },
+        {
+          "t": 528.21,
+          "x": 152.9,
+          "y": 63.3,
+          "vx": -257,
+          "vy": 204,
+          "slime": 51.5
+        },
+        {
+          "t": 532.58,
+          "x": 135.2,
+          "y": 77.9,
+          "vx": -153,
+          "vy": 79,
+          "slime": 23.2
+        },
+        {
+          "t": 535.89,
+          "x": 134.4,
+          "y": 71,
+          "vx": 100,
+          "vy": -282,
+          "slime": 28.6
+        }
+      ]
+    }
+  ],
+  "T6.netWall": {
+    "realTouchSwipes": 16,
+    "netX": 151.28,
+    "netHalfWidth": 8,
+    "slimeWallX": {
+      "coral": 135.28,
+      "cyan": 167.28
+    },
+    "perSlime": [
+      {
+        "slot": 1,
+        "team": 0,
+        "samplesAllPhones": 421,
+        "framesCrossingNetPlane": 0,
+        "maxMmPastNetPlane": 0,
+        "framesInAirAtWall": 226,
+        "framesAboveNetTopAtWall": 135
+      },
+      {
+        "slot": 2,
+        "team": 0,
+        "samplesAllPhones": 421,
+        "framesCrossingNetPlane": 0,
+        "maxMmPastNetPlane": 0,
+        "framesInAirAtWall": 323,
+        "framesAboveNetTopAtWall": 128
+      },
+      {
+        "slot": 3,
+        "team": 1,
+        "samplesAllPhones": 421,
+        "framesCrossingNetPlane": 0,
+        "maxMmPastNetPlane": 0,
+        "framesInAirAtWall": 316,
+        "framesAboveNetTopAtWall": 129
+      },
+      {
+        "slot": 4,
+        "team": 1,
+        "samplesAllPhones": 421,
+        "framesCrossingNetPlane": 0,
+        "maxMmPastNetPlane": 0,
+        "framesInAirAtWall": 235,
+        "framesAboveNetTopAtWall": 141
+      }
+    ],
+    "drawnLocalSamples": 421,
+    "drawnLocalMaxMmPastNetPlane": 0
+  },
+  "T7.outerOntoTeammate": {
+    "outerStartX": 34.82,
+    "target": 89.64,
+    "rect1": {
+      "x": 0,
+      "w": 69.64
+    },
+    "rect2": {
+      "x": 77.64,
+      "w": 69.64
+    },
+    "settledXOnEachPhone": [
+      89.19,
+      89.19,
+      89.19,
+      89.19
+    ],
+    "drawnLocalOnOuterPhone": {
+      "x": 89.18858717029862,
+      "y": 124.71000000000001
+    },
+    "screenPosOnPhone2Px": {
+      "x": 64.7,
+      "y": 698.4,
+      "radius": 44.8
+    },
+    "screenXOnOuterOwnPhonePx": 499.5,
+    "pixelsChangedAtSlimeOnPhone2": 0.925,
+    "pixelsChangedInFloorControl": 0,
+    "ballAtScreenshot": {
+      "x": 179.7483629348951,
+      "y": 98.64560023175184,
+      "vx": -89.38462605389458,
+      "vy": -119.8404336156237
+    },
+    "innerStartFrame": 112.46000000000001
+  },
+  "T12.tap": {
+    "framesPerPhone": [
+      23,
+      23,
+      21,
+      23
+    ],
+    "slimeMovedMmOnEachPhone": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "drawnLocalMovedMm": 0,
+    "flickMessagesAfterTap": 0,
+    "dashEventsAfterTap": 0,
+    "sentBefore": 0
+  },
+  "T12.agreement": {
+    "framesRecordedPerPhone": [
+      106,
+      100,
+      106,
+      105
+    ],
+    "snapshotTicksOnAllPhones": 268,
+    "snapshotMaxDiffBetweenPhonesMm": 0,
+    "renderedSamplesCompared": 427,
+    "heldAtOlderSnapshotSamples": 441,
+    "heldMaxMmBehind": 21.44,
+    "renderedVsSnapshotMaxMmPerPhone": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "worst": null,
+    "dashEvents": 123,
+    "slimeRadiusMm": 8,
+    "slimeRadiusPxOnEachPhone": [
+      44.8,
+      44.8,
+      44.8,
+      44.8
+    ]
   }
 }

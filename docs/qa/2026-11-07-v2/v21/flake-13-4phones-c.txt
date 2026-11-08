@@ -1,0 +1,17 @@
+run 1 :   1 passed (44.1s)
+run 2 :   1 failed
+      1) tests\e2e\13-v2-full-matches.spec.ts:21:3 GǦ f/h/i: 4 phones (2v2) play a full match to 3; same final score on every phone; one point per floor contact; serve after each point; rematch 
+      Error: Zoe: HUD score within 3 s of the rematch screen (stale readings: [{"phone":"Zoe","hud":"0-1","afterMs":260},{"phone":"Zoe","hud":"settled 3-1","afterMs":3076}]) //  // expect(received).toBe(expected) // Object.is equality // 
+run 3 :   1 failed
+      1) tests\e2e\13-v2-full-matches.spec.ts:21:3 GǦ f/h/i: 4 phones (2v2) play a full match to 3; same final score on every phone; one point per floor contact; serve after each point; rematch 
+      Error: Zoe: HUD score within 3 s of the rematch screen (stale readings: [{"phone":"Zoe","hud":"0-2","afterMs":255},{"phone":"Zoe","hud":"settled 3-2","afterMs":3059}]) //  // expect(received).toBe(expected) // Object.is equality // 
+run 4 :   1 passed (38.3s)
+run 5 :   1 failed
+      1) tests\e2e\13-v2-full-matches.spec.ts:21:3 GǦ f/h/i: 4 phones (2v2) play a full match to 3; same final score on every phone; one point per floor contact; serve after each point; rematch 
+      Error: Zoe: HUD score within 3 s of the rematch screen (stale readings: [{"phone":"Zoe","hud":"0-1","afterMs":233},{"phone":"Zoe","hud":"settled 3-1","afterMs":3010}]) //  // expect(received).toBe(expected) // Object.is equality // 
+run 6 :   1 passed (1.2m)
+run 7 :   1 failed
+      1) tests\e2e\13-v2-full-matches.spec.ts:21:3 GǦ f/h/i: 4 phones (2v2) play a full match to 3; same final score on every phone; one point per floor contact; serve after each point; rematch 
+      Error: Leo: HUD score within 3 s of the rematch screen (stale readings: [{"phone":"Leo","hud":"0-3","afterMs":208},{"phone":"Leo","hud":"settled 2-3","afterMs":3044}]) //  // expect(received).toBe(expected) // Object.is equality // 
+run 8 :   1 passed (46.4s)
+DONE: 4 of 8 runs fully green

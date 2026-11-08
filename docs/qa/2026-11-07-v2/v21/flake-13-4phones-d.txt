@@ -1,0 +1,15 @@
+run 1 :   1 failed
+      1) tests\e2e\13-v2-full-matches.spec.ts:21:3 GǦ f/h/i: 4 phones (2v2) play a full match to 3; same final score on every phone; one point per floor contact; serve after each point; rematch 
+      Error: Leo: HUD score within 3 s of the rematch screen (stale readings: [{"phone":"Leo","hud":"0-3","afterMs":191},{"phone":"Leo","hud":"settled 1-3","afterMs":3078,"frameTick":229.9789439942781,"frameScore":"0-0","lastPointEventTick":3384,"pointEvents":4}]) //  // expect(received).toBe(expected) // Object.is equality // 
+run 2 :   1 passed (50.3s)
+run 3 :   1 passed (1.1m)
+run 4 :   1 failed
+      1) tests\e2e\13-v2-full-matches.spec.ts:21:3 GǦ f/h/i: 4 phones (2v2) play a full match to 3; same final score on every phone; one point per floor contact; serve after each point; rematch 
+      Error: Kai: HUD score within 3 s of the rematch screen (stale readings: [{"phone":"Kai","hud":"0-3","afterMs":393},{"phone":"Kai","hud":"settled 0-3","afterMs":3077,"frameTick":211.8423479957084,"frameScore":"0-0","lastPointEventTick":2359,"pointEvents":3}]) //  // expect(received).toBe(expected) // Object.is equality // 
+run 5 :   1 failed
+      1) tests\e2e\13-v2-full-matches.spec.ts:21:3 GǦ f/h/i: 4 phones (2v2) play a full match to 3; same final score on every phone; one point per floor contact; serve after each point; rematch 
+      Error: Zoe: HUD score within 3 s of the rematch screen (stale readings: [{"phone":"Zoe","hud":"0-3","afterMs":276},{"phone":"Zoe","hud":"settled 1-3","afterMs":3133,"frameTick":219.80527400715246,"frameScore":"0-0","lastPointEventTick":2979,"pointEvents":4}]) //  // expect(received).toBe(expected) // Object.is equality // 
+run 6 :   1 failed
+      1) tests\e2e\13-v2-full-matches.spec.ts:21:3 GǦ f/h/i: 4 phones (2v2) play a full match to 3; same final score on every phone; one point per floor contact; serve after each point; rematch 
+      Error: Kai: HUD score within 3 s of the rematch screen (stale readings: [{"phone":"Kai","hud":"2-3","afterMs":395},{"phone":"Kai","hud":"settled 2-3","afterMs":3054,"frameTick":216.4320780071526,"frameScore":"0-0","lastPointEventTick":3561,"pointEvents":5}]) //  // expect(received).toBe(expected) // Object.is equality // 
+DONE: 2 of 6 runs fully green

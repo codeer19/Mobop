@@ -303,6 +303,7 @@ describe('snapshot players', () => {
       swingDirY: -0.8,
       swingPower: 0.5,
       noBumpUntil: 0,
+      airBoostsLeft: 1,
     };
     expect(toSnapPlayer(body, 99)).toEqual({ id: 'p1', team: 0, x: 1, y: 2, vx: 3, vy: 4, onGround: false, facing: -1, swinging: true });
     expect(toSnapPlayer(body, 100).swinging).toBe(false);

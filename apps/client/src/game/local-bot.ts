@@ -1,29 +1,47 @@
-import { BALL_RADIUS_MM, PLAYER_RADIUS_MM, TICK_HZ, type Intent, type SimState } from '@mobop/sim';
+import {
+  BALL_RADIUS_MM,
+  GROUND_FRICTION,
+  IMPULSE_MAX,
+  IMPULSE_MIN,
+  PLAYER_RADIUS_MM,
+  SWIPE_MAX_SPEED,
+  SWIPE_MIN_SPEED,
+  TICK_HZ,
+  slimeXRange,
+  type Intent,
+  type SimState,
+} from '@mobop/sim';
 
 /*
- * Practice bot (v2): a slime on the invisible second phone. Simple and beatable:
+ * Practice bot (v2.1, impulse controls): a slime on the invisible second phone. Simple and beatable:
  * - it only thinks every BOT_THINK_TICKS (a reaction delay),
- * - when the ball is over its phone it dashes along the floor to stand under the ball, a little on the
- *   far side so the hit goes toward the net,
- * - when the ball comes down near its head it swipes up and toward the net (one swing hits once),
- * - otherwise it walks back to the middle of its phone.
+ * - when the ball is on its side it pushes itself along the floor to stand under the ball, a little on
+ *   the far side so the hit goes toward the net. A push is an impulse that adds to its momentum, so it
+ *   asks for just the velocity change that makes it glide (ground friction) to the target, and brakes
+ *   with an opposite swipe when it would overshoot,
+ * - when the ball comes down near its head it swipes up and toward the net (jump + swing; one swing hits once),
+ * - otherwise it glides back to the middle of its phone.
  * The sim validates every intent like a real player's.
  */
 
 /** The bot decides at most this often (ticks). */
 export const BOT_THINK_TICKS = 6;
 /** Swipe up-and-toward-the-net once the ball centre is this close to the slime centre (mm). */
-export const BOT_HIT_RANGE_MM = PLAYER_RADIUS_MM + BALL_RADIUS_MM + 14;
+export const BOT_HIT_RANGE_MM = PLAYER_RADIUS_MM + BALL_RADIUS_MM + 16;
 /** The hit swipe (mm/s, before swipePower): x toward the net, y up. */
-export const BOT_HIT_SWIPE = { x: 560, y: -1000 } as const;
+export const BOT_HIT_SWIPE = { x: 300, y: -700 } as const;
 /** Stand this far behind the ball (away from the net) so the hit sends it netward (mm). */
-export const BOT_BEHIND_MM = 4;
-/** No dash when already this close to the target x (mm). */
-export const BOT_DEADZONE_MM = 6;
-/** Horizontal dash swipe speed per mm of distance, and its cap (mm/s). */
-const MOVE_GAIN = 14;
-const MOVE_MAX = 900;
-const MOVE_MIN = 200;
+export const BOT_BEHIND_MM = 3;
+/** No push when already this close to the target x (mm)... */
+export const BOT_DEADZONE_MM = 5;
+/** ...or when the velocity change it needs is this small (mm/s; the weakest impulse is IMPULSE_MIN). */
+const MIN_DELTA_V = 0.75 * IMPULSE_MIN;
+
+/** Swipe speed (mm/s) whose impulse is `dv` (mm/s): inverse of impulseSpeed(swipePower(speed)). */
+export function swipeSpeedForImpulse(dv: number): number {
+  const k = Math.min(1, Math.max(0, (dv - IMPULSE_MIN) / (IMPULSE_MAX - IMPULSE_MIN)));
+  return SWIPE_MIN_SPEED + k * (SWIPE_MAX_SPEED - SWIPE_MIN_SPEED);
+}
 
 export function botIntent(state: SimState, botId: string): Intent | null {
   if (state.phase !== 'rally' || state.paused) return null;
@@ -35,8 +53,9 @@ export function botIntent(state: SimState, botId: string): Intent | null {
   if (until !== undefined && state.tick < until) return null;
 
   const { ball, court } = state;
-  const towardNet = rect.x + rect.w / 2 < court.netX ? 1 : -1;
-  const over = ball.x >= rect.x && ball.x <= rect.x + rect.w;
+  const towardNet = me.team === 0 ? 1 : -1;
+  const range = slimeXRange(court, me.team);
+  const over = me.team === 0 ? ball.x < court.netX : ball.x > court.netX;
   const swipe = (vx: number, vy: number): Intent => ({
     kind: 'flick',
     playerId: botId,
@@ -57,13 +76,16 @@ export function botIntent(state: SimState, botId: string): Intent | null {
   }
   if (!me.onGround) return null;
 
-  const target = over ? ball.x - towardNet * BOT_BEHIND_MM : rect.x + rect.w / 2;
+  const home = Math.min(range.hi, Math.max(range.lo, rect.x + rect.w / 2));
+  const target = Math.min(range.hi, Math.max(range.lo, over ? ball.x - towardNet * BOT_BEHIND_MM : home));
   const d = target - me.x;
-  if (Math.abs(d) <= BOT_DEADZONE_MM) return null;
-  // Don't dash into a ball that is already low and close (the dash swing would hit it sideways).
+  // Don't push into a ball that is already low and close (the swing would hit it sideways).
   if (over && Math.abs(dx) < PLAYER_RADIUS_MM + BALL_RADIUS_MM && dy > -PLAYER_RADIUS_MM * 3) return null;
-  const speed = Math.min(MOVE_MAX, Math.max(MOVE_MIN, Math.abs(d) * MOVE_GAIN));
-  return swipe(Math.sign(d) * speed, 0);
+  // velocity that glides exactly to the target under ground friction: v = sqrt(2 a d)
+  const want = Math.abs(d) <= BOT_DEADZONE_MM ? 0 : Math.sign(d) * Math.sqrt(2 * GROUND_FRICTION * Math.abs(d));
+  const dv = want - me.vx;
+  if (Math.abs(dv) < MIN_DELTA_V || (want === 0 && Math.abs(me.vx) < MIN_DELTA_V)) return null;
+  return swipe(Math.sign(dv) * swipeSpeedForImpulse(Math.abs(dv)), 0);
 }
 
 /** Bot reaction delay in seconds (documentation / tests). */

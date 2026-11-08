@@ -59,22 +59,26 @@ const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length
 
 test('e1: hook swipes: the ball leaves in the swipe direction, and a faster swipe gives a faster ball', async ({ browser }) => {
   test.setTimeout(170_000);
-  const { phones } = await reachGame(browser, 2, { dpr: 1 });
+  // first-to-99 server: a first-to-5 match can end before enough hits are sampled
+  const { phones } = await reachGame(browser, 2, { dpr: 1, server: 'long' });
   try {
     for (const p of phones) p.recordSnaps = true;
     const ids = await Promise.all(phones.map((p) => p.playerId()));
     // Hit swipes at a fixed direction (about 19 deg above horizontal, toward the net), cycling through speeds 200 .. 1500 mm/s.
-    const speeds = [200, 1500, 200, 1500, 500, 1100, 200, 1500, 350, 900, 200, 1500];
+    const speeds = [200, 1500, 200, 1100, 200, 500, 200, 1500, 350, 900];
     for (const p of phones) await startBot(p, { forceDir: { x: 0.94, y: -0.34 }, swipeSpeed: speeds[0]!, miss: 0 });
     await waitFrame(phones[0]!, (f) => f.phase === 'rally', 15_000);
-    let serves = 0;
+    // The speed moves on after every serve AND every hit: v2.1 rallies can run for minutes, so cycling on serves only
+    // could leave the whole test at one speed. Half of the steps are slow swipes (the rarer clean sample).
+    let step = 0;
     const t0 = Date.now();
     const clean = (): Row[] => rows(phones, ids).filter((r) => !r.contaminated && r.sent !== null);
     while (Date.now() - t0 < 140_000) {
-      const s = phones[0]!.simEvents().filter((e) => e.ev.type === 'serve').length;
-      if (s !== serves) {
-        serves = s;
-        const speed = speeds[(serves - 1) % speeds.length]!;
+      const ev = phones[0]!.simEvents();
+      const s = ev.filter((e) => e.ev.type === 'serve').length + Math.floor(ev.filter((e) => e.ev.type === 'hit').length);
+      if (s !== step) {
+        step = s;
+        const speed = speeds[(step - 1 + speeds.length) % speeds.length]!;
         for (const p of phones) await setBot(p, { swipeSpeed: speed });
       }
       const c = clean();

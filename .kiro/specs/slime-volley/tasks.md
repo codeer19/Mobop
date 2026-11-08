@@ -46,6 +46,13 @@
 - [x] 28. e2e acceptance suite with separate browser contexts (tests/e2e/11–13); last full run 56/58, see docs/qa/2026-11-07-v2-report.md
 - [ ] 29. Device test on real phones (2, 3, 4) and feel tuning (task 16)
 
+## M7 v2.1 slime movement overhaul (user, 2026-11-07; decision 0007)
+- [x] 30. Sim v2.1: swipe impulses added to momentum, no tap hop, friction glide, air steer/dive/one boost, team-side movement with a full-height net wall, PLAYER_RADIUS_MM 8
+- [x] 31. Client v2.1: swipe-only gesture (>= 4 mm), prediction with the sim's applySwipe/slimeSubstep, squash/stretch, edge marker when the slime is on a teammate's phone, practice bot
+- [x] 32. e2e v2.1: planner bot (support/bot-brain.ts), cross-device analysis fix, spec 14 (T6 net wall, T7 teammate phone, T12 tap = 0 mm and phone agreement); see docs/qa/2026-11-07-v21-report.md
+- [x] 33. Fix BUG-1: stale HUD score after a rematch (hud-logic.ts)
+- [ ] 34. Net: drop pending timed events in interp.reset() on a new match (multiplayer-engineer request); extrapolate slimes like the ball when a snapshot is late
+
 ## Follow-ups (not started)
 - [ ] 17. Native QR scanning and `mobop://` deep links (needs a Capacitor barcode/app plugin; decision record first)
 - [ ] 18. Sound effects and music (no audio assets exist yet; needs new art/audio approval)

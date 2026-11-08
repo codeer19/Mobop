@@ -1,0 +1,64 @@
+columns: phones seconds lagTicks swipeSpeed seed miss awayProb angleNoiseDeg speedNoise  (lag 8 ticks = 133 ms, 15 = 250 ms)
+=== 2 600 8 1100 1 0 0 0 0
+"rallies": 0,
+"p2": 223,
+"p1": 200
+"hit": 423,
+"wall": 589,
+"net": 26
+"meanHitsPerRally": 0,
+"maxHits": 0,
+"zeroHitRallies": 0
+=== 2 600 15 1100 1 0 0 15 0.4
+"rallies": 64,
+"p2": 130,
+"p1": 128
+"hit": 258,
+"wall": 225,
+"net": 82,
+"meanHitsPerRally": 4.03,
+"maxHits": 12,
+"zeroHitRallies": 6
+=== 2 600 15 1100 2 0 0 30 0.5
+"rallies": 85,
+"p2": 108,
+"p1": 104
+"hit": 212,
+"wall": 199,
+"net": 65,
+"meanHitsPerRally": 2.49,
+"maxHits": 12,
+"zeroHitRallies": 21
+=== 2 600 20 1100 3 0 0 30 0.5
+"rallies": 80,
+"p2": 103,
+"p1": 108
+"hit": 211,
+"wall": 219,
+"net": 95,
+"meanHitsPerRally": 2.64,
+"maxHits": 12,
+"zeroHitRallies": 5
+=== 3 600 15 1100 3 0 0.3 15 0.4
+"rallies": 75,
+"p2": 94,
+"p1": 100,
+"p3": 42
+"hit": 236,
+"wall": 116,
+"net": 46,
+"meanHitsPerRally": 3.15,
+"maxHits": 12,
+"zeroHitRallies": 12
+=== 4 600 15 1100 3 0 0.3 15 0.4
+"rallies": 77,
+"p3": 80,
+"p2": 88,
+"p4": 33,
+"p1": 38
+"hit": 239,
+"net": 33,
+"wall": 69,
+"meanHitsPerRally": 3.1,
+"maxHits": 12,
+"zeroHitRallies": 6

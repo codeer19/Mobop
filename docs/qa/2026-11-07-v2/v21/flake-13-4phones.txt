@@ -1,0 +1,11 @@
+run 1 :   1 passed (1.1m)
+run 2 :   1 passed (1.2m)
+run 3 :   1 failed
+      1) tests\e2e\13-v2-full-matches.spec.ts:21:3 GǦ f/h/i: 4 phones (2v2) play a full match to 3; same final score on every phone; one point per floor contact; serve after each point; rematch 
+run 4 :   1 passed (52.0s)
+run 5 :   1 failed
+      1) tests\e2e\13-v2-full-matches.spec.ts:21:3 GǦ f/h/i: 4 phones (2v2) play a full match to 3; same final score on every phone; one point per floor contact; serve after each point; rematch 
+run 6 :   1 passed (39.5s)
+run 7 :   1 passed (1.0m)
+run 8 :   1 passed (1.2m)
+DONE: 6 of 8 runs fully green

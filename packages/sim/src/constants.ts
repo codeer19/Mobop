@@ -53,31 +53,54 @@ export const SPIN_DECAY = 0.6;
 export const BUMP_SPIN_FACTOR = 0.5;
 
 // ---------------------------------------------------------------- slimes
-/** Collision radius of each player's slime. Start spot: centre of its phone, standing on the floor. */
-export const PLAYER_RADIUS_MM = 12;
-/** Slime gravity (mm/s^2). Slimes are snappy. */
-export const PLAYER_GRAVITY = 1400;
-/** Deceleration of a slime's horizontal speed while on the ground (mm/s^2): dashes stop quickly. */
-export const GROUND_DECEL = 1800;
-/** Fraction of slime velocity lost per second in the air. */
-export const PLAYER_AIR_DRAG = 0.5;
-/** Dash speed at swipe power 0 and 1 (mm/s), along the swipe direction. */
-export const DASH_MIN_SPEED = 160;
-export const DASH_MAX_SPEED = 460;
-/** Upward speed of a tap hop (mm/s); only when the slime is on the ground. */
-export const HOP_SPEED = 260;
-/** Swing of a tap: direction normalize(towardNet * TAP_SWING_X, -1) with this power. */
-export const TAP_SWING_X = 0.35;
-export const TAP_SWING_POWER = 0.3;
+/**
+ * Collision radius (= hitbox) of every player's slime; one constant for all players, so every phone
+ * draws them at the same physical size. Start spot: centre of its own phone, standing on the floor.
+ */
+export const PLAYER_RADIUS_MM = 8;
+/**
+ * Slime gravity (mm/s^2). With PLAYER_JUMP_MAX_SPEED a full jump stays up ~0.85 s and its apex
+ * (~100 mm above the floor) stays below the top edge of a 150 mm screen.
+ */
+export const PLAYER_GRAVITY = 1100;
+/** Ground friction: constant deceleration of a slime's horizontal speed on the floor (mm/s^2). A push glides, then settles. */
+export const GROUND_FRICTION = 1100;
+/** Fraction of slime velocity lost per second in the air (light). */
+export const PLAYER_AIR_DRAG = 0.15;
+/** Size of a swipe's impulse (velocity change, mm/s) at swipe power 0 and 1. */
+export const IMPULSE_MIN = 160;
+export const IMPULSE_MAX = 480;
+/** A ground swipe jumps only when it points more than this far above horizontal (radians, ~20 deg). */
+export const JUMP_MIN_ANGLE = (20 * Math.PI) / 180;
+/** Upward launch speed of a ground jump: at least this (a weak upward swipe still hops), at most PLAYER_JUMP_MAX_SPEED. */
+export const PLAYER_JUMP_MIN_SPEED = 200;
+export const PLAYER_JUMP_MAX_SPEED = 480;
+/** Fraction of the impulse used for sideways steering in the air. */
+export const AIR_STEER = 0.75;
+/** Fraction of the impulse added downward by a dive swipe in the air. */
+export const AIR_DIVE = 1;
+/** Upward air boosts per airtime (refilled on landing) and their strength relative to a ground jump. */
+export const AIR_BOOSTS = 1;
+export const AIR_BOOST_FACTOR = 0.6;
+/** Slime speed caps (mm/s): horizontal, and overall (the whole vector is scaled, direction kept). */
+export const PLAYER_MAX_VX = 420;
+export const PLAYER_MAX_SPEED = 600;
 
 // ---------------------------------------------------------------- swipe input
-/** Swipe speeds (mm/s) mapped to power 0 and 1; slower/faster swipes clamp. */
-export const SWIPE_MIN_SPEED = 150;
-export const SWIPE_MAX_SPEED = 1500;
+/**
+ * Swipe speeds (mm/s) mapped to power 0 and 1; slower/faster swipes clamp. Client swipe velocity is
+ * displacement / max(duration, 40 ms), so a brisk phone flick of 20-40 mm in 40-60 ms lands near the top.
+ */
+export const SWIPE_MIN_SPEED = 100;
+export const SWIPE_MAX_SPEED = 1000;
+/** Shortest swipe the client recognises (mm of screen travel). Taps are not inputs. */
+export const SWIPE_MIN_TRAVEL_MM = 4;
 /** A swipe's swing can hit the ball for this many ticks (0.35 s). One hit per swing. */
 export const SWING_TICKS = 21;
-/** 120 ms between inputs (swipes and taps) per player. */
-export const SWIPE_COOLDOWN_TICKS = Math.round(0.12 * TICK_HZ);
+/** ~70 ms (4 ticks = 66.7 ms) between swipes per player. */
+export const SWIPE_COOLDOWN_TICKS = Math.round(0.07 * TICK_HZ);
+/** Fraction of the slime's own velocity carried into a swing hit. */
+export const HIT_CARRY = 0.35;
 /** Restitution of a passive bump (ball against a slime's round body without a swing). */
 export const BUMP_RESTITUTION = 0.8;
 /** After a hit, the hitter's body does not bump the ball for this many ticks (only separates), so the ball leaves in the swipe direction. */
