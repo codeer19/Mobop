@@ -80,6 +80,8 @@ export const SWING_TICKS = 21;
 export const SWIPE_COOLDOWN_TICKS = Math.round(0.12 * TICK_HZ);
 /** Restitution of a passive bump (ball against a slime's round body without a swing). */
 export const BUMP_RESTITUTION = 0.8;
+/** After a hit, the hitter's body does not bump the ball for this many ticks (only separates), so the ball leaves in the swipe direction. */
+export const POST_HIT_NO_BUMP_TICKS = 8;
 
 // ---------------------------------------------------------------- match
 /** Ball positions kept in SimState.history (diagnostics / client lag compensation; 150 ms). */

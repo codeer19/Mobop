@@ -113,8 +113,14 @@ export function applyLocalInput(court: Pick<Court, 'netX'>, p: PredictedSlime, i
     if (!(len > 0) || !Number.isFinite(len)) return { applied: false, expectsAck: false };
     const speed = dashSpeed(swipePower(len));
     p.vx = (input.vx / len) * speed;
-    p.vy = (input.vy / len) * speed;
-    if (p.vy < 0) p.onGround = false;
+    const vy = (input.vy / len) * speed;
+    // mirrors the sim: jump only from the ground; in the air no extra lift
+    if (p.onGround) {
+      p.vy = vy;
+      if (vy < 0) p.onGround = false;
+    } else {
+      p.vy = Math.max(p.vy, vy);
+    }
     if (input.vx / len > 0.05) p.facing = 1;
     else if (input.vx / len < -0.05) p.facing = -1;
     return { applied: true, expectsAck: true };

@@ -72,6 +72,7 @@ export function createFakeSim(matchEndAtTick = Infinity): FakeSim {
           swingDirX: 0,
           swingDirY: 0,
           swingPower: 0,
+          noBumpUntil: 0,
         })),
         history: [],
         score: [0, 0],

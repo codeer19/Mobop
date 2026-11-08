@@ -1,0 +1,4 @@
+{"key":"scoreSync.n2","at":"2026-11-08T07:13:55.428Z","value":{"points":[{"skewMs":14,"eventToHudMs":[131,102]},{"skewMs":14,"eventToHudMs":[128,125]},{"skewMs":103,"eventToHudMs":[101,219]}]}}
+{"key":"scoreSync.n4","at":"2026-11-08T07:14:19.193Z","value":{"points":[{"skewMs":42,"eventToHudMs":[109,91,128,92]},{"skewMs":36,"eventToHudMs":[95,90,44,89]},{"skewMs":40,"eventToHudMs":[92,94,93,87]}]}}
+{"key":"scoreSync.n2","at":"2026-11-08T08:01:34.569Z","value":{"points":[{"skewMs":11,"eventToHudMs":[141,142]},{"skewMs":9,"eventToHudMs":[121,117]},{"skewMs":13,"eventToHudMs":[105,124]}]}}
+{"key":"scoreSync.n4","at":"2026-11-08T08:01:57.704Z","value":{"points":[{"skewMs":26,"eventToHudMs":[109,108,108,110]},{"skewMs":27,"eventToHudMs":[112,115,73,107]},{"skewMs":104,"eventToHudMs":[106,108,220,106]}]}}

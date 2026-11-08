@@ -3,10 +3,10 @@ import { closeAll, expectNoPageErrors, reachGame, record, type Phone } from './s
 import { resultsAppearances, serverFinalScore, watchResults } from './support/results.js';
 
 /**
- * R6 results flow, online. A match nobody touches ends 'first to N' to nothing: the serving team keeps losing the point on
- * its own floor and keeps serving ("the team that lost the last point serves").
+ * R6 results flow, online (v2). Nobody swipes: the serve drops onto a still slime, the ball bounces around and lands, so points
+ * come on their own and the match ends 'first to N' (the loser's score is not fixed, unlike v1).
  *   - Short server (POINTS_TO_WIN=3): the full flow, quick, so it can be repeated (--repeat-each).
- *   - Production server (first to 7): one match, final score only.
+ *   - Production server (first to 5): one match, final score only.
  * QA-2: the score on the results screen must equal the server's final score from the first moment the screen is mounted,
  * on both phones. The MutationObserver log in support/results.ts records every value the screen showed.
  */
@@ -26,7 +26,7 @@ async function expectFinalScoreShown(phones: readonly Phone[], appearance: numbe
   const final = [...server][0]!;
   const [a, b] = final.split('-').map(Number) as [number, number];
   expect(Math.max(a, b), `winner has ${expectedTarget} points`).toBe(expectedTarget);
-  expect(Math.min(a, b), 'untouched match: the loser has 0').toBe(0);
+  expect(Math.min(a, b), 'loser is below the target').toBeLessThan(expectedTarget);
   for (const p of phones) {
     const apps = await resultsAppearances(p);
     const seen = apps[appearance];
@@ -86,14 +86,14 @@ test('R6 results (short rules, first to 3): win/lose screens, score correct from
   }
 });
 
-test('R6.1 results (production rules, first to 7): the screen shows 7-0, never an earlier score', async ({ browser }) => {
+test('R6.1 results (production rules, first to 5): the screen shows the server final score, never an earlier one', async ({ browser }) => {
   test.slow();
   test.setTimeout(240_000);
   const { phones } = await reachGame(browser, 2);
   try {
     await Promise.all(phones.map(watchResults));
     await waitForResults(phones, 120_000);
-    const final = await expectFinalScoreShown(phones, 0, 7);
+    const final = await expectFinalScoreShown(phones, 0, 5);
     for (const p of phones) await p.shot(`results-prod-${(await p.tid('screen-results-win').count()) ? 'win' : 'lose'}`);
     record('results.prod', { final });
     expectNoPageErrors(phones);

@@ -139,6 +139,7 @@ export function startPlayer(court: Court, rect: CourtRect): PlayerBody {
     swingDirX: 0,
     swingDirY: 0,
     swingPower: 0,
+    noBumpUntil: 0,
   };
 }
 

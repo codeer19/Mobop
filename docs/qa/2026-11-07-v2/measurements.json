@@ -1,0 +1,1596 @@
+{
+  "board.n2": {
+    "format": "1V1",
+    "tickSpreadSeries": [
+      0.2,
+      0.2,
+      0.2,
+      0.4,
+      0.8,
+      0.3,
+      0.4,
+      0.5,
+      0.3,
+      0.9
+    ],
+    "medianTickSpread": 0.37,
+    "maxTickSpread": 0.92
+  },
+  "board.n3": {
+    "format": "1V2",
+    "tickSpreadSeries": [
+      0.9,
+      0.7,
+      0.1,
+      0.3,
+      0.2,
+      0.3,
+      0.3,
+      0.4,
+      0.9,
+      0.5
+    ],
+    "medianTickSpread": 0.42,
+    "maxTickSpread": 0.87
+  },
+  "board.n4": {
+    "format": "2V2",
+    "tickSpreadSeries": [
+      0,
+      0.4,
+      0.4,
+      0.3,
+      0.5,
+      0.3,
+      0.3,
+      0.9,
+      0.8,
+      0.4
+    ],
+    "medianTickSpread": 0.39,
+    "maxTickSpread": 0.86
+  },
+  "cross.n2": {
+    "durationS": 10,
+    "hitEvents": 3,
+    "distinctHitters": 2,
+    "netCrossEvents": 5,
+    "points": 1,
+    "seams": [
+      {
+        "seam": 0,
+        "kind": "net",
+        "pairs": 92,
+        "crossingsLeftToRight": 2,
+        "crossingsRightToLeft": 2,
+        "maxJumpMm": 2.175,
+        "worst": {
+          "tickA": 543.879143994278,
+          "tickB": 546.4080499999999,
+          "xa": 81.35753671433133,
+          "xb": 77.23793800614507
+        }
+      }
+    ],
+    "agreement": [
+      {
+        "seam": 0,
+        "compared": 197,
+        "maxDiffMm": 0.32
+      }
+    ],
+    "samplesPerPhone": [
+      215,
+      212
+    ],
+    "renderFpsPerPhone": [
+      36.9,
+      36.9
+    ],
+    "botStats": [
+      {
+        "swipes": 9,
+        "hitSwipes": 5,
+        "approachSwipes": 4,
+        "skipped": 0
+      },
+      {
+        "swipes": 4,
+        "hitSwipes": 3,
+        "approachSwipes": 1,
+        "skipped": 0
+      }
+    ],
+    "screenshots": [
+      "n2-rally-phone1.png",
+      "n2-rally-phone2.png"
+    ]
+  },
+  "cross.n3": {
+    "durationS": 10.1,
+    "hitEvents": 4,
+    "distinctHitters": 1,
+    "netCrossEvents": 4,
+    "points": 1,
+    "seams": [
+      {
+        "seam": 0,
+        "kind": "net",
+        "pairs": 54,
+        "crossingsLeftToRight": 1,
+        "crossingsRightToLeft": 2,
+        "maxJumpMm": 2.466,
+        "worst": {
+          "tickA": 377.71659000572106,
+          "tickB": 382.4255640057195,
+          "xa": 95.52196679345194,
+          "xb": 115.97622485821873
+        }
+      },
+      {
+        "seam": 1,
+        "kind": "teammates",
+        "pairs": 69,
+        "crossingsLeftToRight": 2,
+        "crossingsRightToLeft": 2,
+        "maxJumpMm": 0.131,
+        "worst": {
+          "tickA": 474.2014560071519,
+          "tickB": 479.0153759985685,
+          "xa": 115.80541854926288,
+          "xb": 128.3500085239747
+        }
+      }
+    ],
+    "agreement": [
+      {
+        "seam": 0,
+        "compared": 143,
+        "maxDiffMm": 0.41
+      },
+      {
+        "seam": 1,
+        "compared": 138,
+        "maxDiffMm": 0.419
+      }
+    ],
+    "samplesPerPhone": [
+      160,
+      156,
+      160
+    ],
+    "renderFpsPerPhone": [
+      26.4,
+      26.5,
+      26.4
+    ],
+    "botStats": [
+      {
+        "swipes": 0,
+        "hitSwipes": 0,
+        "approachSwipes": 0,
+        "skipped": 0
+      },
+      {
+        "swipes": 10,
+        "hitSwipes": 8,
+        "approachSwipes": 2,
+        "skipped": 0
+      },
+      {
+        "swipes": 2,
+        "hitSwipes": 1,
+        "approachSwipes": 1,
+        "skipped": 0
+      }
+    ],
+    "screenshots": [
+      "n3-rally-phone1.png",
+      "n3-rally-phone2.png",
+      "n3-rally-phone3.png"
+    ]
+  },
+  "cross.n4": {
+    "durationS": 10,
+    "hitEvents": 5,
+    "distinctHitters": 4,
+    "netCrossEvents": 4,
+    "points": 1,
+    "seams": [
+      {
+        "seam": 0,
+        "kind": "teammates",
+        "pairs": 43,
+        "crossingsLeftToRight": 1,
+        "crossingsRightToLeft": 2,
+        "maxJumpMm": 0.166,
+        "worst": {
+          "tickA": 681.2889080100134,
+          "tickB": 687.2990600042913,
+          "xa": 49.25754611030704,
+          "xb": 69.24087710201907
+        }
+      },
+      {
+        "seam": 1,
+        "kind": "net",
+        "pairs": 68,
+        "crossingsLeftToRight": 2,
+        "crossingsRightToLeft": 2,
+        "maxJumpMm": 0.162,
+        "worst": {
+          "tickA": 603.6106280100148,
+          "tickB": 609.8066500100144,
+          "xa": 148.05475331487742,
+          "xb": 131.91883496565808
+        }
+      },
+      {
+        "seam": 2,
+        "kind": "teammates",
+        "pairs": 58,
+        "crossingsLeftToRight": 2,
+        "crossingsRightToLeft": 1,
+        "maxJumpMm": 0.167,
+        "worst": {
+          "tickA": 781.3988339985685,
+          "tickB": 787.6990579985687,
+          "xa": 243.2470575988194,
+          "xb": 226.7766272360335
+        }
+      }
+    ],
+    "agreement": [
+      {
+        "seam": 0,
+        "compared": 120,
+        "maxDiffMm": 2.382
+      },
+      {
+        "seam": 1,
+        "compared": 121,
+        "maxDiffMm": 5.47
+      },
+      {
+        "seam": 2,
+        "compared": 121,
+        "maxDiffMm": 1.823
+      }
+    ],
+    "samplesPerPhone": [
+      136,
+      132,
+      134,
+      129
+    ],
+    "renderFpsPerPhone": [
+      21.1,
+      21.1,
+      21.1,
+      20.9
+    ],
+    "botStats": [
+      {
+        "swipes": 7,
+        "hitSwipes": 3,
+        "approachSwipes": 4,
+        "skipped": 0
+      },
+      {
+        "swipes": 1,
+        "hitSwipes": 1,
+        "approachSwipes": 0,
+        "skipped": 0
+      },
+      {
+        "swipes": 1,
+        "hitSwipes": 1,
+        "approachSwipes": 0,
+        "skipped": 0
+      },
+      {
+        "swipes": 3,
+        "hitSwipes": 2,
+        "approachSwipes": 1,
+        "skipped": 0
+      }
+    ],
+    "screenshots": [
+      "n4-rally-phone1.png",
+      "n4-rally-phone2.png",
+      "n4-rally-phone3.png",
+      "n4-rally-phone4.png"
+    ]
+  },
+  "scoreSync.n2": {
+    "laterPoints": [
+      {
+        "skewMs": 9,
+        "eventToHudMs": [
+          121,
+          117
+        ]
+      },
+      {
+        "skewMs": 13,
+        "eventToHudMs": [
+          105,
+          124
+        ]
+      }
+    ],
+    "scoreSkewMs": 11,
+    "bannerSkewMs": 11,
+    "eventReceiptToHudMs": [
+      141,
+      142
+    ],
+    "scorer": "CORAL"
+  },
+  "scoreSync.n4": {
+    "laterPoints": [
+      {
+        "skewMs": 27,
+        "eventToHudMs": [
+          112,
+          115,
+          73,
+          107
+        ]
+      },
+      {
+        "skewMs": 104,
+        "eventToHudMs": [
+          106,
+          108,
+          220,
+          106
+        ]
+      }
+    ],
+    "scoreSkewMs": 26,
+    "bannerSkewMs": 26,
+    "eventReceiptToHudMs": [
+      109,
+      108,
+      108,
+      110
+    ],
+    "scorer": "CYAN"
+  },
+  "reconnect": {
+    "pauseShownAfterCloseMs": 159,
+    "seatReclaimedToLayoutMs": 815,
+    "seatReclaimedToResumeMessageMs": 839,
+    "countdownSpacingMs": [
+      986,
+      1008
+    ],
+    "secondsLeftWhenPaused": 30
+  },
+  "reopenRejoin": {
+    "menuToGameMs": 1327,
+    "rejoiningLabelSeen": true
+  },
+  "pauseCountdown": {
+    "oneAway": [
+      30,
+      29,
+      28
+    ],
+    "twoAway": [
+      28,
+      26,
+      25
+    ],
+    "afterOneReturned": [
+      27,
+      26,
+      25
+    ]
+  },
+  "networkBlip": {
+    "pausedAfterOfflineMs": 295,
+    "resumedAfterOnlineMs": 1698
+  },
+  "holdExpiry": {
+    "closeToLobbyMs": 30564
+  },
+  "holdExpiryShort": {
+    "closeToLobbyMs": 6552,
+    "holdMs": 6000,
+    "reopenedAppLandedOn": "menu"
+  },
+  "results.short": {
+    "match1": "0-3",
+    "match2": "3-0"
+  },
+  "results.prod": {
+    "final": "0-5"
+  },
+  "uiAudit": {
+    "toastsAtAuditTime": {
+      "lobby": 0,
+      "arrange": 0
+    },
+    "screens": {
+      "menu": {
+        "buttons": [
+          "btn-play: box 318x82 y650..732, visual 318x82 y650..732",
+          "Settings: box 56x61 y746..807, visual 56x61 y746..807",
+          "Sound on: box 56x61 y746..807, visual 56x61 y746..807",
+          "How to play: box 56x61 y746..807, visual 56x61 y746..807"
+        ],
+        "textInBottomSafeArea": [
+          "Settings (y811..824)",
+          "Sound (y811..824)",
+          "How to play (y811..824)"
+        ],
+        "textViolations": [],
+        "textUnder15px": [
+          "Settings (13px, ls 0, mixed)",
+          "Sound (13px, ls 0, mixed)",
+          "How to play (13px, ls 0, mixed)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "play-sheet": {
+        "buttons": [
+          "btn-play: box 318x82 y650..732, visual 318x82 y650..732, 4 dead corner(s), covered by a sheet",
+          "Settings: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "Sound on: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "How to play: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "btn-create: box 334x74 y500..574, visual 334x74 y500..574",
+          "Scan QR code: box 64x69 y643..712, visual 64x69 y643..712",
+          "btn-join: box 334x74 y734..808, visual 334x74 y734..808, disabled"
+        ],
+        "textInBottomSafeArea": [
+          "Settings (y811..824)",
+          "Sound (y811..824)",
+          "How to play (y811..824)"
+        ],
+        "textViolations": [],
+        "textUnder15px": [
+          "Settings (13px, ls 0, mixed)",
+          "Sound (13px, ls 0, mixed)",
+          "How to play (13px, ls 0, mixed)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "name-sheet": {
+        "buttons": [
+          "btn-play: box 318x82 y650..732, visual 318x82 y650..732, 4 dead corner(s), covered by a sheet",
+          "Settings: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "Sound on: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "How to play: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
+          "name-input: box 334x64 y582..646, visual 334x64 y582..646",
+          "btn-name-ok: box 334x74 y670..744, visual 334x74 y670..744, disabled"
+        ],
+        "textInBottomSafeArea": [
+          "Settings (y811..824)",
+          "Sound (y811..824)",
+          "How to play (y811..824)"
+        ],
+        "textViolations": [],
+        "textUnder15px": [
+          "Settings (13px, ls 0, mixed)",
+          "Sound (13px, ls 0, mixed)",
+          "How to play (13px, ls 0, mixed)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "lobby": {
+        "buttons": [
+          "Leave room: box 56x61 y54..115, visual 52x57 y56..113",
+          "Share room link: box 56x61 y54..115, visual 52x57 y56..113",
+          "Ready: box 56x56 y389..445, visual 34x34 y400..434",
+          "btn-ready: box 350x74 y704..778, visual 350x74 y704..778"
+        ],
+        "textInBottomSafeArea": [],
+        "textViolations": [],
+        "textUnder15px": [
+          "ROOM CODE (14px, ls 1.5, UPPER)",
+          "TEAMS · 1V1 (14px, ls 1.5, UPPER)",
+          "YOU (13px, ls 1, UPPER)",
+          "PLAYERS (14px, ls 1.5, UPPER)",
+          "CORAL (13px, ls 1, UPPER)",
+          "CYAN (13px, ls 1, UPPER)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "arrange": {
+        "buttons": [
+          "btn-arrange-back: box 56x61 y54..115, visual 52x57 y56..113",
+          "btn-placed: box 318x74 y724..798, visual 318x74 y724..798"
+        ],
+        "textInBottomSafeArea": [],
+        "textViolations": [],
+        "textUnder15px": [
+          "Net (13px, ls 0, mixed)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "game": {
+        "buttons": [],
+        "textInBottomSafeArea": [],
+        "textViolations": [],
+        "textUnder15px": [
+          "CORAL (13px, ls 1.5, UPPER)",
+          "CYAN (13px, ls 1.5, UPPER)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "results-1": {
+        "buttons": [
+          "btn-rematch: box 334x74 y640..714, visual 334x74 y640..714",
+          "btn-lobby: box 334x66 y726..792, visual 334x66 y726..792"
+        ],
+        "textInBottomSafeArea": [
+          "0 of 2 want a rematch (y804..819)"
+        ],
+        "textViolations": [],
+        "textUnder15px": [
+          "TEAM CORAL (13px, ls 1.2, UPPER)",
+          "TEAM CYAN (13px, ls 1.2, UPPER)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      },
+      "results-2": {
+        "buttons": [
+          "btn-rematch: box 334x74 y640..714, visual 334x74 y640..714",
+          "btn-lobby: box 334x66 y726..792, visual 334x66 y726..792"
+        ],
+        "textInBottomSafeArea": [
+          "0 of 2 want a rematch (y804..819)"
+        ],
+        "textViolations": [],
+        "textUnder15px": [
+          "TEAM CORAL (13px, ls 1.2, UPPER)",
+          "TEAM CYAN (13px, ls 1.2, UPPER)"
+        ],
+        "families": [
+          "Lilita One",
+          "Nunito"
+        ],
+        "offPalette": []
+      }
+    }
+  },
+  "toasts": {
+    "errorToastTopPx": 56,
+    "errorToastHeightPx": 52,
+    "overlapping": [],
+    "visibleErrors": 1
+  },
+  "arrangeBack": {
+    "hitAreaPx": [
+      56,
+      61
+    ],
+    "returnedToLobby": true
+  },
+  "qa7.floorClamp": {
+    "samples": 280,
+    "floorEvents": 3,
+    "samplesAtFloor": 75,
+    "maxSinkBelowFloorMm": 0,
+    "maxPastWallMm": 0,
+    "renderFps": [
+      7.5,
+      7.5,
+      7.5,
+      7.5
+    ]
+  },
+  "a.volleyball": {
+    "phone": "Mia",
+    "ballScreenCssPx": {
+      "x": 228.6,
+      "y": 295.4,
+      "radius": 50.4
+    },
+    "diskPixels": {
+      "total": 23060,
+      "lime": 0,
+      "cream": 12927,
+      "yellow": 2777,
+      "purple": 1568,
+      "ink": 4773
+    },
+    "shares": {
+      "lime": 0,
+      "cream": 0.561,
+      "yellow": 0.12,
+      "purple": 0.068,
+      "ink": 0.207
+    },
+    "screenshot": "a-volleyball-phone1.png"
+  },
+  "b.players": {
+    "moverPhone": "Mia",
+    "ballBefore": {
+      "x": 116.46000000000001,
+      "y": 52.7485,
+      "vx": 0,
+      "vy": 0
+    },
+    "ballAfterOnEachPhone": [
+      {
+        "x": 116.46000000000001,
+        "y": 52.7485,
+        "vx": 0,
+        "vy": 0
+      },
+      {
+        "x": 116.46000000000001,
+        "y": 52.7485,
+        "vx": 0,
+        "vy": 0
+      },
+      {
+        "x": 116.46000000000001,
+        "y": 52.7485,
+        "vx": 0,
+        "vy": 0
+      },
+      {
+        "x": 116.46000000000001,
+        "y": 52.7485,
+        "vx": 0,
+        "vy": 0
+      }
+    ],
+    "ballStillInHold": true,
+    "slimeDxOnEachPhone": [
+      {
+        "phone": "Mia",
+        "dxs": [
+          -18.44,
+          -18.44,
+          -18.44,
+          -18.44
+        ]
+      },
+      {
+        "phone": "Leo",
+        "dxs": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "phone": "Zoe",
+        "dxs": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "phone": "Kai",
+        "dxs": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "c1.parkedBall": {
+    "parkedSeconds": 4.53,
+    "samples": 60,
+    "allSlimesOnFloor": true,
+    "scoreValues": [
+      "0-0"
+    ],
+    "note": "the product holds a still ball in the air for 3 s countdown + 1.5 s serve hold only; longer holds do not exist (see report)"
+  },
+  "c2.hopSpam": {
+    "slimeLandingsBeforeFirstBallLanding": 10,
+    "landingsPerSlime": [
+      6,
+      4
+    ],
+    "pointEvents": 1,
+    "floorEvents": 1,
+    "scoreAfterFirstLanding": [
+      0,
+      1
+    ],
+    "scoring": {
+      "floors": 1,
+      "points": 1,
+      "pointsWithoutFloor": 0,
+      "floorsWithoutPoint": 0,
+      "wrongScorer": 0,
+      "wrongSide": 0,
+      "badScoreSteps": 0,
+      "doublePoints": 0,
+      "finalScore": [
+        0,
+        1
+      ],
+      "scoreSeries": [
+        "0-1"
+      ]
+    }
+  },
+  "c3.longRally": {
+    "rallies": [
+      {
+        "seconds": 12.9,
+        "hits": 7
+      }
+    ],
+    "longestSeconds": 12.9,
+    "longestHits": 7,
+    "slimeLandEvents": 8,
+    "scoring": {
+      "floors": 1,
+      "points": 1,
+      "pointsWithoutFloor": 0,
+      "floorsWithoutPoint": 0,
+      "wrongScorer": 0,
+      "wrongSide": 0,
+      "badScoreSteps": 0,
+      "doublePoints": 0,
+      "finalScore": [
+        0,
+        1
+      ],
+      "scoreSeries": [
+        "0-1"
+      ]
+    }
+  },
+  "e1.hits": {
+    "hitEvents": 29,
+    "cleanHits": 23,
+    "slow": {
+      "n": 2,
+      "meanSpeedMmS": 229
+    },
+    "fast": {
+      "n": 13,
+      "meanSpeedMmS": 518
+    },
+    "maxAngleErrDeg": 1.77,
+    "table": [
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.04,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -18,
+        "ballSpeedMmS": 228,
+        "simHitSpeedMmS": 231,
+        "angleErrDeg": 1.8,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 516,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.6,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 516,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.8,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 518,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 517,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 519,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.2,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 519,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.2,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 518,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 519,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 200,
+        "power": 0.04,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 230,
+        "simHitSpeedMmS": 231,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 515,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.8,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 519,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 518,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 519,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 1500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 517,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 500,
+        "power": 0.26,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 295,
+        "simHitSpeedMmS": 298,
+        "angleErrDeg": 1.4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 500,
+        "power": 0.26,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 296,
+        "simHitSpeedMmS": 298,
+        "angleErrDeg": 0.5,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 500,
+        "power": 0.26,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 297,
+        "simHitSpeedMmS": 298,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 500,
+        "power": 0.26,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 296,
+        "simHitSpeedMmS": 298,
+        "angleErrDeg": 0.5,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 500,
+        "power": 0.26,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 295,
+        "simHitSpeedMmS": 298,
+        "angleErrDeg": 1.4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 500,
+        "power": 0.26,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 294,
+        "simHitSpeedMmS": 298,
+        "angleErrDeg": 1.4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 500,
+        "power": 0.26,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 294,
+        "simHitSpeedMmS": 298,
+        "angleErrDeg": 1.4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 500,
+        "power": 0.26,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 297,
+        "simHitSpeedMmS": 298,
+        "angleErrDeg": 0.5,
+        "capped": false
+      }
+    ]
+  },
+  "e2.realTouch": {
+    "attempts": [
+      {
+        "phone": "Leo",
+        "mode": "fast",
+        "flickSent": true
+      },
+      {
+        "phone": "Leo",
+        "mode": "slow",
+        "flickSent": true
+      },
+      {
+        "phone": "Leo",
+        "mode": "fast",
+        "flickSent": true
+      },
+      {
+        "phone": "Leo",
+        "mode": "slow",
+        "flickSent": true
+      },
+      {
+        "phone": "Leo",
+        "mode": "fast",
+        "flickSent": true
+      }
+    ],
+    "hits": [
+      {
+        "phone": "Leo",
+        "power": 0,
+        "sentSpeedMmS": 52,
+        "sentAngleDeg": -157,
+        "ballAngleDeg": -157,
+        "ballSpeedMmS": 219,
+        "angleErrDeg": 0.4,
+        "contaminated": false
+      },
+      {
+        "phone": "Leo",
+        "power": 0,
+        "sentSpeedMmS": 71,
+        "sentAngleDeg": -157,
+        "ballAngleDeg": -158,
+        "ballSpeedMmS": 217,
+        "angleErrDeg": 1.5,
+        "contaminated": false
+      },
+      {
+        "phone": "Leo",
+        "power": 0,
+        "sentSpeedMmS": 40,
+        "sentAngleDeg": -157,
+        "ballAngleDeg": -158,
+        "ballSpeedMmS": 218,
+        "angleErrDeg": 1.2,
+        "contaminated": false
+      },
+      {
+        "phone": "Leo",
+        "power": 0,
+        "sentSpeedMmS": 67,
+        "sentAngleDeg": -157,
+        "ballAngleDeg": -157,
+        "ballSpeedMmS": 219,
+        "angleErrDeg": 0.3,
+        "contaminated": false
+      }
+    ]
+  },
+  "match.n2": {
+    "format": "1v1",
+    "playSeconds": 25.5,
+    "finalScore": "3-0",
+    "winnerTeam": 0,
+    "scoreSeriesHud": [
+      "0-0",
+      "1-0",
+      "2-0",
+      "3-0"
+    ],
+    "scoreSeriesSim": [
+      "1-0",
+      "2-0",
+      "3-0"
+    ],
+    "floorEvents": 3,
+    "pointEvents": 3,
+    "serveEvents": 3,
+    "serveTeams": [
+      1,
+      1,
+      1
+    ],
+    "floorTeams": [
+      1,
+      1,
+      1
+    ],
+    "hits": 7,
+    "hitsPerPhone": {
+      "Mia": 3,
+      "Leo": 4
+    },
+    "distinctHitters": 2,
+    "slimeLandings": 9,
+    "botStats": [
+      {
+        "swipes": 8,
+        "hitSwipes": 3,
+        "approachSwipes": 5,
+        "skipped": 2
+      },
+      {
+        "swipes": 11,
+        "hitSwipes": 8,
+        "approachSwipes": 3,
+        "skipped": 6
+      }
+    ],
+    "rematch": "all phones back in a 0-0 countdown, then a serve"
+  },
+  "match.n3": {
+    "format": "1v2",
+    "playSeconds": 40.1,
+    "finalScore": "2-3",
+    "winnerTeam": 1,
+    "scoreSeriesHud": [
+      "0-0",
+      "0-1",
+      "0-2",
+      "1-2",
+      "2-2",
+      "2-3"
+    ],
+    "scoreSeriesSim": [
+      "0-1",
+      "0-2",
+      "1-2",
+      "2-2",
+      "2-3"
+    ],
+    "floorEvents": 5,
+    "pointEvents": 5,
+    "serveEvents": 5,
+    "serveTeams": [
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "floorTeams": [
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "hits": 12,
+    "hitsPerPhone": {
+      "Mia": 3,
+      "Leo": 4,
+      "Zoe": 5
+    },
+    "distinctHitters": 3,
+    "slimeLandings": 18,
+    "botStats": [
+      {
+        "swipes": 8,
+        "hitSwipes": 6,
+        "approachSwipes": 2,
+        "skipped": 4
+      },
+      {
+        "swipes": 17,
+        "hitSwipes": 11,
+        "approachSwipes": 6,
+        "skipped": 3
+      },
+      {
+        "swipes": 10,
+        "hitSwipes": 6,
+        "approachSwipes": 4,
+        "skipped": 2
+      }
+    ],
+    "rematch": "all phones back in a 0-0 countdown, then a serve"
+  },
+  "f.1v2.bothCyanHit": {
+    "seconds": 12.1,
+    "hitsPerPlayer": {
+      "p_38e5 (coral slot 1)": 1,
+      "p_1ec6 (cyan slot 2)": 1,
+      "p_32a3 (cyan slot 3)": 4
+    },
+    "rects": [
+      {
+        "team": 0,
+        "x": 0,
+        "w": 70
+      },
+      {
+        "team": 1,
+        "x": 78,
+        "w": 70
+      },
+      {
+        "team": 1,
+        "x": 155,
+        "w": 70
+      }
+    ]
+  },
+  "match.n4": {
+    "format": "2v2",
+    "playSeconds": 44.5,
+    "finalScore": "2-3",
+    "winnerTeam": 1,
+    "scoreSeriesHud": [
+      "0-0",
+      "1-0",
+      "1-1",
+      "1-2",
+      "2-2",
+      "2-3"
+    ],
+    "scoreSeriesSim": [
+      "1-0",
+      "1-1",
+      "1-2",
+      "2-2",
+      "2-3"
+    ],
+    "floorEvents": 5,
+    "pointEvents": 5,
+    "serveEvents": 5,
+    "serveTeams": [
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "floorTeams": [
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "hits": 15,
+    "hitsPerPhone": {
+      "Mia": 4,
+      "Leo": 3,
+      "Zoe": 5,
+      "Kai": 3
+    },
+    "distinctHitters": 4,
+    "slimeLandings": 18,
+    "botStats": [
+      {
+        "swipes": 11,
+        "hitSwipes": 5,
+        "approachSwipes": 6,
+        "skipped": 2
+      },
+      {
+        "swipes": 10,
+        "hitSwipes": 4,
+        "approachSwipes": 6,
+        "skipped": 3
+      },
+      {
+        "swipes": 14,
+        "hitSwipes": 7,
+        "approachSwipes": 7,
+        "skipped": 2
+      },
+      {
+        "swipes": 7,
+        "hitSwipes": 5,
+        "approachSwipes": 2,
+        "skipped": 1
+      }
+    ],
+    "rematch": "all phones back in a 0-0 countdown, then a serve"
+  },
+  "d.swipes": [
+    {
+      "phone": "Mia",
+      "mode": "real-touch",
+      "kind": "left",
+      "sentVx": -39.680911680911684,
+      "sentVy": 0,
+      "dxEnd": -6.880000000000003,
+      "dyEnd": 0,
+      "riseMm": 0,
+      "drawnDxEnd": -6.8800314290127496,
+      "latency": {
+        "pointerDownToSendMs": 263.699951171875,
+        "sendToDrawnMoveMs": 26.699951171875,
+        "sendToDashEventMs": 53.099853515625,
+        "sendToServerSlimeMovesMs": 85
+      }
+    },
+    {
+      "phone": "Mia",
+      "mode": "real-touch",
+      "kind": "right",
+      "sentVx": 54.04482529366441,
+      "sentVy": 0,
+      "dxEnd": 6.880000000000003,
+      "dyEnd": 0,
+      "riseMm": 0,
+      "drawnDxEnd": 6.880010289087629,
+      "latency": {
+        "pointerDownToSendMs": 82.900146484375,
+        "sendToDrawnMoveMs": 30.199951171875,
+        "sendToDashEventMs": 57.5,
+        "sendToServerSlimeMovesMs": 167.099853515625
+      }
+    },
+    {
+      "phone": "Mia",
+      "mode": "real-touch",
+      "kind": "up",
+      "sentVx": 0,
+      "sentVy": -63.90984341558819,
+      "dxEnd": 0,
+      "dyEnd": 0,
+      "riseMm": 8.210257927820237,
+      "drawnDxEnd": -0.1276911567465291,
+      "latency": {
+        "pointerDownToSendMs": 140.099853515625,
+        "sendToDrawnMoveMs": 27.900146484375,
+        "sendToDashEventMs": 26,
+        "sendToServerSlimeMovesMs": 137.699951171875
+      }
+    },
+    {
+      "phone": "Leo",
+      "mode": "real-touch",
+      "kind": "left",
+      "sentVx": -41.068100847693515,
+      "sentVy": 0,
+      "dxEnd": -6.8799999999999955,
+      "dyEnd": 0,
+      "riseMm": 0,
+      "drawnDxEnd": -6.575508668156999,
+      "latency": {
+        "pointerDownToSendMs": 111.199951171875,
+        "sendToDrawnMoveMs": 27.300048828125,
+        "sendToDashEventMs": 52.39990234375,
+        "sendToServerSlimeMovesMs": 133.89990234375
+      }
+    },
+    {
+      "phone": "Leo",
+      "mode": "real-touch",
+      "kind": "right",
+      "sentVx": 52.58071344669371,
+      "sentVy": 0,
+      "dxEnd": 6.8799999999999955,
+      "dyEnd": 0,
+      "riseMm": 0,
+      "drawnDxEnd": 6.880005998457179,
+      "latency": {
+        "pointerDownToSendMs": 85.699951171875,
+        "sendToDrawnMoveMs": 31.199951171875,
+        "sendToDashEventMs": 29.699951171875,
+        "sendToServerSlimeMovesMs": 140.300048828125
+      }
+    },
+    {
+      "phone": "Leo",
+      "mode": "real-touch",
+      "kind": "up",
+      "sentVx": 0,
+      "sentVy": -39.36598377732214,
+      "dxEnd": 0,
+      "dyEnd": 0,
+      "riseMm": 8.378638088661774,
+      "drawnDxEnd": -0.2443801074406622,
+      "latency": {
+        "pointerDownToSendMs": 115.699951171875,
+        "sendToDrawnMoveMs": 26.800048828125,
+        "sendToDashEventMs": 53,
+        "sendToServerSlimeMovesMs": 137.400146484375
+      }
+    },
+    {
+      "phone": "Mia",
+      "mode": "hook",
+      "kind": "left",
+      "sentVx": -500,
+      "sentVy": 0,
+      "dxEnd": -15.387301587301604,
+      "dyEnd": 0,
+      "riseMm": 0,
+      "drawnDxEnd": -14.017112172369444,
+      "latency": {
+        "pointerDownToSendMs": null,
+        "sendToDrawnMoveMs": 30.2998046875,
+        "sendToDashEventMs": 29.89990234375,
+        "sendToServerSlimeMovesMs": 109.39990234375
+      }
+    },
+    {
+      "phone": "Mia",
+      "mode": "hook",
+      "kind": "right",
+      "sentVx": 500,
+      "sentVy": 0,
+      "dxEnd": 15.387301587301607,
+      "dyEnd": 0,
+      "riseMm": 0,
+      "drawnDxEnd": 15.3881056575636,
+      "latency": {
+        "pointerDownToSendMs": null,
+        "sendToDrawnMoveMs": 34.5,
+        "sendToDashEventMs": 27.199951171875,
+        "sendToServerSlimeMovesMs": 108.2998046875
+      }
+    },
+    {
+      "phone": "Mia",
+      "mode": "hook",
+      "kind": "up",
+      "sentVx": 0,
+      "sentVy": -500,
+      "dxEnd": 0,
+      "dyEnd": 0,
+      "riseMm": 18.32625925335624,
+      "drawnDxEnd": -1.6057157559459796,
+      "latency": {
+        "pointerDownToSendMs": null,
+        "sendToDrawnMoveMs": 26.300048828125,
+        "sendToDashEventMs": 25.800048828125,
+        "sendToServerSlimeMovesMs": 134.699951171875
+      }
+    },
+    {
+      "phone": "Leo",
+      "mode": "hook",
+      "kind": "left",
+      "sentVx": -500,
+      "sentVy": 0,
+      "dxEnd": -15.387301587301593,
+      "dyEnd": 0,
+      "riseMm": 0,
+      "drawnDxEnd": -15.38835588725135,
+      "latency": {
+        "pointerDownToSendMs": null,
+        "sendToDrawnMoveMs": 31.199951171875,
+        "sendToDashEventMs": 50.60009765625,
+        "sendToServerSlimeMovesMs": 104.39990234375
+      }
+    },
+    {
+      "phone": "Leo",
+      "mode": "hook",
+      "kind": "right",
+      "sentVx": 500,
+      "sentVy": 0,
+      "dxEnd": 15.387301587301593,
+      "dyEnd": 0,
+      "riseMm": 0,
+      "drawnDxEnd": 15.388800050715076,
+      "latency": {
+        "pointerDownToSendMs": null,
+        "sendToDrawnMoveMs": 30.300048828125,
+        "sendToDashEventMs": 27.5,
+        "sendToServerSlimeMovesMs": 116.800048828125
+      }
+    },
+    {
+      "phone": "Leo",
+      "mode": "hook",
+      "kind": "up",
+      "sentVx": 0,
+      "sentVy": -500,
+      "dxEnd": 0,
+      "dyEnd": 0,
+      "riseMm": 18.648484153002656,
+      "drawnDxEnd": -0.0000023858881945670873,
+      "latency": {
+        "pointerDownToSendMs": null,
+        "sendToDrawnMoveMs": 30.39990234375,
+        "sendToDashEventMs": 27.89990234375,
+        "sendToServerSlimeMovesMs": 108.699951171875
+      }
+    }
+  ],
+  "j.latency": {
+    "real-touch": {
+      "pointerDownToSend": {
+        "n": 6,
+        "medianMs": 116,
+        "maxMs": 264,
+        "minMs": 83
+      },
+      "sendToDrawnMove": {
+        "n": 6,
+        "medianMs": 28,
+        "maxMs": 31,
+        "minMs": 27
+      },
+      "sendToDashEvent": {
+        "n": 6,
+        "medianMs": 53,
+        "maxMs": 58,
+        "minMs": 26
+      },
+      "sendToServerSlimeMoves": {
+        "n": 6,
+        "medianMs": 138,
+        "maxMs": 167,
+        "minMs": 85
+      }
+    },
+    "hook": {
+      "pointerDownToSend": {
+        "n": 0,
+        "medianMs": null,
+        "maxMs": null,
+        "minMs": null
+      },
+      "sendToDrawnMove": {
+        "n": 6,
+        "medianMs": 30,
+        "maxMs": 35,
+        "minMs": 26
+      },
+      "sendToDashEvent": {
+        "n": 6,
+        "medianMs": 28,
+        "maxMs": 51,
+        "minMs": 26
+      },
+      "sendToServerSlimeMoves": {
+        "n": 6,
+        "medianMs": 109,
+        "maxMs": 135,
+        "minMs": 104
+      }
+    },
+    "note": "localhost, headless software rendering, 2 phones; the render frame period bounds sendToDrawnMove"
+  }
+}

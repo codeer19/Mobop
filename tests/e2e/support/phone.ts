@@ -1,4 +1,5 @@
-import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContext, type CDPSession, type Page } from '@playwright/test';
+import { WS_PROBE_SCRIPT } from './probe.js';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -6,8 +7,10 @@ import path from 'node:path';
 export const BASE = 'http://127.0.0.1:3917';
 /** Second server: 6 s seat hold, first to 3 points (playwright.config.ts). */
 export const BASE_SHORT = 'http://127.0.0.1:3918';
+/** Server with POINTS_TO_WIN=99 (long input measurements). */
+export const BASE_LONG = 'http://127.0.0.1:3919';
 export const QA_DATE = '2026-11-07';
-export const QA_DIR = fileURLToPath(new URL(`../../../docs/qa/${QA_DATE}/regression-1/`, import.meta.url));
+export const QA_DIR = fileURLToPath(new URL('../../../docs/qa/2026-11-07-v2/', import.meta.url));
 mkdirSync(QA_DIR, { recursive: true });
 
 export const PHONE_VIEWPORT = { width: 390, height: 844 } as const;
@@ -33,9 +36,24 @@ export interface Court {
   netTopY: number;
   gapMm: number;
 }
+/** A slime as rendered (interpolated) by the page. */
+export interface FramePlayer {
+  id: string;
+  team: Team;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  onGround: boolean;
+  facing: -1 | 1;
+  swinging: boolean;
+}
 export interface Frame {
   tick: number;
   ball: { x: number; y: number; vx: number; vy: number };
+  ballAngle: number;
+  /** One slime per phone, in court.rects order. */
+  players: FramePlayer[];
   phase: 'countdown' | 'rally' | 'point' | 'matchEnd';
   phaseTicks: number;
   paused: boolean;
@@ -64,18 +82,43 @@ export interface StoredSession {
   name: string;
 }
 
-type HookWindow = { __mobop?: { frame(): Frame | null; court(): Court | null; flickAtBall(vx: number, vy: number): void } };
+type HookWindow = { __mobop?: { frame(): Frame | null; court(): Court | null; swipe(vx: number, vy: number): void; localPlayer(): FramePlayer | null } };
+
+/** One row of room:state.players (the fields the specs read). */
+export interface RoomPlayerLike {
+  id: string;
+  name: string;
+  team: Team;
+  slot: number;
+  ready: boolean;
+  connected: boolean;
+  avatar: string;
+}
+export interface RoomStateLike {
+  code: string;
+  phase: string;
+  hostId: string;
+  players: RoomPlayerLike[];
+}
 
 export interface PhoneOpts {
   dpr?: number;
-  /** 'short' = the server with HOLD_MS=6000 and POINTS_TO_WIN=3. Default: production rules. */
-  server?: 'prod' | 'short';
+  /** 'short' = the server with HOLD_MS=6000 and POINTS_TO_WIN=3. Default: production rules (first to 5). */
+  server?: 'prod' | 'short' | 'long';
+  /** Install the websocket timing probe (support/probe.ts) before the page loads. */
+  probe?: boolean;
 }
 
 /** One simulated phone: a browser context (390x844 @2x, touch, mobile) plus the traffic it has seen. */
 export class Phone {
   court: Court | null = null;
   readonly events: WsEvent[] = [];
+  /** Client -> server events (input:flick, ...) with the time the test process saw them leave. */
+  readonly sent: WsEvent[] = [];
+  /** game:snap payloads, stored only while `recordSnaps` is true (30 Hz would otherwise fill memory). */
+  readonly snaps: WsEvent[] = [];
+  recordSnaps = false;
+  private cdpSession: CDPSession | null = null;
   readonly pageErrors: string[] = [];
   readonly consoleErrors: string[] = [];
   page!: Page;
@@ -97,7 +140,8 @@ export class Phone {
       isMobile: true,
       hasTouch: true,
     });
-    const phone = new Phone(NAMES[index - 1] ?? `P${index}`, index, ctx, opts.server === 'short' ? BASE_SHORT : BASE);
+    if (opts.probe) await ctx.addInitScript(WS_PROBE_SCRIPT);
+    const phone = new Phone(NAMES[index - 1] ?? `P${index}`, index, ctx, opts.server === 'short' ? BASE_SHORT : opts.server === 'long' ? BASE_LONG : BASE);
     phone.page = await ctx.newPage();
     phone.attach(phone.page);
     return phone;
@@ -106,26 +150,39 @@ export class Phone {
   /** Wire traffic sniffing and error capture to a page (also used for the page reopened after a disconnect). */
   attach(page: Page): void {
     this.page = page;
+    this.cdpSession = null;
     page.on('pageerror', (e) => this.pageErrors.push(e.message));
     page.on('console', (m) => {
       if (m.type() === 'error') this.consoleErrors.push(m.text());
     });
     page.on('websocket', (ws) => {
-      ws.on('framereceived', (f) => {
-        const s = typeof f.payload === 'string' ? f.payload : '';
-        if (!s.startsWith('42[')) return;
+      const parse = (payload: unknown): { event: string; payload: unknown } | null => {
+        const s = typeof payload === 'string' ? payload : '';
+        if (!s.startsWith('42')) return null;
+        const open = s.indexOf('[');
+        if (open < 0 || open > 6) return null;
         let arr: unknown;
         try {
-          arr = JSON.parse(s.slice(2));
+          arr = JSON.parse(s.slice(open));
         } catch {
-          return;
+          return null;
         }
-        if (!Array.isArray(arr) || typeof arr[0] !== 'string') return;
-        const event = arr[0];
-        const payload: unknown = arr[1];
-        if (event === 'game:layout') this.court = (payload as { court: Court }).court;
-        if (event === 'game:snap') return; // 30 Hz, not stored
-        this.events.push({ t: Date.now(), event, payload });
+        if (!Array.isArray(arr) || typeof arr[0] !== 'string') return null;
+        return { event: arr[0], payload: arr[1] };
+      };
+      ws.on('framereceived', (f) => {
+        const m = parse(f.payload);
+        if (!m) return;
+        if (m.event === 'game:layout') this.court = (m.payload as { court: Court }).court;
+        if (m.event === 'game:snap') {
+          if (this.recordSnaps) this.snaps.push({ t: Date.now(), event: m.event, payload: m.payload });
+          return; // 30 Hz, not stored otherwise
+        }
+        this.events.push({ t: Date.now(), event: m.event, payload: m.payload });
+      });
+      ws.on('framesent', (f) => {
+        const m = parse(f.payload);
+        if (m) this.sent.push({ t: Date.now(), event: m.event, payload: m.payload });
       });
     });
   }
@@ -217,8 +274,26 @@ export class Phone {
     return this.page.evaluate(() => (window as unknown as HookWindow).__mobop?.court() ?? null);
   }
 
-  async flickAtBall(vx: number, vy: number): Promise<void> {
-    await this.page.evaluate(([x, y]) => (window as unknown as HookWindow).__mobop?.flickAtBall(x as number, y as number), [vx, vy]);
+  /** Debug-hook swipe (world mm/s, +y down): same path as a real touch, minus the finger. */
+  async swipe(vx: number, vy: number): Promise<void> {
+    await this.page.evaluate(([x, y]) => (window as unknown as HookWindow).__mobop?.swipe(x as number, y as number), [vx, vy]);
+  }
+
+  /** This phone's own slime as the page renders it (server state, interpolated). */
+  async localPlayer(): Promise<FramePlayer | null> {
+    return this.page.evaluate(() => (window as unknown as HookWindow).__mobop?.localPlayer() ?? null);
+  }
+
+  /** CDP session for real touch events (one per page; re-created after a page swap). */
+  async cdp(): Promise<CDPSession> {
+    if (!this.cdpSession) this.cdpSession = await this.ctx.newCDPSession(this.page);
+    return this.cdpSession;
+  }
+
+  /** The newest room:state this phone received, or null. */
+  roomState(): RoomStateLike | null {
+    const e = this.eventsOf('room:state').at(-1);
+    return e ? (e.payload as RoomStateLike) : null;
   }
 
   async session(): Promise<StoredSession | null> {

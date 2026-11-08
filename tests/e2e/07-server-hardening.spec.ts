@@ -115,6 +115,42 @@ test.describe('socket payload validation', () => {
     }
   });
 
+  test('v2: teams are automatic (1v1, 1v2, 2v2) and player:team is rejected with teams_auto, in the lobby and for every team value', async () => {
+    const sockets: Socket[] = [];
+    try {
+      const host = await connect();
+      sockets.push(host);
+      const created = await ack<{ ok: boolean; code: string; playerId: string }>(host, 'room:create', { name: 'Host' });
+      expect(created.ok).toBe(true);
+      const states: { players: { id: string; team: number; slot: number }[] }[] = [];
+      host.on('room:state', (s: { players: { id: string; team: number; slot: number }[] }) => states.push(s));
+      const expected: Record<number, [number, number]> = { 2: [1, 1], 3: [1, 2], 4: [2, 2] };
+      for (let n = 2; n <= 4; n++) {
+        const g = await connect();
+        sockets.push(g);
+        const j = await ack<{ ok: boolean }>(g, 'room:join', { code: created.code, name: `G${n}` });
+        expect(j.ok).toBe(true);
+        await new Promise((r) => setTimeout(r, 150));
+        const last = states.at(-1)!;
+        expect(last.players, `${n} seated`).toHaveLength(n);
+        const coral = last.players.filter((p) => p.team === 0).length;
+        expect([coral, n - coral], `${n} players: [Coral, Cyan]`).toEqual(expected[n]);
+        // Coral sits on the left slots.
+        expect(last.players.filter((p) => p.team === 0).map((p) => p.slot).sort()).toEqual(Array.from({ length: coral }, (_, i) => i));
+      }
+      const before = JSON.stringify(states.at(-1)!.players.map((p) => [p.id, p.team]));
+      for (const team of [0, 1]) {
+        const err = waitFor<{ code: string }>(sockets[1]!, 'error');
+        sockets[1]!.emit('player:team', { team });
+        expect((await err).code, `player:team ${team}`).toBe('teams_auto');
+      }
+      await new Promise((r) => setTimeout(r, 150));
+      expect(JSON.stringify(states.at(-1)!.players.map((p) => [p.id, p.team])), 'teams unchanged after the rejected switches').toBe(before);
+    } finally {
+      for (const s of sockets) s.disconnect();
+    }
+  });
+
   test('a made-up seat token does not take over a seat', async () => {
     const host = await connect();
     const eve = await connect();

@@ -59,7 +59,7 @@ test('R5.1/R5.2 a phone drops mid-match: others pause, rejoining with the seat t
     expect(after?.playerId, 'same player id (same slot)').toBe(before?.playerId);
     expect(after?.seatToken).toBe(before?.seatToken);
     await expect.poll(() => p2.court !== null, { timeout: 5000, message: 'game:layout re-sent on rejoin' }).toBe(true);
-    expect(p2.court as Court).toEqual(courtBefore);
+    expect(p2.court as unknown).toEqual(courtBefore);
     await expect(p2.tid('name-pill')).toContainText(p2.label);
 
     // Everyone resumes: overlay gone, then a 3-2-1 countdown, then the rally. Timings come from the websocket traffic,

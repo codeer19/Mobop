@@ -77,6 +77,8 @@ export interface PlayerBody {
   swingDirY: number;
   /** Normalised swipe power of the active swing, 0..1. */
   swingPower: number;
+  /** After a hit, this slime only separates from the ball (no velocity change) while tick < noBumpUntil, so the hit keeps its direction. */
+  noBumpUntil: number;
 }
 
 /**

@@ -14,6 +14,7 @@ import {
   MAX_SPIN,
   MIN_BOUNCE_EVENT_SPEED,
   PLAYER_RADIUS_MM,
+  POST_HIT_NO_BUMP_TICKS,
   SWING_TICKS,
   SWIPE_COOLDOWN_TICKS,
   SWIPE_MAX_SPEED,
@@ -77,8 +78,15 @@ export function applyIntent(
     const power = swipePower(dir.len);
     const speed = dashSpeed(power);
     p.vx = dir.x * speed;
-    p.vy = dir.y * speed;
-    if (p.vy < 0) p.onGround = false;
+    const vy = dir.y * speed;
+    if (p.onGround) {
+      // jumping only from the ground
+      p.vy = vy;
+      if (vy < 0) p.onGround = false;
+    } else {
+      // in the air a swipe steers sideways or slams down, but never adds lift (no flying)
+      p.vy = Math.max(p.vy, vy);
+    }
     if (dir.x > 0.05) p.facing = 1;
     else if (dir.x < -0.05) p.facing = -1;
     p.swingUntil = tick + SWING_TICKS;
@@ -164,6 +172,10 @@ export function resolveContact(
     const s = p.swingDirX * lerp(HIT_SPIN_MIN, HIT_SPIN_MAX, p.swingPower);
     result = { kind: 'hit', spin: clamp(s, -MAX_SPIN, MAX_SPIN), impact: 0 };
     p.swingUntil = 0;
+    p.noBumpUntil = tick + POST_HIT_NO_BUMP_TICKS;
+  } else if (tick < p.noBumpUntil) {
+    // just hit by this slime: keep the hit's velocity; only the position push above applies
+    result = { kind: 'bump', spin, impact: 0 };
   } else {
     const rvx = b.vx - p.vx;
     const rvy = b.vy - p.vy;

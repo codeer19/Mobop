@@ -8,7 +8,7 @@ import { hitBurstScale } from './ball-view.js';
 import { makeCamera, screenToWorld, type Camera } from './camera.js';
 import { artPlacement, courtArtIndex, netEdge } from './court-art.js';
 import { PCOLOR, teamColors } from './colors.js';
-import { setSceneSwipeHandler } from './debug-hook.js';
+import { reportDrawnLocal, setSceneSwipeHandler } from './debug-hook.js';
 import { earlyFlick, gestureToIntent, type GestureIntent, type PointerSample } from './gesture.js';
 import { hapticLight } from './haptics.js';
 import { sfx } from './sfx.js';
@@ -113,7 +113,10 @@ export class CourtScene extends Phaser.Scene {
       this.send({ kind: 'flick', touchX: me?.x ?? 0, touchY: me?.y ?? 0, vx, vy });
     };
     setSceneSwipeHandler(swipe);
-    this.events.once(Phaser.Scenes.Events.DESTROY, () => setSceneSwipeHandler(null));
+    this.events.once(Phaser.Scenes.Events.DESTROY, () => {
+      setSceneSwipeHandler(null);
+      reportDrawnLocal(null);
+    });
   }
 
   override update(): void {
@@ -222,6 +225,7 @@ export class CourtScene extends Phaser.Scene {
         body = this.predictor.update(now, p, f.tick);
         landAt = this.predictor.lastLandMs();
       }
+      if (p.id === me) reportDrawnLocal({ x: body.x, y: body.y });
       const visible = !this.cam || slimeVisible(body.x, body.y, this.cam);
       actor.setVisible(visible);
       if (!visible) continue;

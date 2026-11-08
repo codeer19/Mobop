@@ -35,6 +35,17 @@
 - [x] 15. Capacitor Android project and debug APK build (`dist/apk/mobop-slime-volley-debug.apk`)
 - [ ] 16. Device test on 4 real phones and tuning pass (needs the user's phones; see docs/android.md)
 
+## M6 v2 gameplay correction (user, 2026-11-07; decision 0006)
+- [x] 21. Audit v1 against the corrected concept (docs/decisions/0006)
+- [x] 22. Sim v2: slime players, separate volleyball, swipe dash + swing hit, power, ball-only scoring, first to 5
+- [x] 23. Protocol/server v2: players[] and ballAngle in snapshots, auto teams 1v1 / 1v2 / 2v2, avatars by team
+- [x] 24. Net client v2: slime interpolation, ball angle, latest()
+- [x] 25. Volleyball art, slime movement sheets, team bases (design-preview/v2; user review PENDING)
+- [x] 26. Client v2: ball and slime rendering, local slime prediction, swipe input, SFX, HUD, lobby format diagram, practice bot
+- [x] 27. Fixes found by e2e: slimes could fly with repeated up-swipes; the hitter's body bumped weak hits off course
+- [x] 28. e2e acceptance suite with separate browser contexts (tests/e2e/11–13); last full run 56/58, see docs/qa/2026-11-07-v2-report.md
+- [ ] 29. Device test on real phones (2, 3, 4) and feel tuning (task 16)
+
 ## Follow-ups (not started)
 - [ ] 17. Native QR scanning and `mobop://` deep links (needs a Capacitor barcode/app plugin; decision record first)
 - [ ] 18. Sound effects and music (no audio assets exist yet; needs new art/audio approval)

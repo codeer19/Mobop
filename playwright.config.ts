@@ -6,6 +6,8 @@ export const E2E_PORT = 3917;
 export const E2E_BASE_URL = `http://127.0.0.1:${E2E_PORT}`;
 /** Second server with shortened rules (HOLD_MS, POINTS_TO_WIN) for the hold-expiry and results specs. */
 export const E2E_SHORT_PORT = 3918;
+/** Third server: first to 99, for specs that need many swipes in one match. */
+export const E2E_LONG_PORT = 3919;
 
 /** Playwright's pinned chromium, or else the newest chromium / headless shell installed locally. */
 function chromiumExecutable(): string | undefined {
@@ -52,7 +54,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      // Production rules (30 s hold, first to 7). Builds the client first (VITE_DEBUG_HOOK=1, see build-client.mjs).
+      // Production rules (30 s hold, first to 5). Builds the client first (VITE_DEBUG_HOOK=1, see build-client.mjs).
       // Playwright starts the entries in order, so the short server below finds the finished build.
       command: 'node tests/e2e/support/build-client.mjs && node node_modules/tsx/dist/cli.mjs apps/server/src/main.ts',
       url: `${E2E_BASE_URL}/health`,
@@ -71,6 +73,16 @@ export default defineConfig({
       stdout: 'pipe',
       stderr: 'pipe',
       env: { PORT: String(E2E_SHORT_PORT), HOST: '127.0.0.1', CLIENT_DIST: 'tests/e2e/.dist', HOLD_MS: '6000', POINTS_TO_WIN: '3' },
+    },
+    {
+      // Long rules: first to 99 (input measurements that must not hit match end).
+      command: 'node node_modules/tsx/dist/cli.mjs apps/server/src/main.ts',
+      url: `http://127.0.0.1:${E2E_LONG_PORT}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      env: { PORT: String(E2E_LONG_PORT), HOST: '127.0.0.1', CLIENT_DIST: 'tests/e2e/.dist', POINTS_TO_WIN: '99' },
     },
   ],
 });

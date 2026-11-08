@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { sleep, type Court, type Frame, type Phone } from './phone.js';
+import type { Court, Frame, Phone } from './phone.js';
 
 /** One rAF sample of the interpolated frame a phone renders. t is epoch ms. */
 export interface Sample {
@@ -113,10 +113,12 @@ function ballAtTick(b: readonly Sample[], tick: number): { x: number; y: number 
 }
 
 /** Largest disagreement (mm) between two phones about where the ball was at the same sim tick. */
-export function crossPhoneAgreement(a: readonly Sample[], b: readonly Sample[]): { compared: number; maxDiffMm: number } {
+export function crossPhoneAgreement(a: readonly Sample[], b: readonly Sample[], contactTicks: readonly number[] = []): { compared: number; maxDiffMm: number } {
   let max = 0;
   let n = 0;
   for (const s of a) {
+    // a contact between the two samples around this tick makes linear interpolation wrong, not the phones
+    if (contactTicks.some((t) => Math.abs(t - s.tick) <= 3)) continue;
     const other = ballAtTick(b, s.tick);
     if (!other) continue;
     n++;
@@ -125,18 +127,26 @@ export function crossPhoneAgreement(a: readonly Sample[], b: readonly Sample[]):
   return { compared: n, maxDiffMm: max };
 }
 
-export interface LimeBlob {
-  count: number;
-  /** Centroid in CSS px of the screenshot, or null if no lime pixels. */
-  cx: number | null;
-  cy: number | null;
+export interface DiskStats {
+  /** Pixels inside the disk (screenshot pixels). */
+  total: number;
+  /** Bloop-lime pixels (lime-300 / 500 / 700 family: green clearly above blue and red). */
+  lime: number;
+  /** Volleyball panel colours: cream, sunny yellow, grape purple, and the ink outline. */
+  cream: number;
+  yellow: number;
+  purple: number;
+  ink: number;
 }
 
-/** Counts Bloop-lime pixels (lime-300/500/700 family) in a PNG screenshot and returns their centroid in CSS px. */
-export async function limeBlob(page: Page, png: Buffer, dpr = 2): Promise<LimeBlob> {
+/**
+ * Colour census of a disk in a PNG screenshot. (cx, cy, r) are CSS px of the page; `dpr` is the screenshot scale.
+ * Used to check that the ball drawn at a known position is the volleyball (cream / yellow / purple / ink) and not lime Bloop.
+ */
+export async function diskStats(page: Page, png: Buffer, cx: number, cy: number, r: number, dpr: number): Promise<DiskStats> {
   const b64 = png.toString('base64');
   return page.evaluate(
-    async ([data, scale]) => {
+    async ([data, x0, y0, rr, scale]) => {
       const img = new Image();
       img.src = `data:image/png;base64,${data as string}`;
       await img.decode();
@@ -146,28 +156,31 @@ export async function limeBlob(page: Page, png: Buffer, dpr = 2): Promise<LimeBl
       const g = c.getContext('2d', { willReadFrequently: true })!;
       g.drawImage(img, 0, 0);
       const px = g.getImageData(0, 0, c.width, c.height).data;
-      let n = 0;
-      let sx = 0;
-      let sy = 0;
-      for (let i = 0; i < px.length; i += 4) {
-        const r = px[i]!;
-        const gr = px[i + 1]!;
-        const b = px[i + 2]!;
-        // Any of Bloop's three lime tones (lime-300 / 500 / 700): green clearly above blue and red.
-        if (gr >= 150 && gr - b >= 70 && gr - r >= 20 && r <= 235) {
-          const p = i / 4;
-          sx += p % c.width;
-          sy += Math.floor(p / c.width);
-          n++;
+      const k = scale as number;
+      const ox = (x0 as number) * k;
+      const oy = (y0 as number) * k;
+      const rad = (rr as number) * k;
+      const out = { total: 0, lime: 0, cream: 0, yellow: 0, purple: 0, ink: 0 };
+      for (let y = Math.max(0, Math.floor(oy - rad)); y < Math.min(c.height, Math.ceil(oy + rad)); y++) {
+        for (let x = Math.max(0, Math.floor(ox - rad)); x < Math.min(c.width, Math.ceil(ox + rad)); x++) {
+          if ((x - ox) ** 2 + (y - oy) ** 2 > rad * rad) continue;
+          const i = (y * c.width + x) * 4;
+          const r8 = px[i]!;
+          const g8 = px[i + 1]!;
+          const b8 = px[i + 2]!;
+          out.total++;
+          if (g8 >= 150 && g8 - b8 >= 70 && g8 - r8 >= 20 && r8 <= 235) out.lime++;
+          else if (r8 >= 225 && g8 >= 200 && b8 >= 160 && r8 - b8 <= 75) out.cream++;
+          else if (r8 >= 215 && g8 >= 145 && g8 <= 232 && b8 <= 140) out.yellow++;
+          else if (b8 >= 150 && r8 <= 145 && g8 <= 100) out.purple++;
+          else if (r8 <= 70 && g8 <= 50 && b8 <= 100) out.ink++;
         }
       }
-      const k = scale as number;
-      return { count: n, cx: n ? sx / n / k : null, cy: n ? sy / n / k : null };
+      return out;
     },
-    [b64, dpr] as const,
+    [b64, cx, cy, r, dpr] as const,
   );
 }
-
 /** Where a world point lands on a phone's screen (CSS px), using the game camera rule (uniform scale, floor at the bottom). */
 export function worldToScreen(rect: { x: number; y: number; w: number; h: number }, vw: number, vh: number, x: number, y: number): { x: number; y: number } {
   const scale = vw / rect.w;
@@ -175,68 +188,61 @@ export function worldToScreen(rect: { x: number; y: number; w: number; h: number
   return { x: (x - rect.x) * scale, y: (y - viewY) * scale };
 }
 
-export interface DriveResult {
-  /** Index in `phones` of the phone that hit. */
-  hitter: number;
-  hitAt: number;
-  /** The frame of the receiving net-side phone when the ball was rendered past the net. */
-  crossFrame: Frame;
-  hitCount: number;
+export interface SeamStats {
+  /** Seam between rect i and rect i+1. */
+  seam: number;
+  /** Same team on both sides ("teammates") or the net. */
+  kind: 'teammates' | 'net';
+  /** Consecutive-sample pairs near the seam that had no contact between them. */
+  pairs: number;
+  /** Times the rendered ball went from one side of the seam centre to the other (left to right / right to left). */
+  right: number;
+  left: number;
+  maxJumpMm: number;
+  worst: { tickA: number; tickB: number; xa: number; xb: number } | null;
 }
 
 /**
- * Plays the ball over the net with one gentle flick from whichever phone currently has the ball over its own screen.
- * Returns once the receiving net-side phone renders the ball at least `pastNetMm` beyond the net.
+ * Continuity of the rendered ball near each seam between two phones (R3.3: no jump above 4 mm). A pair of consecutive samples
+ * counts when it is a rally pair within (gap / 2 + 20 mm) of the seam and no ball contact (hit, bump, wall, net, floor,
+ * point, serve) happened between them; the jump is the deviation from the motion the ball's own velocity predicts.
  */
-export async function driveAcrossNet(phones: readonly Phone[], court: Court, opts: { pastNetMm?: number; timeoutMs?: number } = {}): Promise<DriveResult> {
-  const pastNet = opts.pastNetMm ?? 4;
-  const deadline = Date.now() + (opts.timeoutMs ?? 30_000);
-  const hits: { phone: number; at: number }[] = [];
-  const rectOf = new Map<string, number>();
-  const ids = await Promise.all(phones.map((p) => p.playerId()));
-  ids.forEach((id, i) => rectOf.set(id, i));
-  let flickedTeam: 0 | 1 | null = null;
-  while (Date.now() < deadline) {
-    const frames = await Promise.all(phones.map((p) => p.frame()));
-    // Success: some phone renders the ball past the net, on the far side from the team that hit.
-    if (flickedTeam !== null) {
-      for (let i = 0; i < phones.length; i++) {
-        const f = frames[i];
-        const r = court.rects.find((q) => q.playerId === ids[i]);
-        if (!f || !r || r.team === flickedTeam) continue;
-        const beyond = flickedTeam === 0 ? f.ball.x - court.netX : court.netX - f.ball.x;
-        const nearNet = flickedTeam === 0 ? court.rects.find((q) => q.team === 1) : [...court.rects].reverse().find((q) => q.team === 0);
-        if (beyond >= pastNet && nearNet && r.playerId === nearNet.playerId) {
-          const h = hits[0]!;
-          return { hitter: h.phone, hitAt: h.at, crossFrame: f, hitCount: hits.length };
-        }
+export function seamContinuity(samples: readonly Sample[], court: Court, contactTicks: readonly number[]): SeamStats[] {
+  const out: SeamStats[] = [];
+  for (let i = 0; i + 1 < court.rects.length; i++) {
+    const a0 = court.rects[i]!;
+    const b0 = court.rects[i + 1]!;
+    const centre = (a0.x + a0.w + b0.x) / 2;
+    const near = court.gapMm / 2 + 20;
+    const st: SeamStats = { seam: i, kind: a0.team === b0.team ? 'teammates' : 'net', pairs: 0, right: 0, left: 0, maxJumpMm: 0, worst: null };
+    for (let k = 1; k < samples.length; k++) {
+      const a = samples[k - 1]!;
+      const b = samples[k]!;
+      if (b.tick <= a.tick || a.paused || b.paused || a.phase !== 'rally' || b.phase !== 'rally') continue;
+      if (Math.min(Math.abs(a.x - centre), Math.abs(b.x - centre)) > near && (a.x - centre) * (b.x - centre) > 0) continue;
+      if (contactTicks.some((t) => t >= a.tick - 1 && t <= b.tick + 1)) continue;
+      if ((a.x - centre) * (b.x - centre) < 0) {
+        if (a.x < centre) st.right++;
+        else st.left++;
+      }
+      st.pairs++;
+      const dt = (b.tick - a.tick) / 60;
+      const jump = Math.hypot(b.x - (a.x + ((a.vx + b.vx) / 2) * dt), b.y - (a.y + ((a.vy + b.vy) / 2) * dt));
+      if (jump > st.maxJumpMm) {
+        st.maxJumpMm = jump;
+        st.worst = { tickA: a.tick, tickB: b.tick, xa: a.x, xb: b.x };
       }
     }
-    const crossed = phones[0]!.simEvents().some((e) => e.ev.type === 'cross');
-    if (!crossed && (hits.length === 0 || Date.now() - hits[hits.length - 1]!.at > 1500)) {
-      for (let i = 0; i < phones.length; i++) {
-        const f = frames[i];
-        const r = court.rects.find((q) => q.playerId === ids[i]);
-        if (!f || !r || f.phase !== 'rally' || f.paused) continue;
-        const inside = f.ball.x > r.x + 5 && f.ball.x < r.x + r.w - 5;
-        // Hit a falling ball while it is still well above net height. The server ball is ~100 ms (25-30 mm) ahead of the rendered one,
-        // so the window is shifted up; with the minimum lift (220 mm/s) Bloop then peaks on screen and clears the net.
-        if (!inside || f.ball.vy <= 0 || f.ball.y > court.netTopY - 40 || f.ball.y < court.netTopY - 62) continue;
-        if (f.touches.team === r.team && f.touches.count >= 2) continue;
-        const dir = r.team === 0 ? 1 : -1;
-        await phones[i]!.flickAtBall(dir * 400, -550);
-        flickedTeam = r.team;
-        hits.push({ phone: i, at: Date.now() });
-        break;
-      }
-    }
-    await sleep(20);
+    out.push(st);
   }
-  const last = await Promise.all(phones.map((p) => p.frame()));
-  const evs = phones[0]!.simEvents().map((e) => `${e.tick}:${e.ev.type}`);
-  throw new Error(`driveAcrossNet: the ball never crossed the net. flicks=${hits.length} lastFrames=${JSON.stringify(last)} events=${evs.join(',')} netTopY=${court.netTopY}`);
+  return out;
 }
 
+/** Ticks of every sim event that changes the ball's velocity or position outside the integrator. */
+export function contactTicksOf(events: readonly { tick: number; ev: { type: string } }[]): number[] {
+  const kinds = new Set(['hit', 'bump', 'wall', 'net', 'floor', 'point', 'serve', 'matchEnd']);
+  return events.filter((e) => kinds.has(e.ev.type)).map((e) => e.tick);
+}
 /** True if a ball of radius  mm centred at (x, y) overlaps the phone's screen. */
 export function ballOnScreen(rect: { x: number; y: number; w: number; h: number }, vw: number, vh: number, x: number, y: number, r = 8): boolean {
   const scale = vw / rect.w;

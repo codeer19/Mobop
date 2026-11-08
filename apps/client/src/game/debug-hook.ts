@@ -13,6 +13,8 @@ export interface MobopDebugHook {
   swipe(vx: number, vy: number): void;
   /** This phone's slime as rendered by the source (interpolated), or null. */
   localPlayer(): RenderPlayer | null;
+  /** This phone's slime as last DRAWN by the court scene (includes local prediction), world mm; null if no scene. */
+  drawnLocal(): { x: number; y: number } | null;
 }
 
 declare global {
@@ -27,6 +29,12 @@ let sceneSwipe: SwipeHandler | null = null;
 
 export function setSceneSwipeHandler(h: SwipeHandler | null): void {
   sceneSwipe = h;
+}
+
+/** The mounted court scene reports where it drew the local slime each frame (test introspection only). */
+let drawnLocalPos: { x: number; y: number } | null = null;
+export function reportDrawnLocal(pos: { x: number; y: number } | null): void {
+  drawnLocalPos = pos;
 }
 
 /**
@@ -56,6 +64,7 @@ export function installDebugHook(source: GameStateSource): () => void {
       source.flick({ touchX: me?.x ?? 0, touchY: me?.y ?? 0, vx, vy });
     },
     localPlayer,
+    drawnLocal: () => (drawnLocalPos ? { ...drawnLocalPos } : null),
   };
   window.__mobop = hook;
   return () => {

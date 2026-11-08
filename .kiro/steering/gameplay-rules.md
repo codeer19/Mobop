@@ -20,7 +20,7 @@ Simple arcade volleyball across phones. Every player controls a **slime characte
 - Each player's slime stays on **their own phone**. It can't leave its phone's x-range or pass the net. Teammates share their team's side, so the ball passes freely between teammates' phones and over the net.
 
 ## Control: swipe
-- **Swipe** in any direction to dash your slime that way. Upward swipes jump.
+- **Swipe** in any direction to dash your slime that way. Upward swipes jump, but only from the ground. In the air a swipe can steer sideways or slam down, never lift, so slimes can't fly. The swing still hits the ball in the full swipe direction.
 - Swipe speed sets the power. It is normalised to 0..1 between a minimum and a maximum swipe speed, so long or very fast swipes are capped.
 - **Tap** for a small hop straight up.
 - Each swipe opens a short **swing** (0.35 s). If your slime touches the ball during the swing, the ball is hit **in the swipe direction**. Hit speed rises from a gentle minimum to a capped maximum with the swipe's power. One swing hits at most once.

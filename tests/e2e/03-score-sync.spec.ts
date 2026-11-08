@@ -1,39 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { appendSample, closeAll, expectNoPageErrors, reachGame, record, type Phone } from './support/phone.js';
+import { appendSample, closeAll, expectNoPageErrors, reachGame, record } from './support/phone.js';
+import { watchHud, type HudLog } from './support/hud.js';
 
 /** R4.3: after a point, every phone shows the same score within 150 ms of each other AND within 250 ms of the server event. */
 const SYNC_MS = 150;
 const EVENT_TO_HUD_MS = 250;
-
-type HudLog = { __hud?: { score: { t: number; text: string }[]; banner: { t: number; text: string }[] } };
-
-/** Records (epoch ms) every change of the two HUD score pills and the first appearance of the POINT banner. */
-async function watchHud(p: Phone): Promise<void> {
-  await p.page.evaluate(() => {
-    const w = window as unknown as HudLog;
-    const log = { score: [] as { t: number; text: string }[], banner: [] as { t: number; text: string }[] };
-    w.__hud = log;
-    let last = '';
-    let bannerSeen = false;
-    const read = (): void => {
-      const c = document.querySelector('[data-testid="score-coral"]')?.textContent?.match(/\d+/)?.[0] ?? '?';
-      const y = document.querySelector('[data-testid="score-cyan"]')?.textContent?.match(/\d+/)?.[0] ?? '?';
-      const text = `${c}-${y}`;
-      if (text !== last) {
-        last = text;
-        log.score.push({ t: Date.now(), text });
-      }
-      const m = document.body.textContent?.match(/POINT (CORAL|CYAN)!/);
-      if (m && !bannerSeen) {
-        bannerSeen = true;
-        log.banner.push({ t: Date.now(), text: m[0] });
-      }
-      if (!m) bannerSeen = false;
-    };
-    new MutationObserver(read).observe(document.body, { subtree: true, childList: true, characterData: true });
-    read();
-  });
-}
 
 for (const n of [2, 4]) {
   test(`${n} phones: a point shows the same score on every phone within ${SYNC_MS} ms, with the POINT banner`, async ({ browser }) => {
