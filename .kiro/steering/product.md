@@ -15,9 +15,14 @@ MOBOP is a multiplayer party arcade for phones. Friends put their phones side by
 ## Games
 | # | Game | Status |
 |---|------|--------|
-| 1 | Slime Volley | **Current focus.** Must be polished before any other game starts. |
-| 2 | Ghost Chase | Future. Do not build. |
-| 3+ | Other originals | Future. Do not build. |
+| 1 | Slime Volley | Playable. Do not change its gameplay while building Ghost Chase. |
+| 2 | Ghost Chase | **In progress** (user brief 2026-11-07, `.kiro/specs/ghost-chase/`). Art proposal awaits user approval. |
+| 3+ | Other originals | Future. Do not build. They register in the arcade game registry when they exist. |
+
+The app opens on the **arcade home screen**: a list of game cards built from a game registry. Choosing a card opens that game's create/join flow. Joining by code or link always lands in the game the room was created for.
+
+## Ghost Chase in one paragraph
+One tiny ghost runs on its own along one continuous track that spans 2–4 phones and loops from the last phone back to the first. Tap to jump over ground obstacles, swipe down to slide under overhead ones. The phone that currently shows the ghost has control; control passes to the next phone with the ghost. Everyone shares one distance score. One hit ends the run. It is not a tag game and there is never more than one ghost.
 
 ## Slime Volley in one paragraph
 Two teams share a volleyball court that spans 2–4 phones. The ball is Bloop, a squishy slime. When Bloop is on your phone, flick it to send it toward the net. Keep Bloop off your floor, land it on theirs. Four players (2 v 2) is the target demo.

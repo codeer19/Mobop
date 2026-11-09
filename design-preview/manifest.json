@@ -3,7 +3,7 @@
   "approved": true,
   "approvedOn": "2026-11-07",
   "approvedCommit": "8b7ab45",
-  "generated": "2026-11-07T18:27:44.931Z",
+  "generated": "2026-11-09T09:27:20.187Z",
   "files": [
     {
       "file": "mascot/bloop-main.svg",
@@ -1939,6 +1939,1721 @@
       "w": 2600,
       "h": 2540,
       "status": "v2-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-main-512.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-main-512.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-main-512@2x.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 1024,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-expressions-12x128.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-expressions-12x128.png",
+      "format": "PNG",
+      "w": 1536,
+      "h": 128,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-expressions-12x128@2x.png",
+      "format": "PNG",
+      "w": 3072,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-atlas-8x8.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-atlas-8x8.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 1024,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-atlas-8x8@2x.png",
+      "format": "PNG",
+      "w": 2048,
+      "h": 2048,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-run-8x128.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-run-8x128.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 128,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-run-8x128@2x.png",
+      "format": "PNG",
+      "w": 2048,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-jump-4x128.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-jump-4x128.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 128,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-jump-4x128@2x.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-fall-3x128.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-fall-3x128.png",
+      "format": "PNG",
+      "w": 384,
+      "h": 128,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-fall-3x128@2x.png",
+      "format": "PNG",
+      "w": 768,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-land-3x128.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-land-3x128.png",
+      "format": "PNG",
+      "w": 384,
+      "h": 128,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-land-3x128@2x.png",
+      "format": "PNG",
+      "w": 768,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-slide-4x128.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-slide-4x128.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 128,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-slide-4x128@2x.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-hit-4x128.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-hit-4x128.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 128,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-hit-4x128@2x.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-death-6x128.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-death-6x128.png",
+      "format": "PNG",
+      "w": 768,
+      "h": 128,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-death-6x128@2x.png",
+      "format": "PNG",
+      "w": 1536,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-celebrate-6x128.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-celebrate-6x128.png",
+      "format": "PNG",
+      "w": 768,
+      "h": 128,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/strips/ghost-celebrate-6x128@2x.png",
+      "format": "PNG",
+      "w": 1536,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-floor-shadow.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-floor-shadow.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 12,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/characters/ghost-floor-shadow@2x.png",
+      "format": "PNG",
+      "w": 96,
+      "h": 24,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/tombstone.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/tombstone.png",
+      "format": "PNG",
+      "w": 52,
+      "h": 50,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/tombstone@2x.png",
+      "format": "PNG",
+      "w": 104,
+      "h": 100,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/crate.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/crate.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 44,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/crate@2x.png",
+      "format": "PNG",
+      "w": 96,
+      "h": 88,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/pumpkin.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/pumpkin.png",
+      "format": "PNG",
+      "w": 54,
+      "h": 44,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/pumpkin@2x.png",
+      "format": "PNG",
+      "w": 108,
+      "h": 88,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/haunted-tree.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/haunted-tree.png",
+      "format": "PNG",
+      "w": 54,
+      "h": 72,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/haunted-tree@2x.png",
+      "format": "PNG",
+      "w": 108,
+      "h": 144,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/mushroom.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/mushroom.png",
+      "format": "PNG",
+      "w": 50,
+      "h": 56,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/mushroom@2x.png",
+      "format": "PNG",
+      "w": 100,
+      "h": 112,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hanging-branch.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hanging-branch.png",
+      "format": "PNG",
+      "w": 94,
+      "h": 137,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hanging-branch@2x.png",
+      "format": "PNG",
+      "w": 188,
+      "h": 274,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/bat.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/bat.png",
+      "format": "PNG",
+      "w": 102,
+      "h": 68,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/bat@2x.png",
+      "format": "PNG",
+      "w": 204,
+      "h": 136,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/spider-web.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/spider-web.png",
+      "format": "PNG",
+      "w": 68,
+      "h": 126,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/spider-web@2x.png",
+      "format": "PNG",
+      "w": 136,
+      "h": 252,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/beam.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/beam.png",
+      "format": "PNG",
+      "w": 144,
+      "h": 93,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/beam@2x.png",
+      "format": "PNG",
+      "w": 288,
+      "h": 186,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/lantern-garland.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/lantern-garland.png",
+      "format": "PNG",
+      "w": 144,
+      "h": 104,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/lantern-garland@2x.png",
+      "format": "PNG",
+      "w": 288,
+      "h": 208,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/bat-flap-3x102.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/bat-flap-3x102.png",
+      "format": "PNG",
+      "w": 306,
+      "h": 68,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/bat-flap-3x102@2x.png",
+      "format": "PNG",
+      "w": 612,
+      "h": 136,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hang-rope-tile.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hang-rope-tile.png",
+      "format": "PNG",
+      "w": 13,
+      "h": 39,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hang-rope-tile@2x.png",
+      "format": "PNG",
+      "w": 26,
+      "h": 78,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hang-thread-tile.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hang-thread-tile.png",
+      "format": "PNG",
+      "w": 13,
+      "h": 39,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hang-thread-tile@2x.png",
+      "format": "PNG",
+      "w": 26,
+      "h": 78,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hang-vine-tile.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hang-vine-tile.png",
+      "format": "PNG",
+      "w": 13,
+      "h": 39,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/obstacles/hang-vine-tile@2x.png",
+      "format": "PNG",
+      "w": 26,
+      "h": 78,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/sky-390x844.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/sky-390x844.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/sky-390x844@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/moon.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/moon.png",
+      "format": "PNG",
+      "w": 120,
+      "h": 120,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/moon@2x.png",
+      "format": "PNG",
+      "w": 240,
+      "h": 240,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/parallax-far-780x300.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/parallax-far-780x300.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 300,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/parallax-far-780x300@2x.png",
+      "format": "PNG",
+      "w": 1560,
+      "h": 600,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/parallax-near-390x150.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/parallax-near-390x150.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 150,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/parallax-near-390x150@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 300,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/ground-tile-390x100.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/ground-tile-390x100.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 100,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/ground-tile-390x100@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 200,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/props/fence.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/props/fence.png",
+      "format": "PNG",
+      "w": 120,
+      "h": 62,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/props/fence@2x.png",
+      "format": "PNG",
+      "w": 240,
+      "h": 124,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/props/grass-tuft.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/props/grass-tuft.png",
+      "format": "PNG",
+      "w": 34,
+      "h": 26,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/props/grass-tuft@2x.png",
+      "format": "PNG",
+      "w": 68,
+      "h": 52,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/props/candles.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/props/candles.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/props/candles@2x.png",
+      "format": "PNG",
+      "w": 96,
+      "h": 96,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/edge-exit-right.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/edge-exit-right.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 160,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/edge-exit-right@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 320,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/edge-enter-left.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/edge-enter-left.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 160,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/edge-enter-left@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 320,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/loop-exit-last-phone.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/loop-exit-last-phone.png",
+      "format": "PNG",
+      "w": 120,
+      "h": 210,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/loop-exit-last-phone@2x.png",
+      "format": "PNG",
+      "w": 240,
+      "h": 420,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/loop-entry-first-phone.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/loop-entry-first-phone.png",
+      "format": "PNG",
+      "w": 120,
+      "h": 210,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/environment/markers/loop-entry-first-phone@2x.png",
+      "format": "PNG",
+      "w": 240,
+      "h": 420,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/game-icon-ghost-chase.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/game-icon-ghost-chase-512.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/game-icon-ghost-chase-256.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/card-art-ghost-chase.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/card-art-ghost-chase.png",
+      "format": "PNG",
+      "w": 326,
+      "h": 128,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/card-art-ghost-chase@2x.png",
+      "format": "PNG",
+      "w": 652,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/card-art-slime-volley.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/card-art-slime-volley.png",
+      "format": "PNG",
+      "w": 326,
+      "h": 128,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/card-art-slime-volley@2x.png",
+      "format": "PNG",
+      "w": 652,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/game-card-slime-volley.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/game-card-slime-volley.png",
+      "format": "PNG",
+      "w": 354,
+      "h": 242,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/game-card-slime-volley@2x.png",
+      "format": "PNG",
+      "w": 708,
+      "h": 484,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/game-card-ghost-chase.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/game-card-ghost-chase.png",
+      "format": "PNG",
+      "w": 354,
+      "h": 242,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/game-card-ghost-chase@2x.png",
+      "format": "PNG",
+      "w": 708,
+      "h": 484,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/game-card-coming-soon.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/game-card-coming-soon.png",
+      "format": "PNG",
+      "w": 354,
+      "h": 242,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/cards/game-card-coming-soon@2x.png",
+      "format": "PNG",
+      "w": 708,
+      "h": 484,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/distance-pill.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/distance-pill.png",
+      "format": "PNG",
+      "w": 172,
+      "h": 56,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/distance-pill@2x.png",
+      "format": "PNG",
+      "w": 344,
+      "h": 112,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/distance-pill-mock.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/distance-pill-mock.png",
+      "format": "PNG",
+      "w": 172,
+      "h": 56,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/distance-pill-mock@2x.png",
+      "format": "PNG",
+      "w": 344,
+      "h": 112,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/active-lantern-badge.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/active-lantern-badge.png",
+      "format": "PNG",
+      "w": 96,
+      "h": 112,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/active-lantern-badge@2x.png",
+      "format": "PNG",
+      "w": 192,
+      "h": 224,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/active-phone-glow-390x844.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/active-phone-glow-390x844.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/active-phone-glow-390x844@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/next-up-pill.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/next-up-pill.png",
+      "format": "PNG",
+      "w": 154,
+      "h": 50,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/next-up-pill@2x.png",
+      "format": "PNG",
+      "w": 308,
+      "h": 100,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/next-up-edge-390x844.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/next-up-edge-390x844.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/hud/next-up-edge-390x844@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-3.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-3.png",
+      "format": "PNG",
+      "w": 260,
+      "h": 180,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-3@2x.png",
+      "format": "PNG",
+      "w": 520,
+      "h": 360,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-2.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-2.png",
+      "format": "PNG",
+      "w": 260,
+      "h": 180,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-2@2x.png",
+      "format": "PNG",
+      "w": 520,
+      "h": 360,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-1.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-1.png",
+      "format": "PNG",
+      "w": 260,
+      "h": 180,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-1@2x.png",
+      "format": "PNG",
+      "w": 520,
+      "h": 360,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-go.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-go.png",
+      "format": "PNG",
+      "w": 260,
+      "h": 180,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/countdown/countdown-go@2x.png",
+      "format": "PNG",
+      "w": 520,
+      "h": 360,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/game-over-illustration.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/game-over-illustration.png",
+      "format": "PNG",
+      "w": 300,
+      "h": 240,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/ui/game-over-illustration@2x.png",
+      "format": "PNG",
+      "w": 600,
+      "h": 480,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/arcade-home.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/arcade-home.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/arcade-home@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/arcade-home-scrolled.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/arcade-home-scrolled.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/arcade-home-scrolled@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/ghost-chase-arrange.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/ghost-chase-arrange.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/ghost-chase-arrange@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/ghost-chase-game-over.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/ghost-chase-game-over.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/ghost-chase-game-over@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/ghost-chase-four-phone-concept.svg",
+      "format": "SVG",
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/ghost-chase-four-phone-concept.png",
+      "format": "PNG",
+      "w": 1943,
+      "h": 1196,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/screens/ghost-chase-four-phone-concept@2x.png",
+      "format": "PNG",
+      "w": 3886,
+      "h": 2392,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/previews/anims/ghost-run.gif",
+      "format": "GIF",
+      "w": 256,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/previews/anims/ghost-jump.gif",
+      "format": "GIF",
+      "w": 256,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/previews/anims/ghost-fall.gif",
+      "format": "GIF",
+      "w": 256,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/previews/anims/ghost-land.gif",
+      "format": "GIF",
+      "w": 256,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/previews/anims/ghost-slide.gif",
+      "format": "GIF",
+      "w": 256,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/previews/anims/ghost-hit.gif",
+      "format": "GIF",
+      "w": 256,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/previews/anims/ghost-death.gif",
+      "format": "GIF",
+      "w": 256,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/previews/anims/ghost-celebrate.gif",
+      "format": "GIF",
+      "w": 256,
+      "h": 256,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/previews/anims/bat-flap.gif",
+      "format": "GIF",
+      "w": 244,
+      "h": 176,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/previews/clearance-guide.png",
+      "format": "PNG",
+      "w": 2900,
+      "h": 700,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/previews/contact-sheet.png",
+      "format": "PNG",
+      "w": 4000,
+      "h": 6150,
+      "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "ghost-chase/README.md",
+      "format": "Markdown",
+      "status": "ghost-chase-pending-review"
     }
-  ]
+  ],
+  "ghostChase": {
+    "status": "ghost-chase-pending-review",
+    "pxPerMm1x": 5.57143,
+    "note": "1x = CSS px on a 390 px wide (70 mm) phone; @2x files are exactly twice that.",
+    "ghost": {
+      "nameSuggestion": "Wisp",
+      "inGameHeightMm": 11,
+      "inGameHeightPx1x": 61.29,
+      "inGameHeightPx2x": 122.57,
+      "inGameWidthMm": 10.71,
+      "slideHeightMm": 6.05,
+      "cell": {
+        "width": 128,
+        "height": 128,
+        "scale": 1,
+        "anchorX": 64,
+        "anchorY": 120,
+        "note": "anchor = ground point under the body (feet centre); @2x: cell 256, anchor (128, 240)"
+      },
+      "atlas": {
+        "file": "ghost-chase/characters/ghost-atlas-8x8@2x.png",
+        "columns": 8,
+        "rows": 8,
+        "frames": {
+          "run": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "jump": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "fall": [
+            16,
+            17,
+            18
+          ],
+          "land": [
+            24,
+            25,
+            26
+          ],
+          "slide": [
+            32,
+            33,
+            34,
+            35
+          ],
+          "hit": [
+            40,
+            41,
+            42,
+            43
+          ],
+          "death": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53
+          ],
+          "celebrate": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61
+          ]
+        }
+      },
+      "anims": {
+        "run": {
+          "frames": 8,
+          "fps": 12,
+          "loop": true,
+          "atlasFrames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "strip": "ghost-chase/characters/strips/ghost-run-8x128.png"
+        },
+        "jump": {
+          "frames": 4,
+          "fps": 12,
+          "loop": false,
+          "atlasFrames": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "strip": "ghost-chase/characters/strips/ghost-jump-4x128.png"
+        },
+        "fall": {
+          "frames": 3,
+          "fps": 10,
+          "loop": true,
+          "atlasFrames": [
+            16,
+            17,
+            18
+          ],
+          "strip": "ghost-chase/characters/strips/ghost-fall-3x128.png"
+        },
+        "land": {
+          "frames": 3,
+          "fps": 15,
+          "loop": false,
+          "atlasFrames": [
+            24,
+            25,
+            26
+          ],
+          "strip": "ghost-chase/characters/strips/ghost-land-3x128.png"
+        },
+        "slide": {
+          "frames": 4,
+          "fps": 12,
+          "loop": true,
+          "atlasFrames": [
+            32,
+            33,
+            34,
+            35
+          ],
+          "strip": "ghost-chase/characters/strips/ghost-slide-4x128.png"
+        },
+        "hit": {
+          "frames": 4,
+          "fps": 12,
+          "loop": false,
+          "atlasFrames": [
+            40,
+            41,
+            42,
+            43
+          ],
+          "strip": "ghost-chase/characters/strips/ghost-hit-4x128.png"
+        },
+        "death": {
+          "frames": 6,
+          "fps": 10,
+          "loop": false,
+          "atlasFrames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53
+          ],
+          "strip": "ghost-chase/characters/strips/ghost-death-6x128.png"
+        },
+        "celebrate": {
+          "frames": 6,
+          "fps": 10,
+          "loop": true,
+          "atlasFrames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61
+          ],
+          "strip": "ghost-chase/characters/strips/ghost-celebrate-6x128.png"
+        }
+      },
+      "hitboxMm": {
+        "run": {
+          "x0": -3,
+          "x1": 4.8,
+          "y0": 0.4,
+          "y1": 11.7,
+          "note": "x relative to the anchor (+ = running direction), y above the ground; run bob lifts the art up to 0.7 mm"
+        },
+        "slide": {
+          "x0": -4.6,
+          "x1": 7.5,
+          "y0": 0,
+          "y1": 6.05
+        },
+        "tailExcluded": "the tail tip reaches -5.9 mm behind the anchor; leave it out of the hitbox"
+      },
+      "noFloorShadowBaked": true
+    },
+    "obstacles": {
+      "tombstone": {
+        "label": "Tombstone",
+        "kind": "ground",
+        "file": "ghost-chase/obstacles/tombstone@2x.png",
+        "size1x": [
+          52,
+          50
+        ],
+        "anchor1x": [
+          26,
+          45
+        ],
+        "heightMm": 8,
+        "bottomMm": 0,
+        "hitboxMm": {
+          "x0": -3.4,
+          "x1": 3.4,
+          "y0": 0,
+          "y1": 8
+        },
+        "hangLinesXmm": [],
+        "hangLine": null
+      },
+      "crate": {
+        "label": "Crate",
+        "kind": "ground",
+        "file": "ghost-chase/obstacles/crate@2x.png",
+        "size1x": [
+          48,
+          44
+        ],
+        "anchor1x": [
+          24,
+          39
+        ],
+        "heightMm": 7,
+        "bottomMm": 0,
+        "hitboxMm": {
+          "x0": -3.5,
+          "x1": 3.5,
+          "y0": 0,
+          "y1": 7
+        },
+        "hangLinesXmm": [],
+        "hangLine": null
+      },
+      "pumpkin": {
+        "label": "Pumpkin",
+        "kind": "ground",
+        "file": "ghost-chase/obstacles/pumpkin@2x.png",
+        "size1x": [
+          54,
+          44
+        ],
+        "anchor1x": [
+          27,
+          39
+        ],
+        "heightMm": 6.93,
+        "bottomMm": 0,
+        "hitboxMm": {
+          "x0": -4.2,
+          "x1": 4.2,
+          "y0": 0,
+          "y1": 5.8
+        },
+        "hangLinesXmm": [],
+        "hangLine": null
+      },
+      "haunted-tree": {
+        "label": "Haunted tree",
+        "kind": "ground",
+        "file": "ghost-chase/obstacles/haunted-tree@2x.png",
+        "size1x": [
+          54,
+          72
+        ],
+        "anchor1x": [
+          27,
+          67
+        ],
+        "heightMm": 12,
+        "bottomMm": 0,
+        "hitboxMm": {
+          "x0": -1.6,
+          "x1": 1.8,
+          "y0": 0,
+          "y1": 12,
+          "note": "trunk; branches are 8.6 mm wide from 7 mm up"
+        },
+        "hangLinesXmm": [],
+        "hangLine": null
+      },
+      "mushroom": {
+        "label": "Spooky mushroom",
+        "kind": "ground",
+        "file": "ghost-chase/obstacles/mushroom@2x.png",
+        "size1x": [
+          50,
+          56
+        ],
+        "anchor1x": [
+          25,
+          51
+        ],
+        "heightMm": 9,
+        "bottomMm": 0,
+        "hitboxMm": {
+          "x0": -3.6,
+          "x1": 3.6,
+          "y0": 0,
+          "y1": 9
+        },
+        "hangLinesXmm": [],
+        "hangLine": null
+      },
+      "hanging-branch": {
+        "label": "Hanging branch",
+        "kind": "overhead",
+        "file": "ghost-chase/obstacles/hanging-branch@2x.png",
+        "size1x": [
+          94,
+          137
+        ],
+        "anchor1x": [
+          47,
+          134
+        ],
+        "heightMm": 11.4,
+        "bottomMm": 8,
+        "hitboxMm": {
+          "x0": -7.8,
+          "x1": 7.8,
+          "y0": 0,
+          "y1": 11.4,
+          "note": "plus the vine above x=0"
+        },
+        "hangLinesXmm": [
+          0
+        ],
+        "hangLine": "vine"
+      },
+      "bat": {
+        "label": "Bat",
+        "kind": "overhead",
+        "file": "ghost-chase/obstacles/bat@2x.png",
+        "size1x": [
+          102,
+          68
+        ],
+        "anchor1x": [
+          51,
+          65
+        ],
+        "heightMm": 5.9,
+        "bottomMm": 8,
+        "hitboxMm": {
+          "x0": -2.4,
+          "x1": 2.4,
+          "y0": 0,
+          "y1": 5.9,
+          "note": "body; wings add ±7.9 mm wide, never below the bottom edge"
+        },
+        "hangLinesXmm": [],
+        "hangLine": "none (flies)",
+        "flap": {
+          "file": "ghost-chase/obstacles/bat-flap-3x102@2x.png",
+          "frames": 3,
+          "fps": 10,
+          "loop": "ping-pong 0-1-2-1",
+          "frameWidth1x": 102
+        }
+      },
+      "spider-web": {
+        "label": "Spider web",
+        "kind": "overhead",
+        "file": "ghost-chase/obstacles/spider-web@2x.png",
+        "size1x": [
+          68,
+          126
+        ],
+        "anchor1x": [
+          34,
+          123
+        ],
+        "heightMm": 12.9,
+        "bottomMm": 8,
+        "hitboxMm": {
+          "x0": -5.3,
+          "x1": 5.3,
+          "y0": 0,
+          "y1": 12.9,
+          "note": "plus the thread above x=0"
+        },
+        "hangLinesXmm": [
+          0
+        ],
+        "hangLine": "rope (thin thread)"
+      },
+      "beam": {
+        "label": "Hanging beam",
+        "kind": "overhead",
+        "file": "ghost-chase/obstacles/beam@2x.png",
+        "size1x": [
+          144,
+          93
+        ],
+        "anchor1x": [
+          72,
+          90
+        ],
+        "heightMm": 3.6,
+        "bottomMm": 8,
+        "hitboxMm": {
+          "x0": -12,
+          "x1": 12,
+          "y0": 0,
+          "y1": 3.6,
+          "note": "plus both ropes above"
+        },
+        "hangLinesXmm": [
+          -9,
+          9
+        ],
+        "hangLine": "rope"
+      },
+      "lantern-garland": {
+        "label": "Lantern garland",
+        "kind": "overhead",
+        "file": "ghost-chase/obstacles/lantern-garland@2x.png",
+        "size1x": [
+          144,
+          104
+        ],
+        "anchor1x": [
+          72,
+          101
+        ],
+        "heightMm": 10.3,
+        "bottomMm": 8,
+        "hitboxMm": {
+          "x0": -9.2,
+          "x1": 9.2,
+          "y0": 0,
+          "y1": 10.3,
+          "note": "middle lantern reaches the bottom edge; side lanterns 2.2 mm higher"
+        },
+        "hangLinesXmm": [
+          -12.2,
+          12.2
+        ],
+        "hangLine": "garland string (ends leave the top of the sprite)"
+      }
+    },
+    "hangTiles": {
+      "heightMm": 7,
+      "height1x": 39,
+      "width1x": 13,
+      "note": "tile vertically above the obstacle sprite top, centred on hangLinesXmm"
+    },
+    "environment": {
+      "floorMm": 18,
+      "floorPx1x": 100,
+      "groundTile": {
+        "widthMm": 70,
+        "heightMm": 17.95,
+        "seamless": "horizontal, at any multiple of 390 px (1x)"
+      },
+      "parallax": {
+        "far": {
+          "tileWidth1x": 780,
+          "bottomAt": "ground line + 8 px",
+          "suggestedFactor": 0.35
+        },
+        "near": {
+          "tileWidth1x": 390,
+          "bottomAt": "ground line + 6 px",
+          "suggestedFactor": 0.7
+        },
+        "sky": "static per phone"
+      },
+      "markers": {
+        "edgeExit": "right edge of phones 1..n-1, bottom = ground line (y 150 in the 64x160 box)",
+        "edgeEnter": "left edge of phones 2..n (50% opacity)",
+        "loopExit": "right edge of the last phone, ground at y 200",
+        "loopEntry": "left edge of phone 1, ground at y 200"
+      },
+      "props": "background layer (outlined in their own darker tone, never ink) so they never read as obstacles"
+    }
+  }
 }

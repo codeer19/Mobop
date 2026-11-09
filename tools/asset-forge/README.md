@@ -19,5 +19,11 @@ npm run forge   # wipes and regenerates design-preview/ (about 300 files)
 | `src/forge.mjs` | Exports, sprite sheets, preview boards, README and manifest |
 | `src/text.mjs` | Glyph outlines for logos, and `<text>` helpers |
 | `src/lib.mjs` | Path DSL (deformable), shapes, and resvg rendering |
+| `src/ghost.mjs` | Ghost Chase runner rig (one rig for every frame) |
+| `src/chase-world.mjs` | Ghost Chase scale, animations, obstacles, environment, seam markers |
+| `src/chase-ui.mjs` | Ghost Chase UI, arcade game cards and screen mocks |
+| `src/chase.mjs` | Ghost Chase exports, GIF previews, contact sheet, README (writes only `design-preview/ghost-chase/`) |
+| `src/gif.mjs` | Minimal GIF encoder for animated previews |
+| `src/promote-ghost-chase.mjs` | Copies approved Ghost Chase art to `apps/client/src/assets/ghost-chase/` (needs `--user-approved`) |
 
 Rules: draw every slime with `slime()`/`bloop()`, and use only colours from `tokens.mjs`.

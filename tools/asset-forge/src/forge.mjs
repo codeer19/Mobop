@@ -13,6 +13,7 @@ import * as UI from './ui.mjs';
 import * as S from './screens.mjs';
 import { displayText, uiText } from './text.mjs';
 import { forgeV2 } from './v2.mjs';
+import { forgeChase } from './chase.mjs';
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
@@ -272,11 +273,17 @@ await emitPngOnly('previews/contact-sheet', doc(CT.w, CT.h, ct), CT.w);
 // Generated last so the v1 output above stays byte-identical. Not covered by the v1 approval.
 await forgeV2();
 
+// ======================= GHOST CHASE (proposal) =======================
+// Generated after v2 so everything above stays byte-identical. Writes only to design-preview/ghost-chase/.
+const chaseMeta = await forgeChase();
+
 // ======================= INDEX =======================
 const V2_NOTE = '> **v2, requested by the user 2026-11-07, pending visual review.** Not covered by the v1 approval and not in `apps/client/src/assets/`.\n\n';
 const isV2 = (f) => f.file.startsWith('v2/') || f.file.startsWith('previews/v2-');
+const isChase = (f) => f.file.startsWith('ghost-chase/');
+const CHASE_NOTE = '> **Ghost Chase art proposal, PENDING USER APPROVAL** (`ghost-chase-pending-review`). Not covered by any approval and not in `apps/client/src/assets/`. Details: `ghost-chase/README.md`.\n\n';
 const groups = {};
-for (const f of written) (groups[isV2(f) ? 'v2 (pending visual review)' : f.file.split('/')[0]] ??= []).push(f);
+for (const f of written) (groups[isV2(f) ? 'v2 (pending visual review)' : isChase(f) ? 'ghost-chase (pending user approval)' : f.file.split('/')[0]] ??= []).push(f);
 // Approval record. Visual direction v1 was approved by the user on 2026-11-07 (commit 8b7ab45).
 // If you change the art, set APPROVED = false and get explicit user approval again.
 const APPROVED = { approved: true, on: '2026-11-07', commit: '8b7ab45' };
@@ -286,10 +293,10 @@ let md = '# design-preview: MOBOP / Slime Volley assets\n\n' +
     : '> **Status: PROPOSAL, awaiting user approval.** Nothing in this folder may be imported by application code.\n') +
   '> Regenerate with `npm run forge` in `tools/asset-forge`.\n\n';
 for (const [g, files] of Object.entries(groups)) {
-  md += `## ${g}\n\n` + (g.startsWith('v2') ? V2_NOTE : '') + '| File | Format | Size |\n|---|---|---|\n';
+  md += `## ${g}\n\n` + (g.startsWith('v2') ? V2_NOTE : g.startsWith('ghost-chase') ? CHASE_NOTE : '') + '| File | Format | Size |\n|---|---|---|\n';
   for (const f of files) md += `| \`${f.file}\` | ${f.format} | ${f.w ? `${f.w}×${f.h}` : 'vector'} |\n`;
   md += '\n';
 }
 await writeFile(path.join(OUT, 'README.md'), md);
-await writeFile(path.join(OUT, 'manifest.json'), JSON.stringify({ status: APPROVED.approved ? 'approved' : 'proposed', approved: APPROVED.approved, approvedOn: APPROVED.on, approvedCommit: APPROVED.commit, generated: new Date().toISOString(), files: written.map((f) => (isV2(f) ? { ...f, status: 'v2-pending-review' } : f)) }, null, 2));
+await writeFile(path.join(OUT, 'manifest.json'), JSON.stringify({ status: APPROVED.approved ? 'approved' : 'proposed', approved: APPROVED.approved, approvedOn: APPROVED.on, approvedCommit: APPROVED.commit, generated: new Date().toISOString(), files: written.map((f) => (isV2(f) ? { ...f, status: 'v2-pending-review' } : isChase(f) ? { ...f, status: 'ghost-chase-pending-review' } : f)), ghostChase: chaseMeta }, null, 2));
 console.log(`forged ${written.length} files`);

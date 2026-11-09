@@ -1,0 +1,104 @@
+# 0008: Arcade home screen, game registry and Ghost Chase architecture
+
+Date: 2026-11-07. Status: proposed (user brief "ADD GAME 2: GHOST CHASE + MULTI-GAME ARCADE HOME SCREEN"). Implementation starts after the user approves the Ghost Chase art.
+
+## Context (audit)
+Nothing in the code knows about a game id. Slime Volley is built into:
+- the sim contract (`packages/sim/src/types.ts`);
+- the protocol schemas, which compile-time assert equality with the sim types;
+- the server `Room`, which calls the sim and builds `GameSnap` by hand;
+- the client `GameStateSource`/`RenderFrame` contract and the single Phaser `CourtScene`.
+
+The lobby, seat hold, reconnect, host migration, ready/placed/rematch voting, `FixedStepLoop` and the transport are game-agnostic. The first screen is `MenuScreen`, which is Slime Volley branded.
+
+## Decision
+1. **Game id.** `GameId = 'slime-volley' | 'ghost-chase'` lives in `packages/protocol`.
+   - `room:create` gets an optional `gameId`, default `'slime-volley'` so old clients and the e2e suite keep working.
+   - `RoomState` gets `gameId`.
+   - A room's game is fixed when it is created. A player who joins by code or link lands in that room's game.
+2. **Slime Volley wire format is unchanged.** `game:layout`, `game:snap` and `game:events` keep their schemas and the `Mutual` asserts. Ghost Chase uses its own events: `chase:layout`, `chase:snap`, `chase:events`, `input:jump` and `input:slide`. Each has its own zod schema and is validated on both sides.
+3. **New package `packages/chase-sim`**, deterministic and pure like `packages/sim`, with no dependencies. `packages/sim` is not touched.
+4. **Server `GameDriver` interface**, selected by the room's `gameId`:
+   ```ts
+   interface GameDriver<Layout, State, Input> {
+     checkStart(seats): ErrorCode | null;
+     buildLayout(slots, gap): Layout;
+     create(layout, seed, opts): State;
+     step(state, inputs): { state; events; over: boolean };
+     setPaused(state, paused): State;
+     snapshot(state): unknown;
+     layoutMsg / snapMsg / eventsMsg: event names;
+   }
+   ```
+   - The current Slime Volley code moves into `slimeVolleyDriver`. That covers `snap()`, the `team_empty` check and `matchEnd`.
+   - The `Room` phase machine stays as it is.
+   - Team rebalancing and avatars run only for Slime Volley. Ghost Chase phones are ordered by join order and get friend avatars for the lobby list.
+5. **Client game registry** `apps/client/src/games/registry.ts`. Each entry holds:
+   - id, name, description, card art, player range (min 2, max 4), status (`'available' | 'coming-soon'`);
+   - the screen component (Phaser scene plus HUD), a practice/local source factory, and a results component.
+
+   The arcade home screen renders the entries in a list. A `coming-soon` entry shows no PLAY button. A third game is one new registry entry.
+6. **Navigation.**
+   - Flow: arcade home → card PLAY → that game's play sheet (create/join) → lobby → arrange → game → results.
+   - Online screens still follow `room.phase`, and the game screen is looked up by `room.gameId`.
+   - "Back to Arcade" leaves the room. As today, a leave during a match sends the others to the lobby.
+   - A game's screen unmounts its Phaser game (`game.destroy(true)`) and clears its intervals, as `GameCanvas` already does. The net client clears the interpolators of both games on `room:state` lobby and when a new layout arrives.
+   - Pending timed events are dropped on reset (task 34, which also fixes stale events across sessions).
+7. **e2e compatibility.**
+   - `?join=` and `/j/CODE` links keep opening the right game's play sheet directly.
+   - The helpers `createRoom`/`startJoinByTyping` get a `game` option that clicks the card first. The default is Slime Volley, so the existing specs stay the same.
+
+## Ghost Chase sim (proposal; numbers to tune on phones)
+**World and track**
+- The world is in mm, like Slime Volley.
+- The track is one loop: the phone rects left to right with the normal gap between phones, plus one gap after the last phone. `trackLength = Σ(w_i) + n·gap`.
+- The ghost's x grows without limit and is shown at `x mod trackLength`. When it leaves the right edge of the last phone it goes "under the bezel" and comes out on the left edge of phone 1, with the same speed, height and animation.
+- Obstacles stay still in world coordinates. They never move between phones, so they cannot vanish at a seam.
+
+**Ghost**
+- 11 mm tall (art proposal).
+- Hitbox while running: x −3.0…4.8 mm, y 0.4…11.7 mm. Hitbox while sliding: x −4.6…7.5 mm, y 0…6.05 mm.
+
+**Running speed**
+- Starts at 80 mm/s and rises gradually to 220 mm/s over about 3 minutes. 80 mm/s crosses a 70 mm phone in 0.9 s.
+
+**Jump**
+- Tap. Gravity 360 mm/s², take-off speed 108 mm/s: the apex is 16 mm and the airtime about 0.6 s.
+- Only one jump until landing. A tap in the air is ignored.
+
+**Slide**
+- Swipe down: at least 4 mm of travel, pointing down within 35° of vertical.
+- Lasts 0.6 s. Forward speed is unchanged.
+- Swipe down in the air: a fast fall, then a slide on landing.
+- Tap during a slide: jump, which ends the slide.
+
+**Obstacles**
+- Ground (tombstone, crate, pumpkin, tree, mushroom; 6.9–12 mm tall): jump over them.
+- Overhead (branch, bat, web, beam, garland): bottom edge 8 mm above the ground, and the hang line counts as part of the hitbox. Slide under them.
+
+**Generator** (seeded RNG in state, so every phone and the server agree)
+- Places obstacles ahead of the ghost, up to about one loop ahead, and removes them once passed.
+- Never places one in a gap, within 6 mm of a screen edge, or within `speed × 0.7 s` after the entry edge of a phone. That last rule gives the player taking over time to react.
+- Minimum spacing is `speed × (jump airtime + reaction 0.45 s)`. The reaction part shrinks to 0.3 s over time. Every pattern is checked to be clearable by one jump or one slide at the current speed.
+- New types and pairs (ground followed by overhead) unlock with distance.
+
+**Control relay**
+- The active phone is the rect under the ghost. While the ghost is in a gap, it is the phone ahead.
+- Only the active phone's inputs count. The phone the ghost just left still counts for 150 ms of lag grace.
+- Others see the next-up indicator.
+
+**Score and end of run**
+- Score is distance (1 m = 10 world mm), shared by everyone.
+- One authoritative collision on the server ends the run: event `crash`, then results.
+- The best score is kept per room for the session and per phone in `localStorage`.
+- Play Again is a rematch vote by all connected players, as in Slime Volley.
+
+**Network and prediction**
+- 60 Hz step, 30 Hz snapshot: tick, phase, ghost {x, y, vy, state, stateTicks}, speed, distance, the visible obstacles {id, kind, x}, activeSlot, best.
+- Events: jump, slide, land, handoff, crash.
+- The active phone plays its jump or slide locally at once, with the same rules from `chase-sim`, and the server corrects it.
+
+## Alternatives considered
+- **Reuse `input:flick`/`input:tap` and the `game:*` events with a union schema:** fewer event names, but every Slime Volley schema and its `Mutual` asserts would change. That is a risk to the working game, so it was rejected.
+- **Shared input (any phone can jump):** simpler, but it loses the relay that makes Ghost Chase about the phones. It could be a lobby option later.
+- **Track as a straight line with the ghost teleporting from the last phone to the first:** this is the loop above anyway. The loop markers and the gap make the wrap read as "under the bezel".
