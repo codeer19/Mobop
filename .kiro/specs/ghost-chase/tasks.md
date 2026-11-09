@@ -5,7 +5,7 @@ Design: `docs/decisions/0008-arcade-and-ghost-chase.md`. Requirements: `requirem
 ## Phase 1–3: audit and art
 - [x] 1. Audit the codebase: navigation, rooms, protocol, sim coupling, assets and e2e flow (decision 0008, "Context")
 - [x] 2. Ghost Chase art proposal in `design-preview/ghost-chase/`: ghost, 8 animations, 10 obstacles, environment, seam and loop markers, icon, cards, HUD, countdown, game over, arcade home mock, 4-phone concept, contact sheet (creative-director)
-- [ ] 3. **User approval of the art** (gate). After approval: `npm run promote:ghost-chase -- --user-approved`
+- [x] 3. **User approval of the art** (gate): approved 2026-11-07; promoted to `apps/client/src/assets/ghost-chase/` (41 files + manifest.ts). Defaults taken for the open questions: ghost 11 mm, dusk purple palette, relay control (only the phone with the ghost controls).
 
 ## Phase 4–7: build (after task 3; tasks 4–7 do not use art and may start once the user agrees to the design)
 - [ ] 4. `packages/chase-sim`: track loop, ghost physics, jump and slide, generator with the clearability check, relay control, crash, distance; unit and property tests (game-engineer)

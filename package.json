@@ -5,6 +5,7 @@
   "type": "module",
   "workspaces": [
     "packages/sim",
+    "packages/chase-sim",
     "packages/protocol",
     "apps/server",
     "apps/client",
