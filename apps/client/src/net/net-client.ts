@@ -4,11 +4,15 @@
  */
 import { io as socketIo, type Socket } from 'socket.io-client';
 import type { Court, Team } from '@mobop/sim';
+import type { Track } from '@mobop/chase-sim';
 import {
   INPUT_LIMITS,
   clockPingAckSchema,
   deviceInfoSchema,
+  gameIdSchema,
   inputFlickSchema,
+  inputJumpSchema,
+  inputSlideSchema,
   inputTapSchema,
   playerNameSchema,
   roomCodeSchema,
@@ -17,12 +21,14 @@ import {
   serverEventSchemas,
   teamSchema,
   type ClientToServerEvents,
+  type GameId,
   type RoomState,
   type ServerEventPayload,
   type ServerToClientEvents,
 } from '@mobop/protocol';
 import {
   JoinError,
+  type ChaseStateSource,
   type DeviceMetrics,
   type GameStateSource,
   type NetClient,
@@ -30,6 +36,7 @@ import {
   type RoomSession,
 } from './contract.js';
 import { ClockSync } from './clock-sync.js';
+import { ChaseInterpolator } from './chase-interpolation.js';
 import { SnapshotInterpolator } from './interpolation.js';
 import { SessionStore, defaultStorage, type SessionStorage } from './session-store.js';
 
@@ -76,10 +83,11 @@ class SocketNetClient implements NetClient {
   private readonly makeSocket: typeof socketIo;
   private readonly url: string;
   private socket: GameSocket | null = null;
-  private view: NetView = { status: 'idle', session: null, room: null, court: null, paused: null, lastError: null };
+  private view: NetView = { status: 'idle', session: null, room: null, court: null, track: null, paused: null, lastError: null };
   private readonly listeners = new Set<() => void>();
   private readonly clock = new ClockSync();
   private readonly interp: SnapshotInterpolator;
+  private readonly chaseInterp: ChaseInterpolator;
   /** Display name used for the current session (needed to re-join). */
   private name = '';
   /** True once the server has (re)seated this socket in the session's room. */
@@ -90,6 +98,8 @@ class SocketNetClient implements NetClient {
   private orphanRoomState: RoomState | null = null;
   /** game:layout that arrived before the ack (applied together with orphanRoomState). */
   private orphanCourt: Court | null = null;
+  /** chase:layout that arrived before the ack. */
+  private orphanTrack: Track | null = null;
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private pingInterval: ReturnType<typeof setInterval> | null = null;
   private errorTimer: ReturnType<typeof setTimeout> | null = null;
@@ -100,6 +110,7 @@ class SocketNetClient implements NetClient {
   private restoring: Promise<RoomSession | null> | null = null;
 
   readonly game: GameStateSource;
+  readonly chase: ChaseStateSource;
 
   constructor(opts: NetClientOptions) {
     this.url = opts.url;
@@ -107,7 +118,9 @@ class SocketNetClient implements NetClient {
     this.store = new SessionStore(opts.storage ?? defaultStorage());
     this.makeSocket = opts.io ?? socketIo;
     this.interp = new SnapshotInterpolator({ serverTimeAt: (t) => this.clock.serverTimeAt(t) });
+    this.chaseInterp = new ChaseInterpolator({ serverTimeAt: (t) => this.clock.serverTimeAt(t) });
     this.game = this.createGameSource();
+    this.chase = this.createChaseSource();
   }
 
   // ---------- view store ----------
@@ -128,11 +141,14 @@ class SocketNetClient implements NetClient {
 
   // ---------- rooms ----------
 
-  async createRoom(name: string): Promise<RoomSession> {
+  async createRoom(name: string, gameId?: GameId): Promise<RoomSession> {
     const parsedName = playerNameSchema.safeParse(name);
-    if (!parsedName.success) throw new JoinError('invalid');
+    const parsedGame = gameId === undefined ? null : gameIdSchema.safeParse(gameId);
+    if (!parsedName.success || (parsedGame !== null && !parsedGame.success)) throw new JoinError('invalid');
     await this.ensureConnected();
-    const ack = await this.request('room:create', { name: parsedName.data }, roomCreateAckSchema);
+    // Without a gameId the payload is exactly the pre-arcade one (the server defaults to Slime Volley).
+    const payload = parsedGame?.success ? { name: parsedName.data, gameId: parsedGame.data } : { name: parsedName.data };
+    const ack = await this.request('room:create', payload, roomCreateAckSchema);
     this.adoptSession({ code: ack.code, playerId: ack.playerId, seatToken: ack.seatToken }, parsedName.data);
     return { code: ack.code, playerId: ack.playerId, seatToken: ack.seatToken };
   }
@@ -198,6 +214,7 @@ class SocketNetClient implements NetClient {
         if (this.orphanRoomState?.code === stored.code) {
           this.orphanRoomState = null;
           this.orphanCourt = null;
+          this.orphanTrack = null;
         }
         return null;
       }
@@ -310,6 +327,46 @@ class SocketNetClient implements NetClient {
     };
   }
 
+  private createChaseSource(): ChaseStateSource {
+    const send = (event: 'input:jump' | 'input:slide'): void => {
+      const schema = event === 'input:jump' ? inputJumpSchema : inputSlideSchema;
+      const parsed = schema.safeParse({ renderTick: this.currentChaseRenderTick() });
+      if (parsed.success && this.canSendInput('ghost-chase')) this.socket?.emit(event, parsed.data);
+    };
+    return {
+      sample: (nowMs) => this.chaseInterp.sample(nowMs),
+      latest: () => this.chaseInterp.latest(),
+      drainEvents: () => this.chaseInterp.drainEvents(),
+      track: () => this.view.track ?? null,
+      localPlayerId: () => this.view.session?.playerId ?? null,
+      localSlot: () => {
+        const id = this.view.session?.playerId;
+        const i = this.view.track?.rects.findIndex((r) => r.playerId === id) ?? -1;
+        return id === undefined || i < 0 ? null : i;
+      },
+      jump: () => send('input:jump'),
+      slide: () => send('input:slide'),
+    };
+  }
+
+  private currentChaseRenderTick(): number {
+    const t = this.chaseInterp.renderTick ?? this.chaseInterp.renderTickAt(this.now()) ?? 0;
+    return Math.min(INPUT_LIMITS.renderTickMax, Math.max(0, Math.floor(t)));
+  }
+
+  /** Drop both games' interpolation state and undelivered events (keeps the current layouts). */
+  private resetRuns(): void {
+    this.interp.reset();
+    this.interp.setCourt(this.view.court);
+    this.chaseInterp.dropRun();
+  }
+
+  /** Drop everything of both games, layouts included. */
+  private resetGames(): void {
+    this.interp.reset();
+    this.chaseInterp.reset();
+  }
+
   /** The tick the player was looking at: the last sampled render tick, floored. */
   private currentRenderTick(): number {
     const t = this.interp.renderTick ?? this.interp.renderTickAt(this.now()) ?? 0;
@@ -320,8 +377,10 @@ class SocketNetClient implements NetClient {
     return !this.disposed && this.joined && this.socket?.connected === true;
   }
 
-  private canSendInput(): boolean {
-    return this.canSend() && this.view.room?.phase === 'playing';
+  /** Inputs only while the room is playing that game. */
+  private canSendInput(gameId: GameId = 'slime-volley'): boolean {
+    const room = this.view.room;
+    return this.canSend() && room?.phase === 'playing' && room.gameId === gameId;
   }
 
   // ---------- session ----------
@@ -333,25 +392,31 @@ class SocketNetClient implements NetClient {
     this.name = name;
     this.joined = true;
     const switched = !previous || previous.code !== session.code || previous.playerId !== session.playerId;
-    if (switched) this.interp.reset();
+    if (switched) this.resetGames();
     const orphan = this.orphanRoomState?.code === session.code ? this.orphanRoomState : null;
     const orphanCourt = orphan && orphan.phase !== 'lobby' ? this.orphanCourt : null;
+    const orphanTrack = orphan && orphan.phase !== 'lobby' ? this.orphanTrack : null;
     this.orphanRoomState = null;
     this.orphanCourt = null;
-    if (switched) this.interp.setCourt(orphanCourt);
+    this.orphanTrack = null;
+    if (switched) {
+      this.interp.setCourt(orphanCourt);
+      this.chaseInterp.setTrack(orphanTrack);
+    }
     this.patch({
       session: { ...session },
       status: this.socket?.connected ? 'connected' : this.view.status,
-      ...(switched ? { room: orphan, court: orphanCourt, paused: null } : {}),
+      ...(switched ? { room: orphan, court: orphanCourt, track: orphanTrack, paused: null } : {}),
     });
   }
 
   private dropSession(): void {
     this.joined = false;
-    this.interp.reset();
+    this.resetGames();
     this.orphanRoomState = null;
     this.orphanCourt = null;
-    this.patch({ session: null, room: null, court: null, paused: null });
+    this.orphanTrack = null;
+    this.patch({ session: null, room: null, court: null, track: null, paused: null });
   }
 
   /** After a reconnect: reclaim the held seat with the stored token. */
@@ -459,10 +524,15 @@ class SocketNetClient implements NetClient {
         return;
       }
       const leftMatch = room.phase === 'lobby';
-      if (leftMatch) this.interp.reset();
+      const previousPhase = this.view.room?.code === room.code ? this.view.room.phase : null;
+      // A new match/run starts (first start or rematch): nothing of the previous one may be delivered
+      // into it (slime-volley task 34). The server sends this room:state before the first snapshot.
+      const runStarts = room.phase === 'playing' && previousPhase !== null && previousPhase !== 'playing';
+      if (leftMatch) this.resetGames();
+      else if (runStarts) this.resetRuns();
       this.patch({
         room,
-        ...(leftMatch ? { court: null } : {}),
+        ...(leftMatch ? { court: null, track: null } : {}),
         ...(room.phase !== 'playing' ? { paused: null } : {}),
       });
     });
@@ -473,9 +543,29 @@ class SocketNetClient implements NetClient {
         this.orphanCourt = layout.court;
         return;
       }
-      this.interp.reset();
+      this.resetGames();
       this.interp.setCourt(layout.court);
       this.patch({ court: layout.court });
+    });
+
+    this.listen(socket, 'chase:layout', (layout) => {
+      if (!this.view.session) {
+        this.orphanTrack = layout.track;
+        return;
+      }
+      this.resetGames();
+      this.chaseInterp.setTrack(layout.track);
+      this.patch({ track: layout.track });
+    });
+
+    this.listen(socket, 'chase:snap', (snap) => {
+      if (!this.view.session) return;
+      this.chaseInterp.pushSnapshot(snap, this.now());
+    });
+
+    this.listen(socket, 'chase:events', (msg) => {
+      if (!this.view.session) return;
+      this.chaseInterp.pushEvents(msg.tick, msg.events);
     });
 
     this.listen(socket, 'game:snap', (snap) => {

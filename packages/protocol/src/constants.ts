@@ -8,6 +8,22 @@ export const ROOM_CODE_REGEX = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
 
+/** Games in the arcade. A room's game is fixed when it is created (decision 0008). */
+export const GAME_IDS = ['slime-volley', 'ghost-chase'] as const;
+export type GameId = (typeof GAME_IDS)[number];
+/** `room:create` without a gameId creates a Slime Volley room (old clients, e2e). */
+export const DEFAULT_GAME_ID: GameId = 'slime-volley';
+
+/** Ghost Chase wire limits. */
+export const CHASE_LIMITS = {
+  /** Snapshots carry obstacles from ghost.x − this (just passed, still on screen) to the generated end. */
+  obstaclesBehindMm: 40,
+  /** At most this many obstacles per snapshot (nearest first). */
+  maxObstacles: 64,
+  /** At most this many events per chase:events message. */
+  maxEvents: 64,
+} as const;
+
 export const NAME_MIN_LENGTH = 1;
 export const NAME_MAX_LENGTH = 16;
 
@@ -54,6 +70,8 @@ export const C2S = {
   gamePlaced: 'game:placed',
   inputFlick: 'input:flick',
   inputTap: 'input:tap',
+  inputJump: 'input:jump',
+  inputSlide: 'input:slide',
   gameRematch: 'game:rematch',
   gameLobby: 'game:lobby',
   clockPing: 'clock:ping',
@@ -66,6 +84,9 @@ export const S2C = {
   gameSnap: 'game:snap',
   gameEvents: 'game:events',
   gamePaused: 'game:paused',
+  chaseLayout: 'chase:layout',
+  chaseSnap: 'chase:snap',
+  chaseEvents: 'chase:events',
   error: 'error',
 } as const;
 

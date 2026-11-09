@@ -6,6 +6,8 @@ import {
   gameRematchSchema,
   gameStartSchema,
   inputFlickSchema,
+  inputJumpSchema,
+  inputSlideSchema,
   inputTapSchema,
   playerDeviceSchema,
   playerReadySchema,
@@ -31,6 +33,14 @@ import {
   type GameSnap,
   type RoomState,
 } from './server-messages.js';
+import {
+  chaseEventsSchema,
+  chaseLayoutSchema,
+  chaseSnapSchema,
+  type ChaseEvents,
+  type ChaseLayout,
+  type ChaseSnap,
+} from './chase-messages.js';
 
 /** Validation schema for each client → server event (the server parses every payload with these). */
 export const clientEventSchemas = {
@@ -44,6 +54,8 @@ export const clientEventSchemas = {
   'game:placed': gamePlacedSchema,
   'input:flick': inputFlickSchema,
   'input:tap': inputTapSchema,
+  'input:jump': inputJumpSchema,
+  'input:slide': inputSlideSchema,
   'game:rematch': gameRematchSchema,
   'game:lobby': gameLobbySchema,
   'clock:ping': clockPingSchema,
@@ -56,6 +68,9 @@ export const serverEventSchemas = {
   'game:snap': gameSnapSchema,
   'game:events': gameEventsSchema,
   'game:paused': gamePausedSchema,
+  'chase:layout': chaseLayoutSchema,
+  'chase:snap': chaseSnapSchema,
+  'chase:events': chaseEventsSchema,
   error: errorMessageSchema,
 } as const;
 
@@ -78,6 +93,8 @@ export interface ClientToServerEvents {
   'game:placed': (payload?: In<typeof gamePlacedSchema>) => void;
   'input:flick': (payload: In<typeof inputFlickSchema>) => void;
   'input:tap': (payload: In<typeof inputTapSchema>) => void;
+  'input:jump': (payload: In<typeof inputJumpSchema>) => void;
+  'input:slide': (payload: In<typeof inputSlideSchema>) => void;
   'game:rematch': (payload?: In<typeof gameRematchSchema>) => void;
   'game:lobby': (payload?: In<typeof gameLobbySchema>) => void;
   'clock:ping': (payload: In<typeof clockPingSchema>, ack: Ack<ClockPingAck>) => void;
@@ -90,6 +107,9 @@ export interface ServerToClientEvents {
   'game:snap': (payload: GameSnap) => void;
   'game:events': (payload: GameEvents) => void;
   'game:paused': (payload: GamePaused) => void;
+  'chase:layout': (payload: ChaseLayout) => void;
+  'chase:snap': (payload: ChaseSnap) => void;
+  'chase:events': (payload: ChaseEvents) => void;
   error: (payload: ErrorMessage) => void;
 }
 

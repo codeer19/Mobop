@@ -3,6 +3,7 @@ import type { Intent } from '@mobop/sim';
 import {
   AVATARS,
   DEVICE_LIMITS,
+  GAME_IDS,
   INPUT_LIMITS,
   NAME_MAX_LENGTH,
   NAME_MIN_LENGTH,
@@ -38,6 +39,7 @@ export const roomCodeSchema = z
 export const seatTokenSchema = z.string().regex(SEAT_TOKEN_REGEX);
 export const playerIdSchema = z.string().min(1).max(PLAYER_ID_MAX_LENGTH);
 export const avatarSchema = z.enum(AVATARS);
+export const gameIdSchema = z.enum(GAME_IDS);
 
 /** z.number() in zod 4 already rejects NaN and ±Infinity. */
 const boundedNumber = (limit: number) => z.number().min(-limit).max(limit);
@@ -50,7 +52,8 @@ const emptySchema = z.object({}).default({});
 
 // ---------- client → server ----------
 
-export const roomCreateSchema = z.object({ name: playerNameSchema });
+/** `gameId` omitted = DEFAULT_GAME_ID (the server applies the default, so old payloads parse unchanged). */
+export const roomCreateSchema = z.object({ name: playerNameSchema, gameId: gameIdSchema.optional() });
 
 export const roomJoinSchema = z.object({
   code: roomCodeSchema,
@@ -85,6 +88,13 @@ export const inputTapSchema = z.object({
   touchY: coordMm,
   renderTick,
 });
+
+/**
+ * Ghost Chase: tap = jump, swipe down = slide. renderTick is the chase tick the phone was showing
+ * (diagnostics; relay control and its lag grace are decided by the server's sim).
+ */
+export const inputJumpSchema = z.object({ renderTick });
+export const inputSlideSchema = z.object({ renderTick });
 
 export const gameRematchSchema = emptySchema;
 
@@ -131,6 +141,8 @@ export type GameStart = z.output<typeof gameStartSchema>;
 export type GamePlaced = z.output<typeof gamePlacedSchema>;
 export type InputFlick = z.output<typeof inputFlickSchema>;
 export type InputTap = z.output<typeof inputTapSchema>;
+export type InputJump = z.output<typeof inputJumpSchema>;
+export type InputSlide = z.output<typeof inputSlideSchema>;
 export type GameRematch = z.output<typeof gameRematchSchema>;
 export type GameLobby = z.output<typeof gameLobbySchema>;
 export type ClockPing = z.output<typeof clockPingSchema>;
@@ -139,6 +151,7 @@ export type RoomJoinError = z.output<typeof roomJoinErrorSchema>;
 export type RoomJoinAck = z.output<typeof roomJoinAckSchema>;
 export type ClockPingAck = z.output<typeof clockPingAckSchema>;
 export type Avatar = z.output<typeof avatarSchema>;
+export type _GameIdMatchesConstants = Assert<Mutual<z.output<typeof gameIdSchema>, (typeof GAME_IDS)[number]>>;
 
 // Compile-time checks: input payloads match the sim's Intent shapes (minus server-owned fields).
 type FlickIntent = Extract<Intent, { kind: 'flick' }>;

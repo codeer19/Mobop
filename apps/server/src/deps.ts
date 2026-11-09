@@ -2,6 +2,8 @@ import { performance } from 'node:perf_hooks';
 import { randomBytes } from 'node:crypto';
 import * as sim from '@mobop/sim';
 import type { Court, DeviceSlot, Intent, MatchOptions, SimState, StepResult } from '@mobop/sim';
+import * as chase from '@mobop/chase-sim';
+import type { ChaseIntent, ChaseState, ChaseStepResult, RunOptions, Track, TrackSlot } from '@mobop/chase-sim';
 
 /** The subset of @mobop/sim the server calls. Injected so room logic can be tested with a fake. */
 export interface SimApi {
@@ -16,6 +18,21 @@ export const realSim: SimApi = {
   createMatch: sim.createMatch,
   step: sim.step,
   setPaused: sim.setPaused,
+};
+
+/** The subset of @mobop/chase-sim the server calls (Ghost Chase). Injected like SimApi. */
+export interface ChaseSimApi {
+  buildTrack(slots: readonly TrackSlot[], opts?: { gapMm?: number }): Track;
+  createRun(track: Track, opts: RunOptions): ChaseState;
+  step(state: ChaseState, intents: readonly ChaseIntent[]): ChaseStepResult;
+  setPaused(state: ChaseState, paused: boolean): ChaseState;
+}
+
+export const realChaseSim: ChaseSimApi = {
+  buildTrack: chase.buildTrack,
+  createRun: chase.createRun,
+  step: chase.step,
+  setPaused: chase.setPaused,
 };
 
 /** Opaque timer handle (a NodeJS.Timeout for the system timers). */

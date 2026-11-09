@@ -1,4 +1,4 @@
-import { ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from '@mobop/protocol';
+import { DEFAULT_GAME_ID, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, type GameId } from '@mobop/protocol';
 import type { Random, TimerHandle } from './deps.js';
 import { Room, type RoomDeps, type RoomSink } from './room.js';
 
@@ -36,19 +36,24 @@ export class RoomRegistry {
     return this.rooms.get(code);
   }
 
-  create(): Room {
+  /** New room for `gameId` (fixed for the room's life). */
+  create(gameId: GameId = DEFAULT_GAME_ID): Room {
     let code = randomRoomCode(this.o.random);
     for (let i = 0; this.rooms.has(code); i++) {
       if (i > 10_000) throw new Error('no free room codes');
       code = randomRoomCode(this.o.random);
     }
-    const room = new Room(code, {
-      ...this.o,
-      sink: this.o.sinkFor(code),
-      onEmpty: () => this.scheduleDelete(code),
-    });
+    const room = new Room(
+      code,
+      {
+        ...this.o,
+        sink: this.o.sinkFor(code),
+        onEmpty: () => this.scheduleDelete(code),
+      },
+      gameId,
+    );
     this.rooms.set(code, room);
-    this.o.log.info('room created', { room: code });
+    this.o.log.info('room created', { room: code, game: gameId });
     return room;
   }
 

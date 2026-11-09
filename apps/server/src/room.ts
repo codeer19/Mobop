@@ -1,24 +1,26 @@
 import {
   AVATARS,
+  DEFAULT_GAME_ID,
   MAX_PLAYERS,
   MIN_PLAYERS,
-  autoTeam,
-  toSnapPlayer,
   type Avatar,
+  type ChaseSnap,
   type DeviceInfo,
   type ErrorCode,
+  type GameId,
   type GameSnap,
   type RoomJoinError,
   type RoomPhase,
   type RoomState,
-  type ServerEventPayload,
-  type ServerToClientEvents,
 } from '@mobop/protocol';
-import type { Court, DeviceSlot, Intent, SimState, Team } from '@mobop/sim';
+import type { Court, Intent, SimEvent, SimState, Team } from '@mobop/sim';
+import type { ChaseEvent, ChaseIntent, ChaseState, Track } from '@mobop/chase-sim';
 import {
   newPlayerId,
   newSeatToken,
   newSeed,
+  realChaseSim,
+  type ChaseSimApi,
   type Clock,
   type Logger,
   type Random,
@@ -27,14 +29,18 @@ import {
   type Timers,
 } from './deps.js';
 import { FixedStepLoop } from './fixed-step-loop.js';
+import { GameRuntime, type DriverSlot, type GameIntent, type RoomSink } from './game-driver.js';
+import { createGhostChaseDriver } from './ghost-chase-driver.js';
+import { createSlimeVolleyDriver } from './slime-volley-driver.js';
 
-/** Where a room's outgoing messages go. `to === null` means every player in the room. */
-export interface RoomSink {
-  send<E extends keyof ServerToClientEvents>(to: string | null, event: E, payload: ServerEventPayload<E>): void;
-}
+export type { RoomSink } from './game-driver.js';
+export type { MatchOverrides } from './slime-volley-driver.js';
+import type { MatchOverrides } from './slime-volley-driver.js';
 
 export interface RoomDeps {
   sim: SimApi;
+  /** Ghost Chase sim. Default: the real @mobop/chase-sim. */
+  chaseSim?: ChaseSimApi;
   /** Monotonic ms, drives the game loop and seat holds. */
   now: Clock;
   /** Monotonic ms since server start, stamped on snapshots. */
@@ -46,7 +52,7 @@ export interface RoomDeps {
   /** Seat hold after a disconnect (30 000 ms in production). */
   holdMs: number;
   gapMm: number;
-  /** Match length overrides passed to createMatch (test/dev env). Omitted = sim defaults. */
+  /** Slime Volley match length overrides passed to createMatch (test/dev env). Omitted = sim defaults. */
   match?: MatchOverrides;
   /** Called whenever the last seat is removed. */
   onEmpty?: () => void;
@@ -66,32 +72,37 @@ interface Seat {
   holdTimer: TimerHandle | null;
 }
 
-export interface MatchOverrides {
-  pointsToWin?: number;
-  matchSeconds?: number;
-}
-
 export type JoinResult =
   | { ok: true; playerId: string; seatToken: string; reclaimed: boolean }
   | { ok: false; error: RoomJoinError };
 
+type SlimeRuntime = GameRuntime<'slime-volley', Court, SimState, Intent, SimEvent, GameSnap>;
+type ChaseRuntime = GameRuntime<'ghost-chase', Track, ChaseState, ChaseIntent, ChaseEvent, ChaseSnap>;
+type AnyRuntime = SlimeRuntime | ChaseRuntime;
+
 const STEP_MS = 1000 / 60;
 const MAX_PENDING_INTENTS = 64;
+
+function createRuntime(gameId: GameId, d: RoomDeps): AnyRuntime {
+  if (gameId === 'ghost-chase') return new GameRuntime(createGhostChaseDriver(d.chaseSim ?? realChaseSim), d.sink, d.serverTime);
+  return new GameRuntime(createSlimeVolleyDriver(d.sim, d.match), d.sink, d.serverTime);
+}
 
 /**
  * One room: membership, lobby rules, phase machine and (while playing) the authoritative match.
  * Transport-agnostic: it receives already-validated intents tagged with a server-known playerId,
- * and writes outgoing messages to a RoomSink.
+ * and writes outgoing messages to a RoomSink. Everything game-specific goes through the room's
+ * GameDriver (decision 0008); the game is fixed when the room is created.
  */
 export class Room {
   phase: RoomPhase = 'lobby';
   hostId = '';
+  readonly gameId: GameId;
   /** Insertion order = join order. */
   private readonly seats = new Map<string, Seat>();
   private readonly rematchVotes = new Set<string>();
-  private court: Court | null = null;
-  private sim: SimState | null = null;
-  private pending: Intent[] = [];
+  private readonly game: AnyRuntime;
+  private pending: GameIntent[] = [];
   private loopSteps = 0;
   private pauseTicker: TimerHandle | null = null;
   private readonly loop: FixedStepLoop;
@@ -99,7 +110,10 @@ export class Room {
   constructor(
     readonly code: string,
     private readonly d: RoomDeps,
+    gameId: GameId = DEFAULT_GAME_ID,
   ) {
+    this.gameId = gameId;
+    this.game = createRuntime(gameId, d);
     this.loop = new FixedStepLoop({ now: d.now, timers: d.timers, stepMs: STEP_MS, onStep: () => this.tick() });
   }
 
@@ -113,16 +127,37 @@ export class Room {
     return this.loop.isRunning;
   }
 
+  /** Slime Volley match state (null in a Ghost Chase room). */
   get simState(): SimState | null {
-    return this.sim;
+    const g = this.game;
+    return g.gameId === 'slime-volley' ? g.state : null;
   }
 
+  /** Slime Volley court (null in a Ghost Chase room). */
   get currentCourt(): Court | null {
-    return this.court;
+    const g = this.game;
+    return g.gameId === 'slime-volley' ? g.layout : null;
+  }
+
+  /** Ghost Chase run state (null in a Slime Volley room). */
+  get chaseState(): ChaseState | null {
+    const g = this.game;
+    return g.gameId === 'ghost-chase' ? g.state : null;
+  }
+
+  /** Ghost Chase track (null in a Slime Volley room). */
+  get currentTrack(): Track | null {
+    const g = this.game;
+    return g.gameId === 'ghost-chase' ? g.layout : null;
+  }
+
+  /** Best finished Ghost Chase distance in this room (mm); 0 for Slime Volley. */
+  get best(): number {
+    return this.game.best;
   }
 
   currentTick(): number {
-    return this.sim?.tick ?? 0;
+    return this.game.tick();
   }
 
   hasPlayer(id: string): boolean {
@@ -133,6 +168,7 @@ export class Room {
     const slots = this.slotOrder();
     return {
       code: this.code,
+      gameId: this.gameId,
       phase: this.phase,
       hostId: this.hostId,
       players: [...this.seats.values()].map((s) => ({
@@ -183,23 +219,23 @@ export class Room {
     };
     this.seats.set(seat.id, seat);
     if (!this.hostId || !this.seats.has(this.hostId)) this.hostId = seat.id;
-    this.rebalanceTeams();
+    this.assignSeats();
     return { ok: true, playerId: seat.id, seatToken: seat.seatToken, reclaimed: false };
   }
 
   /** After the transport has bound the player: broadcast state and catch the player up. */
   announce(playerId: string): void {
     this.migrateHostIfNeeded();
-    if (this.court && this.phase !== 'lobby') this.d.sink.send(playerId, 'game:layout', { court: this.court });
+    if (this.game.hasLayout && this.phase !== 'lobby') this.game.sendLayout(playerId);
     if (this.phase === 'arranging' && this.allPlacedAndConnected()) {
       this.startMatch();
       return;
     }
     this.broadcastState();
-    if (this.phase === 'playing' && this.sim) {
-      if (this.sim.paused && this.waitingFor().length === 0) this.resume();
+    if (this.phase === 'playing' && this.game.running) {
+      if (this.game.paused && this.waitingFor().length === 0) this.resume();
       else this.sendPauseStatus();
-      this.d.sink.send(playerId, 'game:snap', this.snap());
+      this.game.sendSnap(playerId);
     }
   }
 
@@ -212,8 +248,8 @@ export class Room {
     seat.holdTimer = this.d.timers.setTimeout(() => this.expire(playerId), this.d.holdMs);
     this.d.log.info('seat held', { room: this.code, playerId, holdMs: this.d.holdMs });
     this.migrateHostIfNeeded();
-    if (this.phase === 'playing' && this.sim && !this.sim.paused) {
-      this.sim = this.d.sim.setPaused(this.sim, true);
+    if (this.phase === 'playing' && this.game.running && !this.game.paused) {
+      this.game.setPaused(true);
       this.startPauseTicker();
     }
     this.broadcastState();
@@ -247,7 +283,7 @@ export class Room {
     return true;
   }
 
-  /** v2: teams follow the player count (rebalanceTeams); a manual switch is always rejected. */
+  /** Teams follow the player count (Slime Volley) or do not exist (Ghost Chase): a manual switch is always rejected. */
   setTeam(playerId: string, _team: Team): boolean {
     if (!this.seats.has(playerId)) return false;
     return this.fail(playerId, 'teams_auto', 'Teams are picked automatically from the number of players.');
@@ -260,25 +296,25 @@ export class Room {
     if (seats.length < MIN_PLAYERS) return this.fail(playerId, 'not_enough_players', 'Need at least 2 players.');
     if (seats.some((s) => !s.connected)) return this.fail(playerId, 'player_disconnected', 'A player is reconnecting.');
     if (seats.some((s) => !s.ready)) return this.fail(playerId, 'not_all_ready', 'Everyone must be ready.');
-    const counts = this.teamCounts();
-    if (counts[0] === 0 || counts[1] === 0) return this.fail(playerId, 'team_empty', 'Both teams need a player.');
+    const gameError = this.game.driver.checkStart(seats);
+    if (gameError) return this.fail(playerId, gameError.code, gameError.message);
     if (seats.some((s) => !s.device)) return this.fail(playerId, 'missing_device', 'A phone has not sent its size.');
 
-    const slots: DeviceSlot[] = this.slotOrder().map((s) => ({
+    const slots: DriverSlot[] = this.slotOrder().map((s) => ({
       playerId: s.id,
       team: s.team,
       widthMm: s.device?.widthMm ?? 0,
       heightMm: s.device?.heightMm ?? 0,
     }));
     try {
-      this.court = this.d.sim.buildCourt(slots, { gapMm: this.d.gapMm });
+      this.game.build(slots, this.d.gapMm);
     } catch (err) {
-      return this.simFailure(playerId, 'buildCourt', err);
+      return this.simFailure(playerId, this.game.driver.simNames.build, err);
     }
     for (const s of seats) s.placed = false;
     this.phase = 'arranging';
     this.broadcastState();
-    this.d.sink.send(null, 'game:layout', { court: this.court });
+    this.game.sendLayout(null);
     return true;
   }
 
@@ -314,36 +350,33 @@ export class Room {
 
   // ---------- match ----------
 
-  /** Queue a validated intent. playerId always comes from the server's socket binding. */
-  input(intent: Intent): void {
+  /** Queue a validated intent. playerId always comes from the server's socket binding. Other games' intents are dropped. */
+  input(intent: GameIntent): void {
     const seat = this.seats.get(intent.playerId);
-    if (!seat || !seat.connected || this.phase !== 'playing' || !this.sim || this.sim.paused) return;
+    if (!seat || !seat.connected || this.phase !== 'playing' || !this.game.running || this.game.paused) return;
+    if (!this.game.driver.accepts(intent)) return;
     if (this.pending.length >= MAX_PENDING_INTENTS) return;
     this.pending.push(intent);
   }
 
   /** One authoritative 60 Hz step. Public for tests; normally driven by the fixed-step loop. */
   tick(): void {
-    if (!this.sim) return;
+    if (!this.game.running) return;
     const intents = this.pending;
     this.pending = [];
-    let result;
+    let over: boolean;
     try {
-      result = this.d.sim.step(this.sim, intents);
+      over = this.game.step(intents);
     } catch (err) {
       this.simFailure(null, 'step', err);
       return;
     }
-    this.sim = result.state;
     this.loopSteps++;
-    if (result.events.length > 0) {
-      this.d.sink.send(null, 'game:events', { tick: this.sim.tick, events: result.events });
-    }
-    if (result.events.some((e) => e.type === 'matchEnd')) {
+    if (over) {
       this.endMatch();
       return;
     }
-    if (this.loopSteps % 2 === 0) this.d.sink.send(null, 'game:snap', this.snap());
+    if (this.loopSteps % 2 === 0) this.game.sendSnap(null);
   }
 
   dispose(): void {
@@ -355,29 +388,24 @@ export class Room {
   // ---------- internals ----------
 
   private startMatch(): boolean {
-    if (!this.court) return false;
+    if (!this.game.hasLayout) return false;
     try {
-      const m = this.d.match;
-      this.sim = this.d.sim.createMatch(this.court, {
-        seed: newSeed(this.d.random),
-        ...(m?.pointsToWin !== undefined ? { pointsToWin: m.pointsToWin } : {}),
-        ...(m?.matchSeconds !== undefined ? { matchSeconds: m.matchSeconds } : {}),
-      });
+      this.game.create(newSeed(this.d.random));
     } catch (err) {
-      return this.simFailure(null, 'createMatch', err);
+      return this.simFailure(null, this.game.driver.simNames.create, err);
     }
     this.phase = 'playing';
     this.rematchVotes.clear();
     this.pending = [];
     this.loopSteps = 0;
     if (this.waitingFor().length > 0) {
-      this.sim = this.d.sim.setPaused(this.sim, true);
+      this.game.setPaused(true);
       this.startPauseTicker();
     }
     this.broadcastState();
-    this.d.sink.send(null, 'game:snap', this.snap());
+    this.game.sendSnap(null);
     this.loop.start();
-    this.d.log.info('match started', { room: this.code, players: this.seats.size });
+    this.d.log.info('match started', { room: this.code, game: this.gameId, players: this.seats.size });
     return true;
   }
 
@@ -386,13 +414,13 @@ export class Room {
     this.stopPauseTicker();
     this.phase = 'results';
     this.rematchVotes.clear();
-    if (this.sim) this.d.sink.send(null, 'game:snap', this.snap());
+    this.game.sendSnap(null);
     this.broadcastState();
   }
 
   private resume(): void {
-    if (!this.sim) return;
-    this.sim = this.d.sim.setPaused(this.sim, false);
+    if (!this.game.running) return;
+    this.game.setPaused(false);
     this.stopPauseTicker();
     this.d.sink.send(null, 'game:paused', { paused: false, waitingFor: [], secondsLeft: 0 });
   }
@@ -400,8 +428,7 @@ export class Room {
   private resetToLobby(reason: string): void {
     this.loop.stop();
     this.stopPauseTicker();
-    this.sim = null;
-    this.court = null;
+    this.game.clear();
     this.pending = [];
     this.rematchVotes.clear();
     this.phase = 'lobby';
@@ -409,7 +436,7 @@ export class Room {
       s.ready = false;
       s.placed = false;
     }
-    this.rebalanceTeams();
+    this.assignSeats();
     this.d.log.info('room back to lobby', { room: this.code, reason });
     this.broadcastState();
   }
@@ -432,25 +459,14 @@ export class Room {
     this.seats.delete(playerId);
     this.rematchVotes.delete(playerId);
     this.migrateHostIfNeeded();
-    // Outside the lobby the caller resets to the lobby, which rebalances.
-    if (this.phase === 'lobby') this.rebalanceTeams();
+    // Outside the lobby the caller resets to the lobby, which reassigns.
+    if (this.phase === 'lobby') this.assignSeats();
   }
 
-  /**
-   * Automatic teams (gameplay-rules.md v2) by join order, host first:
-   * 2 players → Coral, Cyan; 3 → Coral, Cyan, Cyan; 4 → Coral, Coral, Cyan, Cyan.
-   * Only changes teams in the lobby; a running match keeps the teams it started with.
-   */
-  private rebalanceTeams(): void {
+  /** Teams and avatars by join order (driver rules). Only in the lobby; a running match keeps its seats. */
+  private assignSeats(): void {
     if (this.phase !== 'lobby') return;
-    const all = [...this.seats.values()];
-    // Slimes match their team: Coral plays Pip then Zest, Cyan plays Splash then Jam.
-    const byTeam: Record<Team, Avatar[]> = { 0: ['pip', 'zest'], 1: ['splash', 'jam'] };
-    const used: Record<Team, number> = { 0: 0, 1: 0 };
-    all.forEach((s, i) => {
-      s.team = autoTeam(i, all.length);
-      s.avatar = byTeam[s.team][used[s.team]++] ?? s.avatar;
-    });
+    this.game.driver.assignSeats([...this.seats.values()]);
   }
 
   private checkEmpty(): void {
@@ -495,7 +511,7 @@ export class Room {
   private sendPauseStatus(): void {
     const waitingFor = this.waitingFor();
     this.d.sink.send(null, 'game:paused', {
-      paused: this.sim?.paused ?? false,
+      paused: this.game.paused,
       waitingFor,
       secondsLeft: this.secondsLeft(),
     });
@@ -517,38 +533,9 @@ export class Room {
     this.pauseTicker = null;
   }
 
-  /** Left-to-right order: coral (team 0) in join order, then cyan in join order. */
+  /** Left-to-right table order (driver rules). */
   private slotOrder(): Seat[] {
-    const all = [...this.seats.values()];
-    return [...all.filter((s) => s.team === 0), ...all.filter((s) => s.team === 1)];
-  }
-
-  private teamCounts(): [number, number] {
-    const c: [number, number] = [0, 0];
-    for (const s of this.seats.values()) c[s.team]++;
-    return c;
-  }
-
-  private snap(): GameSnap {
-    const s = this.sim;
-    if (!s) throw new Error('snap() without a match');
-    return {
-      tick: s.tick,
-      serverTime: this.d.serverTime(),
-      phase: s.phase,
-      phaseTicks: s.phaseTicks,
-      paused: s.paused,
-      ball: { x: s.ball.x, y: s.ball.y, vx: s.ball.vx, vy: s.ball.vy },
-      ballAngle: s.ballAngle,
-      players: s.players.slice(0, MAX_PLAYERS).map((p) => toSnapPlayer(p, s.tick)),
-      score: [s.score[0], s.score[1]],
-      serving: s.serving,
-      touches: { team: s.touches.team, count: s.touches.count },
-      clockTicks: s.clockTicks,
-      goldenPoint: s.goldenPoint,
-      winner: s.winner,
-      mood: s.mood,
-    };
+    return this.game.driver.slotOrder([...this.seats.values()]);
   }
 
   private broadcastState(): void {

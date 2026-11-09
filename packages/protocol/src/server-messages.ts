@@ -4,6 +4,7 @@ import { ERROR_MESSAGE_MAX_LENGTH, MAX_PLAYERS } from './constants.js';
 import {
   avatarSchema,
   deviceInfoSchema,
+  gameIdSchema,
   playerIdSchema,
   roomCodeSchema,
   teamSchema,
@@ -98,6 +99,8 @@ export const roomPlayerSchema = z.object({
 
 export const roomStateSchema = z.object({
   code: roomCodeSchema,
+  /** The game this room was created for (fixed for the room's life). */
+  gameId: gameIdSchema,
   phase: roomPhaseSchema,
   hostId: playerIdSchema,
   players: z.array(roomPlayerSchema).max(MAX_PLAYERS),

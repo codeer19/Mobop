@@ -98,6 +98,29 @@ The lobby, seat hold, reconnect, host migration, ready/placed/rematch voting, `F
 - Events: jump, slide, land, handoff, crash.
 - The active phone plays its jump or slide locally at once, with the same rules from `chase-sim`, and the server corrects it.
 
+## Amendment (implementation, 2026-11-07)
+- **Handoff rule.** It is stated on the action, not the obstacle position. Every obstacle's whole action window, from the earliest to the latest tick at which a jump or slide still clears it, must lie inside one phone's control period. The latest action must also come at least reaction(d) after that phone got control (0.45 s at the start, falling to 0.30 s). The grace window is never needed.
+- **Per-track speed cap.** The original target of 80 → 220 mm/s with ≥ 0.7 s after a handoff cannot be met with real physics: a phone keeps the ghost for only (width + gap) / speed seconds. So `trackSpeedAt(track, d) = min(80 → 220 ramp, highest speed at which every phone can still hold a tombstone and a branch)`. Examples:
+
+  | Layout | Speed |
+  |---|---|
+  | 4 × 70 mm, gap 8 | 80 → 106.5 mm/s |
+  | 4 × 80 mm, gap 15 | 80 → 128 mm/s |
+  | 55 / 80 mm, gap 0 | 58 → 78 mm/s |
+
+  Difficulty also rises because spacing and the allowed reaction time shrink, and new kinds and pairs unlock.
+- **Generator details.**
+  - Random extra spacing: 0–60% of the minimum, narrowing to 0–20%.
+  - Calm stretches: 8% chance, 1.2–2.5 s.
+  - A random spot inside the allowed part of a phone, with a 35% → 12% chance to skip a usable phone.
+  - Kinds are chosen uniformly. Overhead obstacles appear from about 26 s, and ground-then-overhead pairs from 900 m.
+  - Tier 2 unlocks at 20 m and tier 3 at 60 m.
+- **Lab, 4 × 70 mm, gap 8:**
+  - Minimum control time before the latest action: 0.32 s; median 0.40 s.
+  - Obstacles per phone: 38 / 34 / 39 / 39.
+  - Perfect bots acting at the earliest tick, at the latest tick and with random delays all survive 5 minutes on every layout tested.
+- **Room best.** Kept across rematches, reset when the room returns to the lobby.
+
 ## Alternatives considered
 - **Reuse `input:flick`/`input:tap` and the `game:*` events with a union schema:** fewer event names, but every Slime Volley schema and its `Mutual` asserts would change. That is a risk to the working game, so it was rejected.
 - **Shared input (any phone can jump):** simpler, but it loses the relay that makes Ghost Chase about the phones. It could be a lobby option later.

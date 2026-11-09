@@ -12,6 +12,7 @@
     "test": "vitest --run"
   },
   "dependencies": {
+    "@mobop/chase-sim": "0.1.0",
     "@mobop/sim": "0.1.0",
     "zod": "4.6.7"
   }

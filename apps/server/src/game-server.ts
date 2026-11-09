@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { Server, type Socket } from 'socket.io';
 import { DEFAULT_GAP_MM } from '@mobop/sim';
 import {
+  DEFAULT_GAME_ID,
   SEAT_HOLD_SECONDS,
   clientEventSchemas,
   type Ack,
@@ -21,6 +22,7 @@ import {
   systemTimers,
   type Clock,
   type Logger,
+  type ChaseSimApi,
   type Random,
   type SimApi,
   type Timers,
@@ -42,11 +44,13 @@ export interface GameServerOptions {
   emptyRoomMs?: number;
   gapMm?: number;
   sim?: SimApi;
+  /** Ghost Chase sim. Default: the real @mobop/chase-sim. */
+  chaseSim?: ChaseSimApi;
   log?: Logger;
   now?: Clock;
   timers?: Timers;
   random?: Random;
-  /** Max input events (flick + tap) per socket per second. */
+  /** Max input events (flick + tap + jump + slide) per socket per second. */
   inputsPerSecond?: number;
   /**
    * Folder with the built web client to serve over HTTP (SPA fallback to index.html).
@@ -155,6 +159,7 @@ export async function startGameServer(opts: GameServerOptions = {}): Promise<Gam
 
   const rooms = new RoomRegistry({
     sim: opts.sim ?? realSim,
+    ...(opts.chaseSim ? { chaseSim: opts.chaseSim } : {}),
     now,
     serverTime,
     timers,
@@ -240,7 +245,7 @@ export async function startGameServer(opts: GameServerOptions = {}): Promise<Gam
 
     on<'room:create', RoomCreateAck>('room:create', controlBucket, (data, ack) => {
       leaveCurrent();
-      const room = rooms.create();
+      const room = rooms.create(data.gameId ?? DEFAULT_GAME_ID);
       const res = room.join(data.name);
       if (!res.ok) return; // cannot happen for a fresh room
       bind(socket, room, res.playerId);
@@ -304,6 +309,15 @@ export async function startGameServer(opts: GameServerOptions = {}): Promise<Gam
     on('input:tap', inputBucket, (data) => {
       const b = bindings.get(socket);
       if (b) b.room.input({ kind: 'tap', playerId: b.playerId, ...data });
+    });
+    // Ghost Chase: renderTick is validated but not used; relay control and lag grace live in the sim.
+    on('input:jump', inputBucket, () => {
+      const b = bindings.get(socket);
+      if (b) b.room.input({ kind: 'jump', playerId: b.playerId });
+    });
+    on('input:slide', inputBucket, () => {
+      const b = bindings.get(socket);
+      if (b) b.room.input({ kind: 'slide', playerId: b.playerId });
     });
 
     on<'clock:ping', ClockPingAck>('clock:ping', controlBucket, (data, ack) => {

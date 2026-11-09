@@ -16,6 +16,7 @@ import {
   type Mutual,
   type ServerToClientEvents,
 } from '../src/index.js';
+import { allChaseEvents, chaseSnap, track } from './chase-fixtures.js';
 
 const TOKEN = '0123456789abcdef0123456789abcdef';
 
@@ -61,6 +62,8 @@ const clientSamples: { [K in keyof typeof clientEventSchemas]: unknown } = {
   'game:placed': {},
   'input:flick': { touchX: 30, touchY: 100, vx: 800, vy: -1200, renderTick: 120 },
   'input:tap': { touchX: 30, touchY: 100, renderTick: 121 },
+  'input:jump': { renderTick: 122 },
+  'input:slide': { renderTick: 123 },
   'game:rematch': {},
   'game:lobby': {},
   'clock:ping': { t0: 12345.678 },
@@ -69,6 +72,7 @@ const clientSamples: { [K in keyof typeof clientEventSchemas]: unknown } = {
 const serverSamples: { [K in keyof ServerToClientEvents]: unknown } = {
   'room:state': {
     code: 'WXYZ',
+    gameId: 'slime-volley',
     phase: 'lobby',
     hostId: 'p1',
     players: [
@@ -110,6 +114,9 @@ const serverSamples: { [K in keyof ServerToClientEvents]: unknown } = {
   },
   'game:events': { tick: 11, events: allEvents },
   'game:paused': { paused: true, waitingFor: ['p2'], secondsLeft: 29 },
+  'chase:layout': { track },
+  'chase:snap': chaseSnap,
+  'chase:events': { tick: 401, events: allChaseEvents },
   error: { code: 'not_host', message: 'Only the host can start the game.' },
 };
 
