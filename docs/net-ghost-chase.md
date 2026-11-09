@@ -18,7 +18,7 @@ For the game-engineer building the Ghost Chase screen (tasks 8 and 9). Code: `ap
 | `track()` | The `Track`, or null before `chase:layout`. |
 | `localPlayerId()` | This phone's player id. |
 | `localSlot()` | This phone's index in `track.rects`, or null. |
-| `jump()` / `slide()` | Tap / swipe down. Sent only while `room.phase === 'playing'` in a Ghost Chase room, otherwise dropped silently. The server ignores them unless this phone is in control (relay, 150 ms grace after a handoff). |
+| `jump()` / `slide()` | Tap / swipe down. Sent only while `room.phase === 'playing'` in a Ghost Chase room, otherwise dropped silently. Each carries the fractional tick of the last `sample()` (the frame the player saw). The server applies it at that tick (lag compensation, see below) and ignores it unless this phone was in control at that tick (relay, 150 ms grace after a handoff). Call `sample()` every frame so this tick is current. |
 
 `ChaseFrame` fields:
 - `tick`: the fractional chase tick shown.
@@ -35,7 +35,7 @@ Events come from the server sim. `drainEvents()` releases them when the render t
 - `countdown { secondsLeft }`, then `go` when the run starts.
 - `jump { x }`, `slide { x }`, `land { x }`: authoritative ghost actions. If you predict the local jump/slide (task 9), use these to confirm or correct it.
 - `handoff { from, to }`: control passed between slots. Use it for the active and next-up indicators.
-- `crash { x, obstacleId, kind, slot }`, then `runEnd { distance }` on the same tick. The room then goes to `results`, and one final snapshot with `phase: 'over'` follows.
+- `crash { x, obstacleId, kind, slot }`, then `runEnd { distance }` on the same tick, exactly once per run. They go out 150 ms after the crash step (see lag compensation), together with one final snapshot with `phase: 'over'` and the room's `results` state.
 
 Pause: a disconnect sets `paused` in the frames, and `view.paused` (`game:paused`) carries `waitingFor` and `secondsLeft`, as in Slime Volley. A reconnecting phone receives `chase:layout` and a snapshot at once.
 
@@ -47,3 +47,14 @@ Undelivered events are never carried into another run. On each of these, the net
 - **Leaving the room** or switching to another room: everything goes.
 
 The scene must therefore cope with `sample()` turning null again, and must not keep its own copy of old events. This also closes Slime Volley task 34 (stale events after a rematch).
+
+## Lag compensation (server)
+Each phone shows the run about 100 ms (6 ticks) in the past, so an action the player times on screen reaches the server 6 ticks plus the one-way latency late. The server therefore applies `input:jump` / `input:slide` at the tick the phone showed.
+- **Target tick.** `t = clamp(round(renderTick), now − 9, now)`. 9 ticks = 150 ms (`CHASE_LIMITS.rewindMaxTicks`, the cap from architecture.md). A forged or stale `renderTick` can rewind at most 150 ms. Countdown ticks and ticks before a pause are never targets (no rewind across `countdown → run` or a pause).
+- **Replay.** The server keeps the last 12 steps (state before the step, intents applied, events produced, events already sent). It inserts the intent at `t` and re-runs `t … now−1` through the pure `@mobop/chase-sim` `step()`, with every intent re-applied at its own tick. The sim decides at tick `t` whether the phone was in control (active or grace) and whether a jump is allowed.
+- **Nothing on the wire is contradicted.** A replay is accepted only if every event already sent for the replayed ticks is produced again at the same tick (it may only add events, e.g. the late `jump`), and only if a crash it causes is not older than the newest snapshot sent. Otherwise the intent is applied on the current tick, as before. In practice this refuses only a second action that another (or the same) input already overtook.
+- **Added events** (the late `jump`/`slide`/`land`) are sent with their past tick. `drainEvents()` releases them at once if the render tick has passed them.
+- **Exactly one crash.** The step that ends the run is held for 9 steps (150 ms). During the hold the server sends no broadcast snapshots and no events of that step, so a late input in the window can still undo the crash without anything having been shown. After the hold nothing can rewind before the crash, and `crash` + `runEnd`, the final snapshot and `results` go out. A pause during the hold confirms the end at once.
+- **Corrections.** After an accepted rewind the next broadcast snapshot is sent at once and carries `correctedFrom`: buffered snapshots with `tick >= correctedFrom` are outdated. `ChaseInterpolator` drops them; if the frame on screen was built from one of them, it freezes that frame as an anchor at the render tick and blends from it to the corrected snapshot. There is no pop: at RTT 100 ms a remote phone sees the ghost rise at up to 3.3 mm per frame for about 4 frames (instead of a 7.4 mm jump in one frame without the mark). The acting phone's `ChasePredictor` already shows the jump from the tap, and the corrected server ghost now matches it (max 1.75 mm per frame, the normal take-off speed).
+- **Visible cost of the hold.** The renderer extrapolates at most 3 ticks past the newest snapshot, so during the 150 ms hold the ghost runs up to about 1–2 ticks past the crash point and then settles back by about 1.4 mm when the crash arrives.
+- **Margin.** The rewind needed is 6 ticks plus the one-way latency. At RTT 100 ms that is 8–9 ticks (measured mean 8.6), right at the cap; at higher RTT inputs are clamped and act up to (RTT/2 − 50 ms) late.

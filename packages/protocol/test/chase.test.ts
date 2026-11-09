@@ -50,7 +50,9 @@ describe('input:jump / input:slide', () => {
       expect(s.parse({ renderTick: 0 })).toEqual({ renderTick: 0 });
       expect(s.parse({ renderTick: 2_147_483_647 })).toEqual({ renderTick: 2_147_483_647 });
       expect(s.parse({ renderTick: 5, playerId: 'someone-else', kind: 'slide' })).toEqual({ renderTick: 5 });
-      for (const bad of [-1, 1.5, 2_147_483_648, NaN, Infinity, '5', null]) expect(ok(s, { renderTick: bad })).toBe(false);
+      // Fractional: the interpolated tick the phone showed (lag compensation rounds it on the server).
+      expect(s.parse({ renderTick: 1234.375 })).toEqual({ renderTick: 1234.375 });
+      for (const bad of [-1, -0.5, 2_147_483_648, NaN, Infinity, '5', null]) expect(ok(s, { renderTick: bad })).toBe(false);
       expect(ok(s, {})).toBe(false);
       expect(ok(s, undefined)).toBe(false);
     });
@@ -112,6 +114,13 @@ describe('chase:snap', () => {
     expect(ok(snapS, withGhost({ fastFall: 'no' }))).toBe(false);
     const { best: _b, ...noBest } = chaseSnap;
     expect(ok(snapS, noBest)).toBe(false);
+  });
+
+  it('correctedFrom is optional, a whole tick, and round-trips', () => {
+    expect(snapS.parse(chaseSnap)).not.toHaveProperty('correctedFrom');
+    const c = { ...chaseSnap, correctedFrom: 3 };
+    expect(snapS.parse(JSON.parse(JSON.stringify(c)))).toEqual(c);
+    for (const bad of [-1, 1.5, NaN, '3', null]) expect(ok(snapS, { ...chaseSnap, correctedFrom: bad })).toBe(false);
   });
 });
 

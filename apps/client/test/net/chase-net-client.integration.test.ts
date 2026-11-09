@@ -162,6 +162,32 @@ describe('NetClient Ghost Chase against the real server', () => {
     expect(intents.length).toBe(before + 2);
   });
 
+  it('jump/slide carry the fractional render tick of the frame the player saw (server tick base)', async () => {
+    const seen: { event: string; renderTick: number }[] = [];
+    for (const s of server.io.of('/').sockets.values()) {
+      s.onAny((event: string, payload: { renderTick?: number }) => {
+        if ((event === 'input:jump' || event === 'input:slide') && typeof payload?.renderTick === 'number') {
+          seen.push({ event, renderTick: payload.renderTick });
+        }
+      });
+    }
+    await sleep(50);
+    const frames: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      const f = A.chase.sample(performance.now())!;
+      frames.push(f.tick);
+      A.chase.jump();
+      await sleep(23);
+    }
+    await until(() => seen.length >= 3, 2000, 'jump payloads');
+    expect(seen.map((s) => s.renderTick)).toEqual(frames);
+    expect(frames.some((t) => !Number.isInteger(t))).toBe(true);
+    // Server tick base: the shown tick is ~6 ticks (100 ms) behind the server's tick.
+    const behind = currentTick - frames.at(-1)!;
+    expect(behind).toBeGreaterThan(2);
+    expect(behind).toBeLessThan(14);
+  });
+
   it('an untouched ghost crashes: events released once at render time, latest() shows the end, results', async () => {
     const seen: ChaseTimedEvent[] = [];
     const end = performance.now() + 30_000;

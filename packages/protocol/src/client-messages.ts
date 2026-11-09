@@ -90,11 +90,13 @@ export const inputTapSchema = z.object({
 });
 
 /**
- * Ghost Chase: tap = jump, swipe down = slide. renderTick is the chase tick the phone was showing
- * (diagnostics; relay control and its lag grace are decided by the server's sim).
+ * Ghost Chase: tap = jump, swipe down = slide. renderTick is the FRACTIONAL chase tick of the frame the
+ * phone was showing when the player acted. The server applies the intent at round(renderTick), at most
+ * CHASE_LIMITS.rewindMaxTicks in the past (lag compensation); relay control is decided by the sim at that tick.
  */
-export const inputJumpSchema = z.object({ renderTick });
-export const inputSlideSchema = z.object({ renderTick });
+const chaseRenderTick = z.number().min(0).max(INPUT_LIMITS.renderTickMax);
+export const inputJumpSchema = z.object({ renderTick: chaseRenderTick });
+export const inputSlideSchema = z.object({ renderTick: chaseRenderTick });
 
 export const gameRematchSchema = emptySchema;
 

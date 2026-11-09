@@ -3,6 +3,11 @@ import type { ChaseEvent, ChaseIntent, ChaseState, Track } from '@mobop/chase-si
 import type { ChaseSimApi } from './deps.js';
 import type { DriverSeat, GameDriver } from './game-driver.js';
 
+/** Steps kept for rewinds: the 9-tick window plus slack. */
+export const LAG_HISTORY_TICKS = 12;
+/** At most this many late intents are rewound per step (4 phones; bounds replay cost to ~100 sim steps). */
+export const MAX_REWINDS_PER_STEP = 8;
+
 export type GhostChaseDriver = GameDriver<'ghost-chase', Track, ChaseState, ChaseIntent, ChaseEvent, ChaseSnap>;
 
 /**
@@ -46,7 +51,19 @@ export function createGhostChaseDriver(chase: ChaseSimApi): GhostChaseDriver {
     tickOf: (state) => state.tick,
     finalScore: (state) => state.distance,
     accepts: (i): i is ChaseIntent => i.kind === 'jump' || i.kind === 'slide',
-    snapshot: (s, ctx) => toChaseSnap(s, ctx.serverTime, ctx.best),
+    snapshot: (s, ctx) => toChaseSnap(s, ctx.serverTime, ctx.best, ctx.correctedFrom),
+
+    // Lag compensation (decision 0008 amendment): intents apply at the tick the phone showed, <= 150 ms back.
+    lagComp: {
+      maxRewindTicks: CHASE_LIMITS.rewindMaxTicks,
+      historySize: LAG_HISTORY_TICKS,
+      maxRewindsPerStep: MAX_REWINDS_PER_STEP,
+      canRewindTo: (s) => s.phase === 'run' && !s.paused,
+      endsRun: (e) => e.type === 'runEnd',
+      fingerprint: (s) =>
+        JSON.stringify([s.tick, s.phase, s.ghost, s.crashedInto, s.activeSlot, s.graceSlot, s.graceUntil]),
+      tickOf: (s) => s.tick,
+    },
 
     sendLayout: (sink, to, track) => sink.send(to, 'chase:layout', { track }),
     sendSnap: (sink, to, snap) => sink.send(to, 'chase:snap', snap),

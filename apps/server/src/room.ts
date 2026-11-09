@@ -29,8 +29,9 @@ import {
   type Timers,
 } from './deps.js';
 import { FixedStepLoop } from './fixed-step-loop.js';
-import { GameRuntime, type DriverSlot, type GameIntent, type RoomSink } from './game-driver.js';
+import { GameRuntime, type DriverSlot, type GameIntent, type RoomSink, type TimedIntent } from './game-driver.js';
 import { createGhostChaseDriver } from './ghost-chase-driver.js';
+import type { LagStats } from './lag-compensation.js';
 import { createSlimeVolleyDriver } from './slime-volley-driver.js';
 
 export type { RoomSink } from './game-driver.js';
@@ -102,7 +103,7 @@ export class Room {
   private readonly seats = new Map<string, Seat>();
   private readonly rematchVotes = new Set<string>();
   private readonly game: AnyRuntime;
-  private pending: GameIntent[] = [];
+  private pending: TimedIntent<GameIntent>[] = [];
   private loopSteps = 0;
   private pauseTicker: TimerHandle | null = null;
   private readonly loop: FixedStepLoop;
@@ -350,18 +351,28 @@ export class Room {
 
   // ---------- match ----------
 
-  /** Queue a validated intent. playerId always comes from the server's socket binding. Other games' intents are dropped. */
-  input(intent: GameIntent): void {
+  /**
+   * Queue a validated intent. playerId always comes from the server's socket binding. Other games' intents
+   * are dropped. `renderTick` (Ghost Chase): the tick the phone showed; the driver's lag compensation
+   * applies the intent there (at most CHASE_LIMITS.rewindMaxTicks back). null = the current tick.
+   */
+  input(intent: GameIntent, renderTick: number | null = null): void {
     const seat = this.seats.get(intent.playerId);
     if (!seat || !seat.connected || this.phase !== 'playing' || !this.game.running || this.game.paused) return;
     if (!this.game.driver.accepts(intent)) return;
     if (this.pending.length >= MAX_PENDING_INTENTS) return;
-    this.pending.push(intent);
+    this.pending.push({ intent, renderTick });
+  }
+
+  /** Lag compensation counters of this room (Ghost Chase), or null. */
+  get lagStats(): LagStats | null {
+    return this.game.lagStats;
   }
 
   /** One authoritative 60 Hz step. Public for tests; normally driven by the fixed-step loop. */
   tick(): void {
-    if (!this.game.running) return;
+    // Only a playing room steps (the loop is stopped at results; a stray call must not send anything).
+    if (!this.game.running || this.phase !== 'playing') return;
     const intents = this.pending;
     this.pending = [];
     let over: boolean;
@@ -376,7 +387,8 @@ export class Room {
       this.endMatch();
       return;
     }
-    if (this.loopSteps % 2 === 0) this.game.sendSnap(null);
+    // A rewind rewrote the past: send the correction at once instead of waiting for the 30 Hz slot.
+    if (this.loopSteps % 2 === 0 || this.game.snapDue) this.game.sendSnap(null);
   }
 
   dispose(): void {

@@ -114,6 +114,12 @@ export const chaseSnapSchema = z.object({
    * reset to 0 when the room returns to the lobby. Includes the current run once it has ended.
    */
   best: nonNegative,
+  /**
+   * Lag compensation: present on the first broadcast snapshot after the server re-ran past ticks with a
+   * late input. Snapshots the client holds with tick >= correctedFrom are outdated and must be replaced
+   * (the client blends from what it shows now to this snapshot, so there is no pop).
+   */
+  correctedFrom: tick.optional(),
 });
 
 export const chaseEventsSchema = z.object({
@@ -153,7 +159,7 @@ export type _GhostMatchesSim = Assert<Mutual<z.output<typeof ghostSchema>, Ghost
 export type _ChasePhaseMatchesSim = Assert<Mutual<z.output<typeof chasePhaseSchema>, ChasePhase>>;
 export type _ChaseEventMatchesSim = Assert<Mutual<z.output<typeof chaseEventSchema>, ChaseEvent>>;
 export type _ChaseSnapMatchesSim = Assert<
-  Mutual<ChaseSnap, Pick<ChaseState, ChaseSnapFields> & { serverTime: number; best: number }>
+  Mutual<ChaseSnap, Pick<ChaseState, ChaseSnapFields> & { serverTime: number; best: number; correctedFrom?: number }>
 >;
 // Inputs carry only renderTick on the wire; kind comes from the event name, playerId from the socket binding.
 type JumpIntent = Extract<ChaseIntent, { kind: 'jump' }>;
@@ -161,8 +167,11 @@ type SlideIntent = Extract<ChaseIntent, { kind: 'slide' }>;
 export type _JumpMatchesSim = Assert<Mutual<Omit<InputJump, 'renderTick'>, Omit<JumpIntent, 'kind' | 'playerId'>>>;
 export type _SlideMatchesSim = Assert<Mutual<Omit<InputSlide, 'renderTick'>, Omit<SlideIntent, 'kind' | 'playerId'>>>;
 
-/** Wire form of a run: the snapshot fields, obstacles near the ghost only, plus server time and the room best. */
-export function toChaseSnap(s: ChaseState, serverTime: number, best: number): ChaseSnap {
+/**
+ * Wire form of a run: the snapshot fields, obstacles near the ghost only, plus server time and the room
+ * best, and `correctedFrom` when given (lag compensation rewrote ticks >= it).
+ */
+export function toChaseSnap(s: ChaseState, serverTime: number, best: number, correctedFrom: number | null = null): ChaseSnap {
   const from = s.ghost.x - CHASE_LIMITS.obstaclesBehindMm;
   const obstacles: Obstacle[] = [];
   for (const o of s.obstacles) {
@@ -185,5 +194,6 @@ export function toChaseSnap(s: ChaseState, serverTime: number, best: number): Ch
     graceSlot: s.graceSlot,
     crashedInto: s.crashedInto,
     best,
+    ...(correctedFrom === null ? {} : { correctedFrom }),
   };
 }

@@ -78,6 +78,7 @@ export class ChaseInterpolator {
   }
 
   pushSnapshot(snap: ChaseSnap, receivedAt: number): void {
+    if (snap.correctedFrom !== undefined) this.applyCorrection(snap.correctedFrom, receivedAt);
     const last = this.snaps.at(-1);
     // Tick went backwards: a new run (rematch) or a restarted server. Nothing of the old run may leak into it.
     if (last && snap.tick < last.snap.tick) this.dropRun();
@@ -86,6 +87,39 @@ export class ChaseInterpolator {
     if (tail && tail.snap.tick === snap.tick) this.snaps[this.snaps.length - 1] = entry;
     else this.snaps.push(entry);
     if (this.snaps.length > MAX_SNAPSHOTS) this.snaps.splice(0, this.snaps.length - MAX_SNAPSHOTS);
+  }
+
+  /**
+   * Lag compensation: the server re-ran ticks >= `from` with a late input, so buffered snapshots from
+   * `from` on are outdated. They are dropped. If the frame shown at the current render tick was built from
+   * one of them, that frame is kept as an anchor snapshot at the render tick: the next frames then blend
+   * from exactly what is on screen to the corrected snapshot (over the ~100 ms until the render tick
+   * reaches it), so the correction never pops.
+   */
+  private applyCorrection(from: number, receivedAt: number): void {
+    const stale = (e: Entry): boolean => e.snap.tick >= from;
+    if (!this.snaps.some(stale)) return;
+    const t = this.lastRenderTick;
+    let anchor: Entry | null = null;
+    if (t !== null) {
+      let prev: Entry | undefined;
+      let next: Entry | undefined;
+      for (const e of this.snaps) {
+        if (e.snap.tick <= t) prev = e;
+        else {
+          next = e;
+          break;
+        }
+      }
+      const shownFromStale = (prev !== undefined && stale(prev)) || (next !== undefined && stale(next));
+      const frame = shownFromStale ? this.frameAt(t) : null;
+      if (frame) {
+        const ref = prev ?? next!;
+        anchor = { snap: { ...frame, serverTime: ref.snap.serverTime }, receivedAt: Math.min(ref.receivedAt, receivedAt) };
+      }
+    }
+    this.snaps = this.snaps.filter((e) => !stale(e) && (anchor === null || e.snap.tick < (t ?? 0)));
+    if (anchor) this.snaps.push(anchor);
   }
 
   pushEvents(tick: number, events: readonly ChaseEvent[]): void {

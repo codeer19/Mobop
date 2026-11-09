@@ -121,6 +121,21 @@ The lobby, seat hold, reconnect, host migration, ready/placed/rematch voting, `F
   - Perfect bots acting at the earliest tick, at the latest tick and with random delays all survive 5 minutes on every layout tested.
 - **Room best.** Kept across rematches, reset when the room returns to the lobby.
 
+## Amendment: lag compensation (2026-11-07)
+- **Why.** Phones show the run about 100 ms (6 ticks) in the past.
+- **Inputs carry the tick.** `input:jump`/`input:slide` carry the fractional render tick the player saw.
+- **Target tick.** The server applies each input at `t = clamp(round(renderTick), now − 9, now)`. 9 ticks is the 150 ms cap from architecture.md, so a forged tick can rewind at most 150 ms.
+- **Limits.** Rewinds never go into the countdown or across a pause.
+- **Replay.** The server keeps the last 12 steps, inserts the intent at `t`, and re-runs `t…now−1` through the pure chase-sim `step()`. The sim decides whether that phone was in control at `t`.
+- **Nothing sent is contradicted.** A replay is accepted only if every event already sent comes out again at the same tick, and any crash it causes is not older than the newest snapshot sent. Otherwise the intent applies now.
+- **One crash per run.** The step that ends a run is held for 9 steps, so a late input can still undo the crash. After the hold, `crash`, `runEnd`, the final snapshot and results go out exactly once.
+- **Corrections.** After a rewind the next snapshot carries `correctedFrom`. The client drops outdated snapshots and blends from the frame on screen to the corrected one.
+- **Measured at RTT 100 ms:**
+  - mean rewind 8.6 ticks, max 9;
+  - a bot acting at the latest possible tick survived 30 s online;
+  - without compensation the same bot crashed after 2–3 s.
+- **Open point.** Above about 105 ms RTT, inputs get clamped. If real Wi-Fi is slower than that, raise the cap to 12 ticks (200 ms) after the phone test.
+
 ## Alternatives considered
 - **Reuse `input:flick`/`input:tap` and the `game:*` events with a union schema:** fewer event names, but every Slime Volley schema and its `Mutual` asserts would change. That is a risk to the working game, so it was rejected.
 - **Shared input (any phone can jump):** simpler, but it loses the relay that makes Ghost Chase about the phones. It could be a lobby option later.

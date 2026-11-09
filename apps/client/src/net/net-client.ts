@@ -349,9 +349,14 @@ class SocketNetClient implements NetClient {
     };
   }
 
+  /**
+   * The fractional chase tick of the frame the player saw: the last sample() (server tick base, since the
+   * interpolator's ticks are the snapshots' sim ticks). The server applies the intent at round(tick),
+   * at most 150 ms back (lag compensation). Before the first frame: the tick it would show now.
+   */
   private currentChaseRenderTick(): number {
     const t = this.chaseInterp.renderTick ?? this.chaseInterp.renderTickAt(this.now()) ?? 0;
-    return Math.min(INPUT_LIMITS.renderTickMax, Math.max(0, Math.floor(t)));
+    return Math.min(INPUT_LIMITS.renderTickMax, Math.max(0, t));
   }
 
   /** Drop both games' interpolation state and undelivered events (keeps the current layouts). */

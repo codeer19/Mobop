@@ -281,6 +281,14 @@ describe('Ghost Chase run', () => {
     chase.runEndAtTick = 30;
     const { room, ids } = playing(2);
     for (let i = 0; i < 30; i++) room.tick();
+    // Lag compensation holds the run end (crash/runEnd and broadcast snapshots) for 9 ticks = 150 ms.
+    expect(room.phase).toBe('playing');
+    sink.clear();
+    for (let i = 0; i < CHASE_LIMITS.rewindMaxTicks - 1; i++) room.tick();
+    expect(room.phase).toBe('playing');
+    expect(sink.of('chase:snap')).toHaveLength(0);
+    expect(sink.of('chase:events')).toHaveLength(0);
+    room.tick();
     expect(room.phase).toBe('results');
     expect(room.isLoopRunning).toBe(false);
     const final = sink.last('chase:snap', null)!;
@@ -303,7 +311,7 @@ describe('Ghost Chase run', () => {
     expect(room.chaseState?.tick).toBe(0);
     expect(chase.seeds).toHaveLength(2);
     expect(sink.last('chase:snap', null)).toMatchObject({ tick: 0, best: 30 });
-    for (let i = 0; i < 10; i++) room.tick();
+    for (let i = 0; i < 10 + CHASE_LIMITS.rewindMaxTicks; i++) room.tick();
     expect(room.phase).toBe('results');
     expect(sink.last('chase:snap', null)).toMatchObject({ distance: 10, best: 30 });
 
@@ -321,7 +329,7 @@ describe('Ghost Chase run', () => {
     expect(room.start(ids[0]!)).toBe(true);
     for (const id of ids) room.placed(id);
     expect(sink.last('chase:snap', null)).toMatchObject({ tick: 0, best: 0 });
-    for (let i = 0; i < 20; i++) room.tick();
+    for (let i = 0; i < 20 + CHASE_LIMITS.rewindMaxTicks; i++) room.tick();
     expect(sink.last('chase:snap', null)).toMatchObject({ distance: 20, best: 20 });
   });
 

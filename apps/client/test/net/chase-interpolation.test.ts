@@ -173,3 +173,58 @@ describe('ChaseInterpolator', () => {
     expect(it.latest()).toMatchObject({ phase: 'over', tick: 301 });
   });
 });
+
+describe('ChaseInterpolator lag-compensation corrections (snap.correctedFrom)', () => {
+  /** A jump the server inserted at tick 100 with a late input: the ghost rises 1.5 mm per tick from tick 101. */
+  const jumpY = (tick: number) => 132 - Math.max(0, tick - 100) * 1.5;
+
+  it('blends from what is shown to the corrected snapshot: no pop at the current render tick', () => {
+    const it = make();
+    // Stale history (no jump) already buffered up to tick 110; the phone shows tick 104.5.
+    for (let t = 96; t <= 110; t += 2) it.pushSnapshot(snap(t), 0);
+    const before = it.sample(nowFor(104.5))!;
+    expect(before.ghost.y).toBe(132);
+    // The server rewound to tick 100: snapshots from 101 on are outdated.
+    it.pushSnapshot(snap(112, {}, { y: jumpY(112), onGround: false, state: 'jump' }), 0);
+    // Snapshot msg carries the mark.
+    const corrected = { ...snap(114, {}, { y: jumpY(114), onGround: false, state: 'jump' }), correctedFrom: 101 };
+    const it2 = make();
+    for (let t = 96; t <= 110; t += 2) it2.pushSnapshot(snap(t), 0);
+    expect(it2.sample(nowFor(104.5))!.ghost.y).toBe(132);
+    it2.pushSnapshot(corrected, 0);
+    // Same render tick: exactly the same picture.
+    expect(it2.frameAt(104.5)!.ghost).toEqual(before.ghost);
+    // Then a straight blend to the corrected snapshot, which is reached exactly.
+    const ys: number[] = [];
+    for (let t = 104.5; t <= 114; t += 0.5) ys.push(it2.frameAt(t)!.ghost.y);
+    for (let i = 1; i < ys.length; i++) expect(ys[i - 1]! - ys[i]!).toBeCloseTo((132 - jumpY(114)) / 19, 6);
+    expect(it2.frameAt(114)!.ghost.y).toBe(jumpY(114));
+    // The outdated snapshots are gone; x stays continuous (the ghost's x never depends on a jump).
+    expect(it2.frameAt(108)!.ghost.x).toBeCloseTo(108, 6);
+    // Discrete fields switch when the render tick reaches the corrected snapshot.
+    expect(it2.frameAt(113)!.ghost.onGround).toBe(true);
+    expect(it2.frameAt(114)!.ghost.onGround).toBe(false);
+    // `it` without the mark keeps its stale snapshots (the server always marks a rewrite).
+    expect(it.frameAt(110)!.ghost.y).toBe(132);
+  });
+
+  it('keeps valid snapshots ahead of the render tick when the rewrite starts later', () => {
+    const it = make();
+    for (let t = 96; t <= 110; t += 2) it.pushSnapshot(snap(t), 0);
+    it.sample(nowFor(100));
+    it.pushSnapshot({ ...snap(112, {}, { y: 120 }), correctedFrom: 105 }, 0);
+    // 102 and 104 are still valid (< 105) and the frame shown uses them: no anchor needed.
+    expect(it.frameAt(103)!.ghost.y).toBe(132);
+    // 106..110 are dropped: 104 → 112 directly.
+    expect(it.frameAt(105)!.ghost.y).toBeCloseTo(132 - 12 / 8, 6);
+    expect(it.size).toBe(4); // 100 (shown), 102, 104, 112; 96 and 98 were pruned by sample()
+  });
+
+  it('a correction older than every buffered snapshot or before any sample just drops outdated ones', () => {
+    const it = make();
+    for (let t = 96; t <= 104; t += 2) it.pushSnapshot(snap(t), 0);
+    it.pushSnapshot({ ...snap(106, {}, { y: 120 }), correctedFrom: 99 }, 0);
+    expect(it.size).toBe(3); // 96, 98, 106
+    expect(it.frameAt(102)!.ghost.y).toBeCloseTo(132 - (12 * 4) / 8, 6);
+  });
+});

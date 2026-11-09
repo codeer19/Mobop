@@ -22,6 +22,12 @@ export const CHASE_LIMITS = {
   maxObstacles: 64,
   /** At most this many events per chase:events message. */
   maxEvents: 64,
+  /**
+   * Lag compensation (architecture.md: 150 ms cap): the server applies input:jump / input:slide at the
+   * render tick the phone showed, at most this many ticks in the past. A run end is held this many
+   * ticks before crash/runEnd and results go out, so a late input in the window can still undo it.
+   */
+  rewindMaxTicks: 9,
 } as const;
 
 export const NAME_MIN_LENGTH = 1;

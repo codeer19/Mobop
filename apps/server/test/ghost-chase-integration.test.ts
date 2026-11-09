@@ -116,11 +116,12 @@ describe('Ghost Chase over sockets', () => {
 
   it('forwards jump/slide with the bound player id (a forged one is ignored)', async () => {
     const t0 = performance.now();
-    (B.socket as unknown as Raw).emit('input:jump', { renderTick: 5, playerId: ids.A });
+    // renderTick far ahead = "now" (no rewind; the fake records every replayed intent, see lag-compensation tests).
+    (B.socket as unknown as Raw).emit('input:jump', { renderTick: 1e9, playerId: ids.A });
     const ev = await B.waitFor('chase:events', (e) => e.events.some((x) => x.type === 'jump'), 2000);
     console.log(`[measure] input:jump → chase:events RTT ${(performance.now() - t0).toFixed(2)} ms`);
     expect(chaseEventsSchema.parse(ev)).toEqual(ev);
-    A.socket.emit('input:slide', { renderTick: 6 });
+    A.socket.emit('input:slide', { renderTick: 1e9 });
     await A.waitFor('chase:events', (e) => e.events.some((x) => x.type === 'slide'), 2000);
     expect(chase.intents).toEqual([
       { kind: 'jump', playerId: ids.B },
@@ -137,7 +138,8 @@ describe('Ghost Chase over sockets', () => {
   it('rate-limits jump/slide floods per socket (shared input bucket)', async () => {
     const mine = () => chase.intents.filter((i) => i.playerId === ids.B).length;
     const before = mine();
-    for (let i = 0; i < 100; i++) B.socket.emit(i % 2 ? 'input:slide' : 'input:jump', { renderTick: 1 });
+    // A renderTick far ahead is clamped to "now": no rewind, so the fake records each intent once.
+    for (let i = 0; i < 100; i++) B.socket.emit(i % 2 ? 'input:slide' : 'input:jump', { renderTick: 1e9 });
     await sleep(300);
     const accepted = mine() - before;
     expect(accepted).toBeGreaterThan(0);

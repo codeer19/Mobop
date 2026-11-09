@@ -13,6 +13,9 @@ import type {
 } from '@mobop/protocol';
 import type { Intent, Team } from '@mobop/sim';
 import type { ChaseIntent } from '@mobop/chase-sim';
+import { LagCompensator, type LagCompSpec, type LagStats, type TimedIntent } from './lag-compensation.js';
+
+export type { TimedIntent } from './lag-compensation.js';
 
 /** Where a room's outgoing messages go. `to === null` means every player in the room. */
 export interface RoomSink {
@@ -48,6 +51,8 @@ export interface SnapContext {
   serverTime: number;
   /** Best finished score in this room this session (Ghost Chase distance, mm). */
   best: number;
+  /** Lag compensation: first tick rewritten since the last broadcast snapshot, or null. */
+  correctedFrom: number | null;
 }
 
 export interface DriverStep<S, E> {
@@ -83,6 +88,8 @@ export interface GameDriver<G extends GameId, L, S, I extends GameIntent, E, Sna
   sendLayout(sink: RoomSink, to: string | null, layout: L): void;
   sendSnap(sink: RoomSink, to: string | null, snap: Snap): void;
   sendEvents(sink: RoomSink, tick: number, events: readonly E[]): void;
+  /** Server-side lag compensation (Ghost Chase). Absent: every intent applies on the current tick. */
+  readonly lagComp?: LagCompSpec<S, E>;
 }
 
 /**
@@ -95,11 +102,26 @@ export class GameRuntime<G extends GameId, L, S, I extends GameIntent, E, Snap> 
   /** Best finished score of this room's current session of matches: kept across rematches, reset when the room returns to the lobby. */
   best = 0;
 
+  /** Lag compensation history, when the driver asks for it (Ghost Chase). */
+  private readonly lag: LagCompensator<S, I, E> | null;
+
   constructor(
     readonly driver: GameDriver<G, L, S, I, E, Snap>,
     private readonly sink: RoomSink,
     private readonly serverTime: () => number,
-  ) {}
+  ) {
+    this.lag = driver.lagComp ? new LagCompensator(driver.lagComp, (s, i) => driver.step(s, i)) : null;
+  }
+
+  /** A snapshot should go out on this step regardless of the 30 Hz cadence (a rewind rewrote the past). */
+  get snapDue(): boolean {
+    return this.lag !== null && this.lag.correctedFrom !== null && !this.lag.holdingEnd;
+  }
+
+  /** Lag compensation counters (null without lag compensation). */
+  get lagStats(): LagStats | null {
+    return this.lag?.stats ?? null;
+  }
 
   get gameId(): G {
     return this.driver.gameId;
@@ -130,6 +152,7 @@ export class GameRuntime<G extends GameId, L, S, I extends GameIntent, E, Snap> 
   create(seed: number): boolean {
     if (this.layout === null) return false;
     this.state = this.driver.create(this.layout, seed);
+    this.lag?.reset(this.state);
     return true;
   }
 
@@ -141,29 +164,60 @@ export class GameRuntime<G extends GameId, L, S, I extends GameIntent, E, Snap> 
   }
 
   setPaused(paused: boolean): void {
-    if (this.state !== null) this.state = this.driver.setPaused(this.state, paused);
+    if (this.state === null) return;
+    const was = this.driver.isPaused(this.state);
+    this.state = this.driver.setPaused(this.state, paused);
+    // No rewind may cross a pause.
+    if (was !== paused) this.lag?.dropHistory();
   }
 
   /** One sim step; broadcasts its events. Returns true when the match/run ended on this step. */
-  step(intents: readonly GameIntent[]): boolean {
+  step(inputs: readonly TimedIntent<GameIntent>[]): boolean {
     if (this.state === null) return false;
-    const mine = intents.filter((i): i is I => this.driver.accepts(i));
-    const r = this.driver.step(this.state, mine);
-    this.state = r.state;
-    if (r.events.length > 0) this.driver.sendEvents(this.sink, this.driver.tickOf(r.state), r.events);
-    if (r.over) {
-      const score = this.driver.finalScore(r.state);
+    const mine: TimedIntent<I>[] = [];
+    for (const t of inputs) if (this.driver.accepts(t.intent)) mine.push({ intent: t.intent, renderTick: t.renderTick });
+    let over: boolean;
+    if (this.lag) {
+      const r = this.lag.step(this.state, mine, this.driver.isPaused(this.state));
+      this.state = r.state;
+      for (const b of r.send) this.driver.sendEvents(this.sink, b.tick, b.events);
+      over = r.over;
+    } else {
+      const r = this.driver.step(this.state, mine.map((t) => t.intent));
+      this.state = r.state;
+      if (r.events.length > 0) this.driver.sendEvents(this.sink, this.driver.tickOf(r.state), r.events);
+      over = r.over;
+    }
+    if (over) {
+      const score = this.driver.finalScore(this.state);
       if (score !== null) this.best = Math.max(this.best, score);
     }
-    return r.over;
+    return over;
   }
 
   sendLayout(to: string | null): void {
     if (this.layout !== null) this.driver.sendLayout(this.sink, to, this.layout);
   }
 
+  /**
+   * Snapshot to one player or (to === null) everyone. While a run end is held (lag compensation), nothing
+   * is broadcast, and a player catching up gets the last state before the end.
+   */
   sendSnap(to: string | null): void {
     if (this.state === null) return;
-    this.driver.sendSnap(this.sink, to, this.driver.snapshot(this.state, { serverTime: this.serverTime(), best: this.best }));
+    let state = this.state;
+    let correctedFrom: number | null = null;
+    if (this.lag) {
+      if (this.lag.holdingEnd) {
+        const pre = this.lag.preEndState();
+        if (to === null || pre === null) return;
+        state = pre;
+      } else if (to === null) {
+        correctedFrom = this.lag.correctedFrom;
+      }
+    }
+    const snap = this.driver.snapshot(state, { serverTime: this.serverTime(), best: this.best, correctedFrom });
+    this.driver.sendSnap(this.sink, to, snap);
+    this.lag?.snapshotSent(this.driver.tickOf(state), to === null);
   }
 }

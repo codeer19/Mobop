@@ -310,14 +310,15 @@ export async function startGameServer(opts: GameServerOptions = {}): Promise<Gam
       const b = bindings.get(socket);
       if (b) b.room.input({ kind: 'tap', playerId: b.playerId, ...data });
     });
-    // Ghost Chase: renderTick is validated but not used; relay control and lag grace live in the sim.
-    on('input:jump', inputBucket, () => {
+    // Ghost Chase: lag compensation applies the intent at renderTick (clamped to <= 150 ms back);
+    // relay control at that tick is decided by the sim. playerId comes from the binding only.
+    on('input:jump', inputBucket, (data) => {
       const b = bindings.get(socket);
-      if (b) b.room.input({ kind: 'jump', playerId: b.playerId });
+      if (b) b.room.input({ kind: 'jump', playerId: b.playerId }, data.renderTick);
     });
-    on('input:slide', inputBucket, () => {
+    on('input:slide', inputBucket, (data) => {
       const b = bindings.get(socket);
-      if (b) b.room.input({ kind: 'slide', playerId: b.playerId });
+      if (b) b.room.input({ kind: 'slide', playerId: b.playerId }, data.renderTick);
     });
 
     on<'clock:ping', ClockPingAck>('clock:ping', controlBucket, (data, ack) => {
