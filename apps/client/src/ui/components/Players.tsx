@@ -45,7 +45,10 @@ export function TeamChip({ team }: { team: Team }) {
 export interface PlayerRowProps {
   name: string;
   avatar: AvatarId;
-  team: Team;
+  /** null = a game without teams (Ghost Chase): no team stripe or chip; `phone` shows the phone number instead. */
+  team: Team | null;
+  /** 1-based phone position, shown instead of the team chip when `team` is null. */
+  phone?: number;
   ready: boolean;
   host: boolean;
   you: boolean;
@@ -55,11 +58,11 @@ export interface PlayerRowProps {
 }
 
 /** Lobby player row (68 px): team stripe, avatar, name, YOU tag, host crown, team chip, ready state. */
-export function PlayerRow({ name, avatar, team, ready, host, you, connected = true, onReadyClick, disabled }: PlayerRowProps) {
+export function PlayerRow({ name, avatar, team, phone, ready, host, you, connected = true, onReadyClick, disabled }: PlayerRowProps) {
   const state = !connected ? 'Away' : ready ? 'Ready' : 'Waiting';
   return (
     <div className={`player-row${you ? ' player-row--you' : ''}`} data-testid="player-row">
-      <span className={`player-row__stripe player-row__stripe--${teamKey(team)}`} />
+      {team !== null ? <span className={`player-row__stripe player-row__stripe--${teamKey(team)}`} /> : null}
       <span className="player-row__avatar">
         <Avatar avatar={avatar} team={team} size={48} />
       </span>
@@ -69,7 +72,7 @@ export function PlayerRow({ name, avatar, team, ready, host, you, connected = tr
         {host ? <Icon name="crown" size={18} color="sunny-500" className="player-row__crown" /> : null}
       </span>
       <span className="player-row__chip">
-        <TeamChip team={team} />
+        {team !== null ? <TeamChip team={team} /> : phone !== undefined ? <span className="phone-chip">{`PHONE ${phone}`}</span> : null}
       </span>
       <span className={`player-row__state${ready ? '' : ' player-row__state--dim'}`}>{state}</span>
       {onReadyClick ? (

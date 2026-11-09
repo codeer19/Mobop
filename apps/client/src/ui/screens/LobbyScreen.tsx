@@ -2,12 +2,13 @@ import type { RoomState } from '@mobop/protocol';
 import { ASSETS } from '../../assets/manifest.js';
 import { Button, IconButton } from '../components/Button.js';
 import { CodeTiles, QrCard } from '../components/Code.js';
-import { CourtRow } from '../components/CourtRow.js';
+import { CourtRow, TrackRow } from '../components/CourtRow.js';
 import { Box, Title, UiText } from '../components/Layout.js';
 import { EmptySeat, PlayerRow } from '../components/Players.js';
 import { Panel } from '../components/Surfaces.js';
 import { Stage } from '../components/Stage.js';
 import { joinLinkFor } from '../../net/index.js';
+import { phoneOrder } from '../chase-hud-logic.js';
 import { MAX_SEATS, courtDiagram, lobbyHint, matchFormat, playersInSlotOrder, readyCount, startBlock } from '../lobby-logic.js';
 import { SCREEN } from '../tokens.js';
 
@@ -26,13 +27,19 @@ export interface LobbyScreenProps {
   onShare: () => void;
   onReady: (ready: boolean) => void;
   onStart: () => void;
+  /**
+   * 'teams' (Slime Volley, default): automatic teams as a court row with the net, team chips.
+   * 'track' (Ghost Chase): phones 1..N in join order along one looping track, no team colours.
+   */
+  layout?: 'teams' | 'track';
 }
 
 /**
  * Lobby (approved screen 03, v2 change): room code + QR, the automatic teams as a phone-row diagram
  * with the match format, player list with empty seats, START GAME (host). Teams are not switchable.
  */
-export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onStart }: LobbyScreenProps) {
+export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onStart, layout = 'teams' }: LobbyScreenProps) {
+  const track = layout === 'track';
   const x = 20;
   const w = W - 40;
   const players = playersInSlotOrder(room);
@@ -66,7 +73,7 @@ export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onS
   return (
     <Stage background={ASSETS.ui.lobbyBackground.url} backdrop="var(--grape-500)" testId="screen-lobby">
       <Box x={48 - 26} y={82 - 26}>
-        <IconButton icon="back" size={52} ariaLabel="Leave room" onClick={onLeave} />
+        <IconButton icon="back" size={52} ariaLabel="Leave room" onClick={onLeave} testId="btn-leave" />
       </Box>
       <Title x={W / 2} y={96} size={34}>
         ROOM
@@ -83,10 +90,10 @@ export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onS
           <CodeTiles code={room.code} width={40} height={54} gap={6} />
         </Box>
         <UiText x={22 - 3} y={262 - 128 - 3} size={14} weight={900} color="grape-500" ls={1.5} testId="lobby-format">
-          {format ? `TEAMS · ${format}` : 'TEAMS'}
+          {track ? `TRACK · ${players.length} ${players.length === 1 ? 'PHONE' : 'PHONES'}` : format ? `TEAMS · ${format}` : 'TEAMS'}
         </UiText>
         <Box x={22 - 3} y={272 - 128 - 3}>
-          <CourtRow diagram={courtDiagram(room, meId)} />
+          {track ? <TrackRow phones={phoneOrder(room.players, meId)} /> : <CourtRow diagram={courtDiagram(room, meId)} />}
         </Box>
         <UiText x={22 - 3} y={338 - 128 - 3} size={15} opacity={0.75}>
           Scan the code, or type it in Join Room.
@@ -108,7 +115,8 @@ export function LobbyScreen({ room, meId, online, onLeave, onShare, onReady, onS
             <PlayerRow
               name={p.name}
               avatar={p.avatar}
-              team={p.team}
+              team={track ? null : p.team}
+              {...(track ? { phone: i + 1 } : {})}
               ready={p.ready}
               host={p.id === room.hostId}
               you={p.id === meId}

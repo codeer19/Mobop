@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ASSETS } from '../../assets/manifest.js';
 import { Button, IconButton } from '../components/Button.js';
 import { Box, Title, UiText } from '../components/Layout.js';
 import { Sheet } from '../components/Sheet.js';
 import { useStageLayout } from '../components/Stage.js';
 import { CARD_SHORT_MM, PX_PER_MM_RANGE } from '../device-metrics.js';
-import { SCREEN } from '../tokens.js';
+import { SAFE_AREA, SCREEN } from '../tokens.js';
 import { NAME_MAX } from '../use-room.js';
+
+const SAFE_BOTTOM = SAFE_AREA.bottom;
 
 const W = SCREEN.width;
 
@@ -203,24 +204,42 @@ export function SettingsSheet({ name, pxPerMm, detectedPxPerMm, manualPxPerMm, s
   );
 }
 
-/** One-screen tutorial (product pillar: understood in five seconds). */
-export function HowToSheet({ onDismiss }: { onDismiss: () => void }) {
-  const top = 330;
-  const lines = ['Swipe to push your slime. Swipe up to jump.', 'Swipe into the ball to hit it that way.', 'In the air, swipe to steer or dive. Keep', 'the ball off your floor, land it on theirs!'];
+export interface HowToSection {
+  name: string;
+  lines: readonly string[];
+}
+
+/** One-screen tutorial (product pillar: understood in five seconds): one short section per game. */
+export function HowToSheet({ sections, onDismiss }: { sections: readonly HowToSection[]; onDismiss: () => void }) {
+  const LINE = 22;
+  const HEAD = 30;
+  const GAP = 16;
+  let y = 104;
+  const rows = sections.map((s) => {
+    const head = y;
+    y += HEAD + s.lines.length * LINE + GAP;
+    return { s, head };
+  });
+  const buttonY = y + 4;
+  const top = Math.max(120, SCREEN.height - SAFE_BOTTOM - (buttonY + 64 + 6 + 4 + 16));
   return (
     <Sheet top={top} onDismiss={onDismiss} testId="sheet-howto">
       <Title x={28} y={64} size={30} anchor="start" fill="grape-500" outline={0} drop={0}>
         How to play
       </Title>
-      <Box x={W / 2 - 60} y={84} w={120}>
-        <img className="art" src={ASSETS.sprites.flickHint.url} alt="" />
-      </Box>
-      {lines.map((l, i) => (
-        <UiText key={l} x={W / 2} y={236 + i * 24} size={16} weight={900} anchor="middle">
-          {l}
-        </UiText>
+      {rows.map(({ s, head }) => (
+        <div key={s.name}>
+          <UiText x={28} y={head} size={15} weight={900} color="grape-500" ls={1.5}>
+            {s.name.toUpperCase()}
+          </UiText>
+          {s.lines.map((l, i) => (
+            <UiText key={l} x={28} y={head + HEAD - 4 + i * LINE} size={16} weight={900}>
+              {l}
+            </UiText>
+          ))}
+        </div>
       ))}
-      <Box x={28} y={340} w={W - 56}>
+      <Box x={28} y={buttonY} w={W - 56}>
         <Button icon="check" onClick={onDismiss}>
           GOT IT
         </Button>

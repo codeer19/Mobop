@@ -1,0 +1,341 @@
+/* Arcade home, game cards and Ghost Chase screens. Colours come only from token custom properties. */
+
+/* ---------- home ---------- */
+.home-scroll {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 390px;
+  height: 844px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lilac-300) transparent;
+  transition: clip-path 120ms ease-out;
+}
+.home-scroll__content {
+  position: relative;
+  width: 390px;
+}
+/* Bottom bar of the arcade-home mock: the list fades out into solid grape-500 from y 748. */
+.home-bottom-band {
+  position: absolute;
+  left: -200px;
+  right: -200px;
+  top: 724px;
+  height: 500px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--grape-500) 30%, transparent) 0 8px,
+    color-mix(in srgb, var(--grape-500) 55%, transparent) 8px 16px,
+    color-mix(in srgb, var(--grape-500) 80%, transparent) 16px 24px,
+    var(--grape-500) 24px
+  );
+  pointer-events: none;
+}
+.room-chip {
+  position: absolute;
+  left: 50%;
+  top: 154px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  padding: 0 16px 0 10px;
+  border-radius: 14px;
+  border: 2.5px solid var(--grape-300);
+  background: var(--grape-700);
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  line-height: 1;
+  color: var(--lilac-100);
+  white-space: nowrap;
+}
+.room-chip__dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--lime-500);
+}
+.room-chip__dot--wait {
+  background: var(--sunny-500);
+}
+
+/* ---------- game cards ---------- */
+.game-card {
+  position: absolute;
+}
+.game-card__art {
+  border-radius: 20px;
+  overflow: hidden;
+}
+.game-card__chip {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: var(--line) solid var(--ink);
+  background: var(--grape-500);
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  line-height: 1;
+  color: var(--cream-50);
+}
+.game-card__title {
+  position: absolute;
+  line-height: 1;
+}
+.game-card__desc {
+  position: absolute;
+  width: 214px;
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--grape-900);
+  white-space: normal;
+}
+.game-card--soon {
+  border-radius: 26px;
+  border: 3px dashed var(--grape-300);
+  background: color-mix(in srgb, var(--grape-700) 50%, transparent);
+}
+.game-card__placeholder {
+  position: absolute;
+  left: 11px;
+  top: 11px;
+  width: 326px;
+  height: 128px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--grape-700) 70%, transparent);
+}
+.game-card__dot {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--grape-500) 45%, transparent);
+}
+.game-card__q {
+  position: absolute;
+  left: 133px;
+  top: 34px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: var(--line) solid var(--ink);
+  background: var(--grape-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 4px;
+}
+.game-card__desc--soon {
+  color: var(--lilac-300);
+}
+.game-card__soon {
+  position: absolute;
+  right: 14px;
+  top: 150px;
+  height: 26px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 13px;
+  border: 2.5px dashed var(--lilac-300);
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  line-height: 1;
+  color: var(--lilac-300);
+}
+
+/* ---------- lobby (Ghost Chase) ---------- */
+.phone-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  background: var(--grape-500);
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--cream-50);
+}
+.court-row__phone--track {
+  --base: var(--grape-500);
+  --shade: var(--grape-700);
+}
+.track-row {
+  align-items: center;
+}
+.track-row__dots {
+  width: 10px;
+  height: 4px;
+  margin-top: -4px;
+  background-image: radial-gradient(circle, var(--sunny-300) 1.5px, transparent 2px);
+  background-size: 5px 4px;
+  background-repeat: repeat-x;
+}
+.track-row__loop {
+  position: relative;
+  width: 18px;
+  height: 22px;
+  margin: -6px 0 0 2px;
+  border: 3.5px solid var(--sunny-300);
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+}
+
+/* ---------- arrange (Ghost Chase) ---------- */
+.chase-arrange__glow {
+  position: absolute;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sunny-300) 22%, transparent);
+  box-shadow: 0 0 0 22px color-mix(in srgb, var(--sunny-300) 10%, transparent);
+}
+.chase-arrange__loop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 390px;
+  height: 844px;
+  overflow: visible;
+  pointer-events: none;
+}
+.chase-arrange__track {
+  position: absolute;
+  height: 6px;
+  background-image: radial-gradient(circle, var(--cream-50) 2.5px, transparent 3px);
+  background-size: 12px 6px;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+.chase-phone {
+  border-radius: 16px;
+  border: var(--line) solid var(--ink);
+  background: var(--grape-700);
+  overflow: hidden;
+  box-shadow: 0 5px 0 0 var(--ink);
+}
+.chase-phone--you {
+  border: 5px solid var(--sunny-300);
+  background: var(--lilac-100);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 6px 0 3px var(--ink);
+}
+.chase-phone__floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  background: var(--grape-900);
+  border-top: var(--line) solid var(--ink);
+}
+.chase-phone--you .chase-phone__floor {
+  background: var(--grape-500);
+}
+.chase-phone__n {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  display: flex;
+  justify-content: center;
+  line-height: 1;
+}
+.ghost-frame {
+  display: block;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* ---------- gameplay (Ghost Chase) ---------- */
+.game-screen--chase,
+.game-canvas--chase {
+  background: var(--grape-700);
+}
+.chase-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.chase-pill__digits {
+  position: absolute;
+  left: 52px;
+  top: 13px;
+  line-height: 1;
+}
+.chase-pill__unit {
+  position: absolute;
+  left: 136px;
+  top: 24px;
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--grape-500);
+}
+
+/* ---------- game over (Ghost Chase) ---------- */
+.chase-over__big {
+  position: absolute;
+  left: 21px;
+  top: 52px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1;
+}
+.chase-over__unit {
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 17px;
+  color: var(--grape-500);
+}
+.chase-over__unit--small {
+  font-size: 15px;
+}
+.chase-over__rule {
+  position: absolute;
+  left: 205px;
+  top: 22px;
+  width: 3px;
+  height: 92px;
+  border-radius: 1.5px;
+  background: var(--cream-300);
+}
+.chase-over__best {
+  position: absolute;
+  left: 230px;
+  top: 70px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1;
+}

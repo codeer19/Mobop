@@ -150,7 +150,7 @@ export function GameScreen({ source, myName, players, paused, roomCode, onResult
 
 const PAUSE_TICK_MS = 250;
 
-function PauseOverlay({ paused, nameOf, scale, roomCode }: { paused: GamePaused; nameOf: (id: string) => string; scale: number; roomCode?: string }) {
+export function PauseOverlay({ paused, nameOf, scale, roomCode }: { paused: GamePaused; nameOf: (id: string) => string; scale: number; roomCode?: string }) {
   // A new deadline for every game:paused that changes who we wait for or the seconds left (QA-8).
   const key = `${paused.secondsLeft}|${paused.waitingFor.join(',')}`;
   const [deadline, setDeadline] = useState(() => ({ key, at: pauseDeadline(paused.secondsLeft, performance.now()) }));

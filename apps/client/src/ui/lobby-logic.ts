@@ -5,13 +5,18 @@ export const MAX_SEATS = 4;
 
 export type StartBlock = 'not_enough_players' | 'player_disconnected' | 'not_all_ready' | 'team_empty' | 'missing_device' | null;
 
+/** Whether the room's game has teams (Slime Volley); Ghost Chase phones all play together. */
+export function hasTeams(room: Pick<RoomState, 'gameId'> | { gameId?: string }): boolean {
+  return room.gameId !== 'ghost-chase';
+}
+
 /** Mirrors the server's game:start checks so the button state matches what the server accepts. */
 export function startBlock(room: RoomState): StartBlock {
   const ps = room.players;
   if (ps.length < 2) return 'not_enough_players';
   if (ps.some((p) => !p.connected)) return 'player_disconnected';
   if (ps.some((p) => !p.ready)) return 'not_all_ready';
-  if (!ps.some((p) => p.team === 0) || !ps.some((p) => p.team === 1)) return 'team_empty';
+  if (hasTeams(room) && (!ps.some((p) => p.team === 0) || !ps.some((p) => p.team === 1))) return 'team_empty';
   if (ps.some((p) => !p.device)) return 'missing_device';
   return null;
 }

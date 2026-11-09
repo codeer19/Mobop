@@ -21,3 +21,23 @@ export function CourtRow({ diagram }: { diagram: CourtDiagram }) {
     </div>
   );
 }
+
+/**
+ * Ghost Chase lobby row: the phones 1..N in join order (left to right on the table), joined by the run
+ * direction, with a loop mark after the last phone (the track runs back to phone 1). No team colours.
+ */
+export function TrackRow({ phones }: { phones: readonly { id: string; n: number; you: boolean }[] }) {
+  return (
+    <div className="court-row track-row" data-testid="track-row">
+      {phones.map((p, i) => (
+        <Fragment key={p.id}>
+          {i > 0 ? <span className="track-row__dots" /> : null}
+          <span className={`court-row__phone court-row__phone--track${p.you ? ' court-row__phone--you' : ''}`} data-testid={p.you ? 'track-row-you' : 'track-row-phone'}>
+            {p.you ? 'YOU' : String(p.n)}
+          </span>
+        </Fragment>
+      ))}
+      {phones.length > 1 ? <span className="track-row__loop" aria-label="loops back to phone 1" /> : null}
+    </div>
+  );
+}

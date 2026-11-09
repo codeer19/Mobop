@@ -1,4 +1,4 @@
-﻿// Visual self-check for the v2 client (slimes + volleyball). Builds the client, starts the game server
+// Visual self-check for the v2 client (slimes + volleyball). Builds the client, starts the game server
 // and `vite preview` on free ports, and saves screenshots (390 x 844 @2x, touch) to docs/qa/client-v2/:
 //   practice: serve, a slime dash (real CDP touch swipe), a hit with trail, the POINT banner, results;
 //   online: the lobby with the 1V2 diagram (3 clients) and the 2V2 diagram (4 clients), then a 2V2 rally.
@@ -16,11 +16,17 @@ import { chromium } from 'playwright-core';
 //   node apps/client/scripts/shoot.mjs --v2.1
 //   practice: idle slime, mid-air after a real upward touch swipe, after a horizontal glide, a tap that
 //   does nothing; online 2V2: a coral slime standing on its teammate's phone (+ the edge marker on its own).
+//
+// Arcade + Ghost Chase into docs/qa/client-chase/ (debug-hook build; an in-page autopilot keeps the ghost alive):
+//   node apps/client/scripts/shoot.mjs --chase
+//   home (+ scrolled, 360 x 800), play sheet, 4-phone lobby / arrange / countdown / run (1x), 2-phone (1x)
+//   mid-jump, mid-slide, overhead obstacle, edge seam, game over (+ a vote), solo practice jump and game over.
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
 const client = path.join(root, 'apps/client');
 const V21 = process.argv.includes('--v2.1');
-const out = path.join(root, V21 ? 'docs/qa/client-v2.1' : 'docs/qa/client-v2');
+const CHASE = process.argv.includes('--chase');
+const out = path.join(root, CHASE ? 'docs/qa/client-chase' : V21 ? 'docs/qa/client-v2.1' : 'docs/qa/client-v2');
 mkdirSync(out, { recursive: true });
 
 const children = [];
@@ -395,6 +401,258 @@ async function onlineV21(browser, serverPort) {
   return where;
 }
 
+// ---------------------------------------------------------------- Ghost Chase + arcade (--chase)
+//   node apps/client/scripts/shoot.mjs --chase   -> docs/qa/client-chase/
+
+async function newPhone(browser, serverPort, name, path = '/', ctxOpts = {}) {
+  const ctx = await browser.newContext({ ...phone, ...ctxOpts });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => console.error(`[${name}]`, e.message));
+  const sep = path.includes('?') ? '&' : '?';
+  await page.goto(`${globalThis.BASE}${path}${sep}server=${encodeURIComponent(`http://127.0.0.1:${serverPort}`)}`);
+  return { ctx, page };
+}
+
+async function chaseRoom(browser, serverPort, names, ctxOpts = {}) {
+  const host = await newPhone(browser, serverPort, names[0], '/', ctxOpts);
+  await host.page.getByTestId('btn-play-ghost-chase').click();
+  await host.page.getByTestId('btn-create').click();
+  await host.page.getByTestId('name-input').fill(names[0]);
+  await host.page.getByTestId('btn-name-ok').click();
+  await host.page.getByTestId('screen-lobby').waitFor();
+  const code = (await host.page.getByTestId('code-tiles').innerText()).replace(/\s+/g, '');
+  const others = [];
+  for (const n of names.slice(1)) {
+    const p = await newPhone(browser, serverPort, n, `/?join=${code}`, ctxOpts);
+    await p.page.getByTestId('btn-join').click();
+    await p.page.getByTestId('name-input').fill(n);
+    await p.page.getByTestId('btn-name-ok').click();
+    await p.page.getByTestId('screen-lobby').waitFor();
+    others.push(p);
+  }
+  return { code, phones: [host, ...others] };
+}
+
+/** In-page autopilot: the phone in control jumps / slides for the obstacle ahead. Stop with clearInterval(window.__autopilot). */
+function autopilotInPage() {
+  const tick = () => {
+    const h = window.__mobopChase;
+    const f = h?.frame();
+    const t = h?.track();
+    // every phone sends (the server only counts the phone in control; the drawn frame is ~100 ms behind it)
+    if (!f || !t || f.phase !== 'run') return;
+    const g = f.ghost;
+    const ahead = f.obstacles.find((o) => o.x > g.x - 2 && o.x - g.x < 45);
+    if (!ahead || !g.onGround || g.state === 'crash') return;
+    // one action per obstacle (a tap during a slide jumps, so a slide may still be cut short for a ground one)
+    if (window.__lastFor === ahead.id && performance.now() - window.__lastAt < 350) return;
+    const ground = ['tombstone', 'crate', 'pumpkin', 'tree', 'mushroom'].includes(ahead.kind);
+    // online the drawn frame is ~100 ms behind the server (plus latency): act that much earlier
+    const d = ahead.x - g.x - (h.track().rects.length > 1 ? f.speed * 0.13 : 0);
+    if (ground && d < 15 + f.speed * 0.12) {
+      window.__lastFor = ahead.id;
+      window.__lastAt = performance.now();
+      h.jump();
+      window.__apSent = (window.__apSent ?? 0) + 1;
+    }
+    if (!ground && d < 19 + f.speed * 0.12 && g.state !== 'slide') {
+      window.__lastFor = ahead.id;
+      window.__lastAt = performance.now();
+      h.slide();
+    }
+  };
+  // on every animation frame (the scene draws on the same cadence) and on a timer as a fallback
+  const raf = () => {
+    tick();
+    window.__autopilotRaf = requestAnimationFrame(raf);
+  };
+  raf();
+  window.__autopilot = setInterval(tick, 16);
+}
+
+async function chaseShots(browser, serverPort) {
+  const report = {};
+  // home + both play sheets
+  const solo = await newPhone(browser, serverPort, 'solo');
+  await solo.page.getByTestId('screen-home').waitFor();
+  await shot(solo.page, 'chase-01-home');
+  await solo.page.evaluate(() => document.querySelector('[data-testid="home-scroll"]')?.scrollTo(0, 300));
+  await sleep(400);
+  await shot(solo.page, 'chase-01b-home-scrolled');
+  await solo.page.evaluate(() => document.querySelector('[data-testid="home-scroll"]')?.scrollTo(0, 0));
+  await sleep(300);
+  await solo.page.getByTestId('btn-play-ghost-chase').click();
+  await solo.page.getByTestId('sheet-play').waitFor();
+  await shot(solo.page, 'chase-02-play-sheet-ghost-chase', 400);
+  await solo.ctx.close();
+  const small = await browser.newContext({ ...phone, viewport: { width: 360, height: 800 } });
+  const sp = await small.newPage();
+  await sp.goto(`${globalThis.BASE}/?server=${encodeURIComponent(`http://127.0.0.1:${serverPort}`)}`);
+  await sp.getByTestId('screen-home').waitFor();
+  await shot(sp, 'chase-03-home-360x800');
+  report.homeScrollable = await sp.evaluate(() => {
+    const el = document.querySelector('[data-testid="home-scroll"]');
+    return el ? el.scrollHeight > el.clientHeight : null;
+  });
+  await small.close();
+
+  // 4 phones: lobby + arrange (approved arrange mock shows 4)
+  const four = await chaseRoom(browser, serverPort, ['Mia', 'Leo', 'Sami', 'Ava'], { deviceScaleFactor: 1 }); // 1x: four software-WebGL pages at 2x starve the CPU (snapshots stall)
+  await sleep(1500);
+  await shot(four.phones[0].page, 'chase-04-lobby-4-host');
+  await shot(four.phones[1].page, 'chase-05-lobby-4-phone2');
+  for (const p of four.phones) await p.page.getByTestId('btn-ready').click();
+  await four.phones[0].page.getByTestId('btn-start').click({ timeout: 10_000 });
+  for (const p of four.phones) await p.page.getByTestId('screen-arrange').waitFor();
+  await shot(four.phones[1].page, 'chase-06-arrange-4-phone2');
+  for (const p of four.phones) await p.page.getByTestId('btn-placed').click();
+  for (const p of four.phones) await p.page.getByTestId('screen-game').waitFor();
+  const four0 = four.phones.map((p) => p.page);
+  for (const p of four0) await p.evaluate(autopilotInPage);
+  await sleep(1200);
+  for (let i = 0; i < 4; i++) await shot(four0[i], `chase-07-countdown-4-phone${i + 1}`, 0);
+  // the run (or its crash): one row of 4 phones, all captured at once
+  await waitFrame(four0[0], () => window.__mobopChase?.frame()?.phase === 'run', null, 30_000);
+  await sleep(700);
+  await Promise.all(four0.map((p, i) => shot(p, `chase-08-run-4-phone${i + 1}`, 0)));
+  report.fourDrawn = await Promise.all(four0.map((p) => p.evaluate(() => ({ phase: window.__mobopChase.frame()?.phase, dist: window.__mobopChase.frame()?.distance, slot: window.__mobopChase.localSlot(), d: window.__mobopChase.drawn(), f: window.__mobopChase.frame()?.activeSlot }))));
+  for (const p of four.phones) await p.ctx.close();
+
+  // 2 phones: jump, slide, game over
+  const two = await chaseRoom(browser, serverPort, ['Mia', 'Leo'], { deviceScaleFactor: 1 }); // 1x: quick captures for mid-jump / mid-slide
+  const pages = two.phones.map((p) => p.page);
+  await sleep(1200);
+  for (const p of pages) await p.getByTestId('btn-ready').click();
+  await pages[0].getByTestId('btn-start').click({ timeout: 10_000 });
+  for (const p of pages) await p.getByTestId('screen-arrange').waitFor();
+  await shot(pages[0], 'chase-09-arrange-2-phone1');
+  for (const p of pages) await p.getByTestId('btn-placed').click();
+  for (const p of pages) await p.getByTestId('screen-game').waitFor();
+  await waitFrame(pages[0], () => window.__mobopChase?.frame()?.phase === 'run', null, 20_000);
+  const slots = await Promise.all(pages.map((p) => p.evaluate(() => window.__mobopChase.localSlot())));
+  const activePage = async () => {
+    const a = await pages[0].evaluate(() => window.__mobopChase.frame()?.activeSlot);
+    return pages[slots.indexOf(a)] ?? pages[0];
+  };
+  // keep the ghost alive: jump / slide for every obstacle ahead (a simple autopilot in each page)
+  for (const p of pages) await p.evaluate(autopilotInPage);
+  report.slots = slots;
+  // Waits (in the page, every animation frame) until the ghost is drawn well inside this phone with nothing
+  // close ahead, so a jump / slide happens on screen; then fires it through the scene (local prediction).
+  const actOnScreen = (page, action) =>
+    page.evaluate(
+      (action) =>
+        new Promise((resolve) => {
+          const t0 = performance.now();
+          const k = () => {
+            const h = window.__mobopChase;
+            const f = h?.frame();
+            const t = h?.track();
+            const dr = h?.drawn();
+            const r = t?.rects[h.localSlot()];
+            const ok =
+              f && r && dr?.visible && f.phase === 'run' && f.activeSlot === h.localSlot() && f.ghost.onGround && f.ghost.state === 'run' &&
+              dr.ghostX > r.x + 12 && dr.ghostX < r.x + r.w - 34 && !f.obstacles.some((o) => o.x > f.ghost.x - 8 && o.x - f.ghost.x < 64);
+            if (ok || performance.now() - t0 > 3500) {
+              if (ok) (action === 'jump' ? h.jump : h.slide)();
+              resolve(!!ok);
+            } else requestAnimationFrame(k);
+          };
+          k();
+        }),
+      action,
+    );
+  const onScreen = async (action, name, ms) => {
+    for (let tries = 0; tries < 6; tries++) {
+      for (const p of pages) {
+        const ok = await Promise.race([actOnScreen(p, action), sleep(4000).then(() => false)]);
+        if (ok) {
+          await sleep(ms);
+          await Promise.all(pages.map((q, i) => shot(q, `${name}-phone${i + 1}`, 0)));
+          return Promise.all(pages.map((q) => q.evaluate(() => window.__mobopChase.drawn())));
+        }
+      }
+    }
+    return null;
+  };
+  report.drawnAtJump = await onScreen('jump', 'chase-10-midjump', 140);
+  await sleep(600);
+  report.drawnAtSlide = await onScreen('slide', 'chase-11-midslide', 120);
+  // an overhead obstacle on screen (hang lines up to the top), on whichever phone shows it
+  const OVER = ['branch', 'bat', 'web', 'beam', 'garland'];
+  for (let i = 0; i < 1500; i++) {
+    const hit = await pages[0].evaluate((over) => {
+      const h = window.__mobopChase;
+      const f = h?.frame();
+      const t = h?.track();
+      if (!f || !t || f.phase !== 'run') return null;
+      const o = f.obstacles.find((x) => over.includes(x.kind) && x.x > f.ghost.x + 10);
+      if (!o) return null;
+      const w = ((o.x % t.length) + t.length) % t.length;
+      const r = t.rects.findIndex((q) => w > q.x + 12 && w < q.x + q.w - 12);
+      return r >= 0 ? { slot: r, kind: o.kind } : null;
+    }, OVER);
+    if (hit) {
+      const p = pages[slots.indexOf(hit.slot)];
+      if (p) {
+        await shot(p, `chase-11b-overhead-${hit.kind}`, 0);
+        report.overhead = hit;
+        break;
+      }
+    }
+    await sleep(40);
+  }
+  // ghost under the seam between the phones: both phones draw it (waited for in phone 1, every frame)
+  const seamOk = await Promise.race([
+    pages[0].evaluate(
+      () =>
+        new Promise((resolve) => {
+          const k = () => {
+            const h = window.__mobopChase;
+            const dr = h?.drawn();
+            const r = h?.track()?.rects[h.localSlot()];
+            if (dr?.visible && r && dr.ghostX > r.x + r.w - 14) resolve(true); // capture lag ~100-150 ms
+            else requestAnimationFrame(k);
+          };
+          k();
+        }),
+    ),
+    sleep(30_000).then(() => false),
+  ]);
+  if (seamOk) {
+    await Promise.all(pages.map((p, k) => shot(p, `chase-12-seam-phone${k + 1}`, 0)));
+    report.seam = await Promise.all(pages.map((p) => p.evaluate(() => window.__mobopChase.drawn())));
+  }
+  // let it crash: autopilot off
+  for (const p of pages) await p.evaluate(() => (clearInterval(window.__autopilot), cancelAnimationFrame(window.__autopilotRaf)));
+  for (const p of pages) await p.getByTestId('screen-chase-over').waitFor({ timeout: 90_000 });
+  await sleep(500);
+  for (let i = 0; i < 2; i++) await shot(pages[i], `chase-13-game-over-phone${i + 1}`);
+  await pages[0].getByTestId('btn-rematch').click();
+  await sleep(300);
+  await shot(pages[1], 'chase-14-game-over-1-of-2-voted');
+  report.overTexts = await Promise.all(pages.map((p) => p.evaluate(() => ({ d: document.querySelector('[data-testid="chase-over-distance"]')?.textContent, phone: document.querySelector('[data-testid="chase-over-phone"]')?.textContent }))));
+  await pages[1].getByTestId('btn-arcade').click();
+  await pages[1].getByTestId('screen-home').waitFor();
+  report.leftCanvasCount = await pages[1].evaluate(() => document.querySelectorAll('canvas').length);
+  for (const p of two.phones) await p.ctx.close();
+
+  // solo practice
+  const ctxP = await browser.newContext(phone);
+  const pp = await ctxP.newPage();
+  await pp.goto(globalThis.BASE + '/?practice=chase');
+  await pp.getByTestId('screen-game').waitFor();
+  await waitFrame(pp, () => window.__mobopChase?.frame()?.phase === 'run', null, 20_000);
+  await sleep(400);
+  await pp.evaluate(() => window.__mobopChase.jump());
+  await sleep(200);
+  await shot(pp, 'chase-15-practice-jump', 0);
+  await pp.getByTestId('screen-chase-over').waitFor({ timeout: 60_000 });
+  await shot(pp, 'chase-16-practice-game-over');
+  await ctxP.close();
+  return report;
+}
+
 async function main() {
   const serverPort = await freePort();
   const webPort = await freePort();
@@ -402,7 +660,7 @@ async function main() {
   const tsx = path.join(root, 'node_modules/tsx/dist/cli.mjs');
 
   // --v2.1 drives the online slimes through window.__mobop, which online builds only install with VITE_DEBUG_HOOK=1
-  const hook = V21 ? { VITE_DEBUG_HOOK: '1' } : {};
+  const hook = V21 || CHASE ? { VITE_DEBUG_HOOK: '1' } : {};
   await run([vite, 'build'], { cwd: client, env: { ...process.env, ...hook, VITE_SERVER_URL: `http://127.0.0.1:${serverPort}` } });
   await start([tsx, 'apps/server/src/main.ts'], { cwd: root, env: { ...process.env, PORT: String(serverPort) } }, 'listening');
   await start([vite, 'preview', '--port', String(webPort), '--strictPort', '--host', '127.0.0.1'], { cwd: client }, String(webPort));
@@ -410,6 +668,11 @@ async function main() {
 
   const browser = await launchChromium();
   try {
+    if (CHASE) {
+      const r = await chaseShots(browser, serverPort);
+      console.log('CHASE', JSON.stringify(r));
+      return;
+    }
     if (V21) {
       const r = await practiceV21(browser);
       console.log('PRACTICE_V21', JSON.stringify(r));
