@@ -366,3 +366,33 @@ describe('unmount cleanup', () => {
     expect(fn).toHaveBeenCalledTimes(3);
   });
 });
+
+describe('mountPhaserGame: zero-size resize (e2e F-3 "Framebuffer status: Incomplete Attachment")', () => {
+  it('ignores a resize while the host measures 0 x 0 and resizes again once it has a size', async () => {
+    const { mountPhaserGame } = await import('../../src/game/phaser-mount.js');
+    let size = { width: 390, height: 844 };
+    let onResize: () => void = () => undefined;
+    const inner = { className: '', style: { width: '', height: '' }, remove: vi.fn() };
+    const refresh = vi.fn();
+    const host = { style: { setProperty: vi.fn() }, appendChild: vi.fn(), getBoundingClientRect: () => size };
+    const deps: MountDeps = {
+      createElement: () => inner,
+      createObserver: (cb) => {
+        onResize = cb;
+        return { observe: vi.fn(), disconnect: vi.fn() };
+      },
+      devicePixelRatio: 2,
+    };
+    const dispose = mountPhaserGame(host, () => ({ destroy: vi.fn(), scale: { refresh } }), deps);
+    expect(inner.style.width).toBe('780px');
+    size = { width: 0, height: 0 };
+    onResize();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(inner.style.width).toBe('780px');
+    size = { width: 360, height: 800 };
+    onResize();
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(inner.style.width).toBe('720px');
+    dispose();
+  });
+});

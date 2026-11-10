@@ -14,6 +14,6 @@ Design: `docs/decisions/0008-arcade-and-ghost-chase.md`. Requirements: `requirem
 - [x] 7. Net client: per-game source, chase interpolation, drop pending events on reset (task 34 of slime-volley) (multiplayer-engineer)
 - [x] 8. Client game registry and arcade home screen; per-game play sheet, lobby and arrange copy; Back to Arcade; deep links into the right game (game-engineer)
 - [x] 9. Ghost Chase Phaser scene and HUD: tiling track, parallax, obstacles, ghost animations, active and next-up indicators, seam and loop markers, local jump/slide prediction, game over screen, solo practice (`?practice=chase`) (game-engineer)
-- [ ] 10. e2e: helpers with a `game` option; Ghost Chase specs on 2, 3 and 4 phones; navigation and leak specs; screenshots (qa-engineer)
-- [ ] 11. Full unit and e2e run, visual review, fixes
+- [x] 10. e2e: helpers with a `game` option; Ghost Chase specs on 2, 3 and 4 phones; navigation and leak specs; screenshots (qa-engineer)
+- [x] 11. Full unit and e2e run, visual review, fixes
 - [ ] 12. Debug APK; restart the LAN server; real-device test by the user

@@ -1,5 +1,6 @@
 import { expect, type Browser, type BrowserContext, type CDPSession, type Page } from '@playwright/test';
 import { WS_PROBE_SCRIPT } from './probe.js';
+import { lagScript } from './lag.js';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -12,6 +13,13 @@ export const BASE_LONG = 'http://127.0.0.1:3919';
 export const QA_DATE = '2026-11-07';
 export const QA_DIR = fileURLToPath(new URL('../../../docs/qa/2026-11-07-v2/', import.meta.url));
 mkdirSync(QA_DIR, { recursive: true });
+/** Screenshots, measurements and raw traces of the Ghost Chase / arcade review. */
+export const QA_CHASE_DIR = fileURLToPath(new URL('../../../docs/qa/2026-11-07-ghost-chase/', import.meta.url));
+mkdirSync(QA_CHASE_DIR, { recursive: true });
+
+export type GameKey = 'slime-volley' | 'ghost-chase';
+/** The PLAY button of each game card on the arcade home screen. */
+export const PLAY_BUTTON: Record<GameKey, string> = { 'slime-volley': 'btn-play', 'ghost-chase': 'btn-play-ghost-chase' };
 
 export const PHONE_VIEWPORT = { width: 390, height: 844 } as const;
 export const NAMES = ['Mia', 'Leo', 'Zoe', 'Kai'] as const;
@@ -75,6 +83,26 @@ export interface WsEvent {
   event: string;
   payload: unknown;
 }
+/** The Ghost Chase track as sent in chase:layout (the fields the specs read). */
+export interface ChaseTrackLike {
+  rects: { playerId: string; x: number; y: number; w: number; h: number }[];
+  length: number;
+  height: number;
+  floorY: number;
+  gapMm: number;
+}
+/** A chase:events entry: every field of the chase-sim ChaseEvent union, optional. */
+export interface ChaseEventLike {
+  type: string;
+  x?: number;
+  from?: number;
+  to?: number;
+  slot?: number;
+  obstacleId?: number;
+  kind?: string;
+  distance?: number;
+  secondsLeft?: number;
+}
 export interface StoredSession {
   code: string;
   playerId: string;
@@ -107,6 +135,10 @@ export interface PhoneOpts {
   server?: 'prod' | 'short' | 'long';
   /** Install the websocket timing probe (support/probe.ts) before the page loads. */
   probe?: boolean;
+  /** Which game's card the helpers click: createRoom, startJoinByTyping, assemble, reachGame. Default Slime Volley. */
+  game?: GameKey;
+  /** Artificial one-way delay (ms) on every websocket message in both directions (support/lag.ts). RTT = 2x. */
+  lagMs?: number;
 }
 
 /** One simulated phone: a browser context (390x844 @2x, touch, mobile) plus the traffic it has seen. */
@@ -118,8 +150,13 @@ export class Phone {
   /** game:snap payloads, stored only while `recordSnaps` is true (30 Hz would otherwise fill memory). */
   readonly snaps: WsEvent[] = [];
   recordSnaps = false;
+  /** Ghost Chase: the track from the last chase:layout, and chase:snap payloads (stored only while `recordSnaps`). */
+  track: ChaseTrackLike | null = null;
+  readonly chaseSnaps: WsEvent[] = [];
   private cdpSession: CDPSession | null = null;
   readonly pageErrors: string[] = [];
+  /** The same errors with the time they happened and the stack (for the bug reports). */
+  readonly pageErrorDetails: { t: number; message: string; stack: string }[] = [];
   readonly consoleErrors: string[] = [];
   page!: Page;
   /** Animation frames per second measured during the last trace. */
@@ -141,6 +178,7 @@ export class Phone {
       hasTouch: true,
     });
     if (opts.probe) await ctx.addInitScript(WS_PROBE_SCRIPT);
+    if (opts.lagMs) await ctx.addInitScript(lagScript(opts.lagMs));
     const phone = new Phone(NAMES[index - 1] ?? `P${index}`, index, ctx, opts.server === 'short' ? BASE_SHORT : opts.server === 'long' ? BASE_LONG : BASE);
     phone.page = await ctx.newPage();
     phone.attach(phone.page);
@@ -151,7 +189,10 @@ export class Phone {
   attach(page: Page): void {
     this.page = page;
     this.cdpSession = null;
-    page.on('pageerror', (e) => this.pageErrors.push(e.message));
+    page.on('pageerror', (e) => {
+      this.pageErrors.push(e.message);
+      this.pageErrorDetails.push({ t: Date.now(), message: e.message, stack: e.stack ?? '' });
+    });
     page.on('console', (m) => {
       if (m.type() === 'error') this.consoleErrors.push(m.text());
     });
@@ -174,8 +215,13 @@ export class Phone {
         const m = parse(f.payload);
         if (!m) return;
         if (m.event === 'game:layout') this.court = (m.payload as { court: Court }).court;
+        if (m.event === 'chase:layout') this.track = (m.payload as { track: ChaseTrackLike }).track;
         if (m.event === 'game:snap') {
           if (this.recordSnaps) this.snaps.push({ t: Date.now(), event: m.event, payload: m.payload });
+          return; // 30 Hz, not stored otherwise
+        }
+        if (m.event === 'chase:snap') {
+          if (this.recordSnaps) this.chaseSnaps.push({ t: Date.now(), event: m.event, payload: m.payload });
           return; // 30 Hz, not stored otherwise
         }
         this.events.push({ t: Date.now(), event: m.event, payload: m.payload });
@@ -199,8 +245,24 @@ export class Phone {
     });
   }
 
+  /** All Ghost Chase events (chase:events payloads flattened) with the arrival time (test process clock). */
+  chaseEvents(): { t: number; tick: number; ev: ChaseEventLike }[] {
+    return this.eventsOf('chase:events').flatMap((e) => {
+      const p = e.payload as { tick: number; events: ChaseEventLike[] };
+      return p.events.map((ev) => ({ t: e.t, tick: p.tick, ev }));
+    });
+  }
+
   async goto(p = '/'): Promise<void> {
     await this.page.goto(this.base + p);
+  }
+
+  /** Screenshot into docs/qa/2026-11-07-ghost-chase/<name>.png (no phone suffix: the caller names it). */
+  async shotChase(name: string): Promise<string> {
+    const file = path.join(QA_CHASE_DIR, `${name}.png`);
+    await this.page.evaluate(() => document.fonts.ready);
+    await this.page.screenshot({ path: file });
+    return file;
   }
 
   tid(id: string) {
@@ -209,13 +271,14 @@ export class Phone {
 
   // ---------- joining ----------
 
-  /** Menu -> PLAY -> CREATE ROOM -> name -> lobby. Returns the room code. */
-  async createRoom(): Promise<string> {
+  /** Arcade home -> the game's card PLAY -> CREATE ROOM -> name -> lobby. Returns the room code. */
+  async createRoom(game: GameKey = 'slime-volley'): Promise<string> {
     await this.goto('/');
-    await this.tid('btn-play').click();
+    await this.tid(PLAY_BUTTON[game]).click();
     await this.tid('btn-create').click();
-    await this.tid('name-input').fill(this.label);
-    await this.tid('btn-name-ok').click();
+    // the name sheet is skipped when this browser already stored a name (a second room in the same context)
+    await Promise.race([this.tid('name-input').waitFor(), this.tid('screen-lobby').waitFor()]);
+    await this.nameIfAsked();
     await this.tid('screen-lobby').waitFor();
     return this.lobbyCode();
   }
@@ -225,9 +288,9 @@ export class Phone {
   }
 
   /** Menu -> PLAY -> type the code -> JOIN ROOM -> name. Does not wait for the lobby. */
-  async startJoinByTyping(code: string): Promise<void> {
+  async startJoinByTyping(code: string, game: GameKey = 'slime-volley'): Promise<void> {
     await this.goto('/');
-    await this.tid('btn-play').click();
+    await this.tid(PLAY_BUTTON[game]).click();
     await this.tid('code-input').fill(code);
     await this.tid('btn-join').click();
     await this.nameIfAsked();
@@ -248,8 +311,8 @@ export class Phone {
     }
   }
 
-  async joinByTyping(code: string): Promise<void> {
-    await this.startJoinByTyping(code);
+  async joinByTyping(code: string, game: GameKey = 'slime-volley'): Promise<void> {
+    await this.startJoinByTyping(code, game);
     await this.tid('screen-lobby').waitFor();
   }
 
@@ -342,9 +405,10 @@ export async function closeAll(phones: readonly Phone[]): Promise<void> {
 export async function assemble(browser: Browser, n: number, opts: PhoneOpts = {}): Promise<{ phones: Phone[]; code: string }> {
   const phones = await newPhones(browser, n, opts);
   const host = phones[0]!;
-  const code = await host.createRoom();
+  const game = opts.game ?? 'slime-volley';
+  const code = await host.createRoom(game);
   for (const p of phones.slice(1)) {
-    if (p.index === 2) await p.joinByTyping(code);
+    if (p.index === 2) await p.joinByTyping(code, game);
     else await p.joinByLink(code);
   }
   await expect(host.tid('lobby-count')).toHaveText(new RegExp(`^${n} / 4`));
@@ -413,5 +477,32 @@ export function appendSample(key: string, value: unknown): void {
 
 /** Fails the test if any phone logged an uncaught page error. */
 export function expectNoPageErrors(phones: readonly Phone[]): void {
-  for (const p of phones) expect(p.pageErrors, `${p.label} page errors`).toEqual([]);
+  for (const p of phones) {
+    // the stack and the time go into the log, so a page error can be reported with evidence
+    if (p.pageErrorDetails.length) {
+      const d = p.pageErrorDetails.map((e) => ({ ...e, stack: e.stack.split('\n').slice(0, 8).join(' | ') }));
+      console.log(`PAGE ERROR on ${p.label}: ${JSON.stringify(d)}`);
+    }
+    expect(p.pageErrors, `${p.label} page errors`).toEqual([]);
+  }
+}
+
+/**
+ * Page errors that are already filed as product bugs (docs/qa/2026-11-07-ghost-chase-report.md). Specs that are about something else
+ * use expectNoNewPageErrors so one known bug does not hide their own result; the bug itself has its own test (17, F-3).
+ *  F-3: Phaser WebGL 'Framebuffer status: Incomplete Attachment' thrown from the ScaleManager resize when the Ghost Chase game
+ *       screen is replaced by the game over screen.
+ */
+export const KNOWN_PAGE_ERRORS: readonly RegExp[] = [/^Framebuffer status: Incomplete Attachment$/];
+
+/** Like expectNoPageErrors, but errors matching KNOWN_PAGE_ERRORS are counted (record 'known.pageErrors') instead of failing. */
+export function expectNoNewPageErrors(phones: readonly Phone[]): void {
+  let known = 0;
+  for (const p of phones) {
+    const fresh = p.pageErrorDetails.filter((e) => !KNOWN_PAGE_ERRORS.some((re) => re.test(e.message)));
+    known += p.pageErrorDetails.length - fresh.length;
+    if (fresh.length) console.log('PAGE ERROR on ' + p.label + ': ' + JSON.stringify(fresh.map((e) => ({ ...e, stack: e.stack.split('\n').slice(0, 8).join(' | ') }))));
+    expect(fresh.map((e) => e.message), p.label + ' page errors (known F-3 excluded)').toEqual([]);
+  }
+  if (known) record('known.pageErrors.F-3.lastTest', known);
 }

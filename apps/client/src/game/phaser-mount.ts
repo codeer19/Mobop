@@ -60,6 +60,10 @@ export function mountPhaserGame(host: HostLike, create: (inner: InnerLike, dpr: 
   fit();
   const game = create(inner, dpr);
   const ro = deps.createObserver(() => {
+    // While React replaces the screen the host can briefly measure 0 x 0. A 0-size resize makes WebGL fail to
+    // build its framebuffer ("Framebuffer status: Incomplete Attachment", e2e F-3), so keep the last size.
+    const r = host.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
     fit();
     game.scale.refresh();
   });
