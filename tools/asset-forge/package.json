@@ -9,7 +9,8 @@
     "forge": "node src/forge.mjs",
     "android": "node src/export-android.mjs",
     "promote:v2": "node src/promote-v2.mjs",
-    "promote:ghost-chase": "node src/promote-ghost-chase.mjs"
+    "promote:ghost-chase": "node src/promote-ghost-chase.mjs",
+    "promote:bumper-bash": "node src/promote-bumper-bash.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",

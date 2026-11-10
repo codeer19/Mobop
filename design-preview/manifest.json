@@ -3,7 +3,7 @@
   "approved": true,
   "approvedOn": "2026-11-07",
   "approvedCommit": "8b7ab45",
-  "generated": "2026-11-09T09:27:20.187Z",
+  "generated": "2026-11-10T14:13:18.069Z",
   "files": [
     {
       "file": "mascot/bloop-main.svg",
@@ -3161,6 +3161,1859 @@
       "file": "ghost-chase/README.md",
       "format": "Markdown",
       "status": "ghost-chase-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-red-main-512.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-red-main-512.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-red-main-512@2x.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 1024,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-red.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-red.png",
+      "format": "PNG",
+      "w": 156,
+      "h": 156,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-red@2x.png",
+      "format": "PNG",
+      "w": 312,
+      "h": 312,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-red-atlas-8x10.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-red-atlas-8x10.png",
+      "format": "PNG",
+      "w": 1248,
+      "h": 1560,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-red-atlas-8x10@2x.png",
+      "format": "PNG",
+      "w": 2496,
+      "h": 3120,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-blue-main-512.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-blue-main-512.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-blue-main-512@2x.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 1024,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-blue.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-blue.png",
+      "format": "PNG",
+      "w": 156,
+      "h": 156,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-blue@2x.png",
+      "format": "PNG",
+      "w": 312,
+      "h": 312,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-blue-atlas-8x10.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-blue-atlas-8x10.png",
+      "format": "PNG",
+      "w": 1248,
+      "h": 1560,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-blue-atlas-8x10@2x.png",
+      "format": "PNG",
+      "w": 2496,
+      "h": 3120,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-green-main-512.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-green-main-512.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-green-main-512@2x.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 1024,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-green.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-green.png",
+      "format": "PNG",
+      "w": 156,
+      "h": 156,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-green@2x.png",
+      "format": "PNG",
+      "w": 312,
+      "h": 312,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-green-atlas-8x10.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-green-atlas-8x10.png",
+      "format": "PNG",
+      "w": 1248,
+      "h": 1560,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-green-atlas-8x10@2x.png",
+      "format": "PNG",
+      "w": 2496,
+      "h": 3120,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-orange-main-512.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-orange-main-512.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-orange-main-512@2x.png",
+      "format": "PNG",
+      "w": 1024,
+      "h": 1024,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-orange.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-orange.png",
+      "format": "PNG",
+      "w": 156,
+      "h": 156,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-orange@2x.png",
+      "format": "PNG",
+      "w": 312,
+      "h": 312,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-orange-atlas-8x10.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-orange-atlas-8x10.png",
+      "format": "PNG",
+      "w": 1248,
+      "h": 1560,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-orange-atlas-8x10@2x.png",
+      "format": "PNG",
+      "w": 2496,
+      "h": 3120,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-shadow.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-shadow.png",
+      "format": "PNG",
+      "w": 96,
+      "h": 96,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/car-shadow@2x.png",
+      "format": "PNG",
+      "w": 192,
+      "h": 192,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/driver-expressions-11x128.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/driver-expressions-11x128.png",
+      "format": "PNG",
+      "w": 1408,
+      "h": 128,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/cars/driver-expressions-11x128@2x.png",
+      "format": "PNG",
+      "w": 2816,
+      "h": 256,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-red.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-red.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 64,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-red@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-red-out.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-red-out.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 64,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-red-out@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-blue.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-blue.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 64,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-blue@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-blue-out.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-blue-out.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 64,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-blue-out@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-green.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-green.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 64,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-green@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-green-out.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-green-out.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 64,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-green-out@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-orange.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-orange.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 64,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-orange@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-orange-out.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-orange-out.png",
+      "format": "PNG",
+      "w": 64,
+      "h": 64,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/chips/chip-orange-out@2x.png",
+      "format": "PNG",
+      "w": 128,
+      "h": 128,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-top.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-top.png",
+      "format": "PNG",
+      "w": 39,
+      "h": 52,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-top@2x.png",
+      "format": "PNG",
+      "w": 78,
+      "h": 104,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-right.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-right.png",
+      "format": "PNG",
+      "w": 52,
+      "h": 39,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-right@2x.png",
+      "format": "PNG",
+      "w": 104,
+      "h": 78,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-bottom.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-bottom.png",
+      "format": "PNG",
+      "w": 39,
+      "h": 52,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-bottom@2x.png",
+      "format": "PNG",
+      "w": 78,
+      "h": 104,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-left.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-left.png",
+      "format": "PNG",
+      "w": 52,
+      "h": 39,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-left@2x.png",
+      "format": "PNG",
+      "w": 104,
+      "h": 78,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-tl.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-tl.png",
+      "format": "PNG",
+      "w": 147,
+      "h": 147,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-tl@2x.png",
+      "format": "PNG",
+      "w": 294,
+      "h": 294,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-tr.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-tr.png",
+      "format": "PNG",
+      "w": 147,
+      "h": 147,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-tr@2x.png",
+      "format": "PNG",
+      "w": 294,
+      "h": 294,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-br.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-br.png",
+      "format": "PNG",
+      "w": 147,
+      "h": 147,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-br@2x.png",
+      "format": "PNG",
+      "w": 294,
+      "h": 294,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-bl.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-bl.png",
+      "format": "PNG",
+      "w": 147,
+      "h": 147,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-corner-bl@2x.png",
+      "format": "PNG",
+      "w": 294,
+      "h": 294,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/floor-tile-156.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/floor-tile-156.png",
+      "format": "PNG",
+      "w": 156,
+      "h": 156,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/floor-tile-156@2x.png",
+      "format": "PNG",
+      "w": 312,
+      "h": 312,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/void-tile-156.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/void-tile-156.png",
+      "format": "PNG",
+      "w": 156,
+      "h": 156,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/void-tile-156@2x.png",
+      "format": "PNG",
+      "w": 312,
+      "h": 312,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-light-on.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-light-on.png",
+      "format": "PNG",
+      "w": 24,
+      "h": 24,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-light-on@2x.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-light-off.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-light-off.png",
+      "format": "PNG",
+      "w": 24,
+      "h": 24,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-light-off@2x.png",
+      "format": "PNG",
+      "w": 48,
+      "h": 48,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-pad.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-pad.png",
+      "format": "PNG",
+      "w": 44,
+      "h": 26,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/rim-pad@2x.png",
+      "format": "PNG",
+      "w": 88,
+      "h": 52,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/centre-logo-312.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/centre-logo-312.png",
+      "format": "PNG",
+      "w": 312,
+      "h": 312,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/centre-logo-312@2x.png",
+      "format": "PNG",
+      "w": 624,
+      "h": 624,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/spawn-spot-96.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/spawn-spot-96.png",
+      "format": "PNG",
+      "w": 96,
+      "h": 96,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/spawn-spot-96@2x.png",
+      "format": "PNG",
+      "w": 192,
+      "h": 192,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/shrink-chevron-2x48.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/shrink-chevron-2x48.png",
+      "format": "PNG",
+      "w": 96,
+      "h": 44,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/shrink-chevron-2x48@2x.png",
+      "format": "PNG",
+      "w": 192,
+      "h": 88,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/shrink-line-tile.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/shrink-line-tile.png",
+      "format": "PNG",
+      "w": 39,
+      "h": 12,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/shrink-line-tile@2x.png",
+      "format": "PNG",
+      "w": 78,
+      "h": 24,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/previews/arena-2-phones-825x844.png",
+      "format": "PNG",
+      "w": 825,
+      "h": 844,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/previews/arena-3-phones-1260x844.png",
+      "format": "PNG",
+      "w": 1260,
+      "h": 844,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/previews/arena-4-phones-1695x844.png",
+      "format": "PNG",
+      "w": 1695,
+      "h": 844,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/previews/arena-overtime-shrink-4-phones.png",
+      "format": "PNG",
+      "w": 1695,
+      "h": 844,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/arena/previews/fall-over-rim-closeup.png",
+      "format": "PNG",
+      "w": 600,
+      "h": 720,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/impact-small-5x72.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/impact-small-5x72.png",
+      "format": "PNG",
+      "w": 360,
+      "h": 72,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/impact-small-5x72@2x.png",
+      "format": "PNG",
+      "w": 720,
+      "h": 144,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/impact-medium-5x104.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/impact-medium-5x104.png",
+      "format": "PNG",
+      "w": 520,
+      "h": 104,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/impact-medium-5x104@2x.png",
+      "format": "PNG",
+      "w": 1040,
+      "h": 208,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/impact-big-5x144.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/impact-big-5x144.png",
+      "format": "PNG",
+      "w": 720,
+      "h": 144,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/impact-big-5x144@2x.png",
+      "format": "PNG",
+      "w": 1440,
+      "h": 288,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/dust-puff-5x96.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/dust-puff-5x96.png",
+      "format": "PNG",
+      "w": 480,
+      "h": 96,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/dust-puff-5x96@2x.png",
+      "format": "PNG",
+      "w": 960,
+      "h": 192,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/ko-burst-6x192.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/ko-burst-6x192.png",
+      "format": "PNG",
+      "w": 1152,
+      "h": 192,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/ko-burst-6x192@2x.png",
+      "format": "PNG",
+      "w": 2304,
+      "h": 384,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/fall-poof-5x128.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/fall-poof-5x128.png",
+      "format": "PNG",
+      "w": 640,
+      "h": 128,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/fall-poof-5x128@2x.png",
+      "format": "PNG",
+      "w": 1280,
+      "h": 256,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/spawn-sparkle-6x156.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/spawn-sparkle-6x156.png",
+      "format": "PNG",
+      "w": 936,
+      "h": 156,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/spawn-sparkle-6x156@2x.png",
+      "format": "PNG",
+      "w": 1872,
+      "h": 312,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/confetti-burst-6x192.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/confetti-burst-6x192.png",
+      "format": "PNG",
+      "w": 1152,
+      "h": 192,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/confetti-burst-6x192@2x.png",
+      "format": "PNG",
+      "w": 2304,
+      "h": 384,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/spawn-bubble-4x156.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/spawn-bubble-4x156.png",
+      "format": "PNG",
+      "w": 624,
+      "h": 156,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/spawn-bubble-4x156@2x.png",
+      "format": "PNG",
+      "w": 1248,
+      "h": 312,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/skid-straight.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/skid-straight.png",
+      "format": "PNG",
+      "w": 78,
+      "h": 60,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/skid-straight@2x.png",
+      "format": "PNG",
+      "w": 156,
+      "h": 120,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/skid-curve.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/skid-curve.png",
+      "format": "PNG",
+      "w": 78,
+      "h": 78,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/skid-curve@2x.png",
+      "format": "PNG",
+      "w": 156,
+      "h": 156,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/ko-burst-with-text-mock.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/ko-burst-with-text-mock.png",
+      "format": "PNG",
+      "w": 192,
+      "h": 192,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/ko-burst-with-text-mock@2x.png",
+      "format": "PNG",
+      "w": 384,
+      "h": 384,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/confetti-tile-512.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/fx/confetti-tile-512.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/game-icon-bumper-bash.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/game-icon-bumper-bash-512.png",
+      "format": "PNG",
+      "w": 512,
+      "h": 512,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/game-icon-bumper-bash-256.png",
+      "format": "PNG",
+      "w": 256,
+      "h": 256,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/cards/card-art-bumper-bash.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/cards/card-art-bumper-bash.png",
+      "format": "PNG",
+      "w": 326,
+      "h": 128,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/cards/card-art-bumper-bash@2x.png",
+      "format": "PNG",
+      "w": 652,
+      "h": 256,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/cards/game-card-bumper-bash.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/cards/game-card-bumper-bash.png",
+      "format": "PNG",
+      "w": 354,
+      "h": 242,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/cards/game-card-bumper-bash@2x.png",
+      "format": "PNG",
+      "w": 708,
+      "h": 484,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-red.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-red.png",
+      "format": "PNG",
+      "w": 28,
+      "h": 28,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-red@2x.png",
+      "format": "PNG",
+      "w": 56,
+      "h": 56,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-blue.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-blue.png",
+      "format": "PNG",
+      "w": 28,
+      "h": 28,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-blue@2x.png",
+      "format": "PNG",
+      "w": 56,
+      "h": 56,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-green.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-green.png",
+      "format": "PNG",
+      "w": 28,
+      "h": 28,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-green@2x.png",
+      "format": "PNG",
+      "w": 56,
+      "h": 56,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-orange.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-orange.png",
+      "format": "PNG",
+      "w": 28,
+      "h": 28,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-orange@2x.png",
+      "format": "PNG",
+      "w": 56,
+      "h": 56,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-lost.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-lost.png",
+      "format": "PNG",
+      "w": 28,
+      "h": 28,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/heart-lost@2x.png",
+      "format": "PNG",
+      "w": 56,
+      "h": 56,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-blank-88.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-blank-88.png",
+      "format": "PNG",
+      "w": 92,
+      "h": 50,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-blank-88@2x.png",
+      "format": "PNG",
+      "w": 184,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-red-mock.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-red-mock.png",
+      "format": "PNG",
+      "w": 92,
+      "h": 50,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-red-mock@2x.png",
+      "format": "PNG",
+      "w": 184,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-blue-mock.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-blue-mock.png",
+      "format": "PNG",
+      "w": 92,
+      "h": 50,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-blue-mock@2x.png",
+      "format": "PNG",
+      "w": 184,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-green-mock.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-green-mock.png",
+      "format": "PNG",
+      "w": 92,
+      "h": 50,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-green-mock@2x.png",
+      "format": "PNG",
+      "w": 184,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-orange-mock.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-orange-mock.png",
+      "format": "PNG",
+      "w": 92,
+      "h": 50,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/player-tag-orange-mock@2x.png",
+      "format": "PNG",
+      "w": 184,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/timer-pill-blank.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/timer-pill-blank.png",
+      "format": "PNG",
+      "w": 90,
+      "h": 40,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/timer-pill-blank@2x.png",
+      "format": "PNG",
+      "w": 180,
+      "h": 80,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/timer-pill-mock.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/timer-pill-mock.png",
+      "format": "PNG",
+      "w": 90,
+      "h": 40,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/timer-pill-mock@2x.png",
+      "format": "PNG",
+      "w": 180,
+      "h": 80,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/overtime-pill.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/overtime-pill.png",
+      "format": "PNG",
+      "w": 138,
+      "h": 40,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/overtime-pill@2x.png",
+      "format": "PNG",
+      "w": 276,
+      "h": 80,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-4-players-mock-390x140.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-4-players-mock-390x140.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 140,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-4-players-mock-390x140@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 280,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-3-players-mock-390x140.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-3-players-mock-390x140.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 140,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-3-players-mock-390x140@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 280,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-2-players-mock-390x140.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-2-players-mock-390x140.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 140,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-2-players-mock-390x140@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 280,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-2-players-overtime-mock-390x140.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-2-players-overtime-mock-390x140.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 140,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/hud/hud-2-players-overtime-mock-390x140@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 280,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-red-mock.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-red-mock.png",
+      "format": "PNG",
+      "w": 380,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-red-mock@2x.png",
+      "format": "PNG",
+      "w": 760,
+      "h": 200,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-red.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-red.png",
+      "format": "PNG",
+      "w": 380,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-red@2x.png",
+      "format": "PNG",
+      "w": 760,
+      "h": 200,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-blue-mock.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-blue-mock.png",
+      "format": "PNG",
+      "w": 380,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-blue-mock@2x.png",
+      "format": "PNG",
+      "w": 760,
+      "h": 200,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-blue.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-blue.png",
+      "format": "PNG",
+      "w": 380,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-blue@2x.png",
+      "format": "PNG",
+      "w": 760,
+      "h": 200,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-green-mock.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-green-mock.png",
+      "format": "PNG",
+      "w": 380,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-green-mock@2x.png",
+      "format": "PNG",
+      "w": 760,
+      "h": 200,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-green.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-green.png",
+      "format": "PNG",
+      "w": 380,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-green@2x.png",
+      "format": "PNG",
+      "w": 760,
+      "h": 200,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-orange-mock.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-orange-mock.png",
+      "format": "PNG",
+      "w": 380,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-out-orange-mock@2x.png",
+      "format": "PNG",
+      "w": 760,
+      "h": 200,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-orange.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-orange.png",
+      "format": "PNG",
+      "w": 380,
+      "h": 100,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/banners/banner-blank-orange@2x.png",
+      "format": "PNG",
+      "w": 760,
+      "h": 200,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-3.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-3.png",
+      "format": "PNG",
+      "w": 260,
+      "h": 180,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-3@2x.png",
+      "format": "PNG",
+      "w": 520,
+      "h": 360,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-2.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-2.png",
+      "format": "PNG",
+      "w": 260,
+      "h": 180,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-2@2x.png",
+      "format": "PNG",
+      "w": 520,
+      "h": 360,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-1.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-1.png",
+      "format": "PNG",
+      "w": 260,
+      "h": 180,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-1@2x.png",
+      "format": "PNG",
+      "w": 520,
+      "h": 360,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-go.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-go.png",
+      "format": "PNG",
+      "w": 260,
+      "h": 180,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/ui/countdown/countdown-go@2x.png",
+      "format": "PNG",
+      "w": 520,
+      "h": 360,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/arcade-home.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/arcade-home.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/arcade-home@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/arcade-home-scrolled.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/arcade-home-scrolled.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/arcade-home-scrolled@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-lobby.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-lobby.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-lobby@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-arrange.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-arrange.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-arrange@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-results.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-results.png",
+      "format": "PNG",
+      "w": 390,
+      "h": 844,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-results@2x.png",
+      "format": "PNG",
+      "w": 780,
+      "h": 1688,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-four-phone-concept.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-four-phone-concept.png",
+      "format": "PNG",
+      "w": 1843,
+      "h": 1192,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-four-phone-concept@2x.png",
+      "format": "PNG",
+      "w": 3686,
+      "h": 2384,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-two-phone-concept.svg",
+      "format": "SVG",
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-two-phone-concept.png",
+      "format": "PNG",
+      "w": 973,
+      "h": 1192,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/screens/bumper-bash-two-phone-concept@2x.png",
+      "format": "PNG",
+      "w": 1946,
+      "h": 2384,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/anims/car-idle.gif",
+      "format": "GIF",
+      "w": 960,
+      "h": 240,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/anims/car-accelerate.gif",
+      "format": "GIF",
+      "w": 960,
+      "h": 240,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/anims/car-drive.gif",
+      "format": "GIF",
+      "w": 960,
+      "h": 240,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/anims/car-fast.gif",
+      "format": "GIF",
+      "w": 960,
+      "h": 240,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/anims/car-impact.gif",
+      "format": "GIF",
+      "w": 960,
+      "h": 240,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/anims/car-knockback.gif",
+      "format": "GIF",
+      "w": 960,
+      "h": 240,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/anims/car-spin.gif",
+      "format": "GIF",
+      "w": 960,
+      "h": 240,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/anims/car-fall.gif",
+      "format": "GIF",
+      "w": 960,
+      "h": 240,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/anims/car-respawn.gif",
+      "format": "GIF",
+      "w": 960,
+      "h": 240,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/anims/car-victory.gif",
+      "format": "GIF",
+      "w": 960,
+      "h": 240,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/colour-options.png",
+      "format": "PNG",
+      "w": 1700,
+      "h": 700,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/scale-check.png",
+      "format": "PNG",
+      "w": 1500,
+      "h": 760,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/previews/contact-sheet.png",
+      "format": "PNG",
+      "w": 4000,
+      "h": 10406,
+      "status": "bumper-bash-pending-review"
+    },
+    {
+      "file": "bumper-bash/README.md",
+      "format": "Markdown",
+      "status": "bumper-bash-pending-review"
     }
   ],
   "ghostChase": {
@@ -3654,6 +5507,469 @@
         "loopEntry": "left edge of phone 1, ground at y 200"
       },
       "props": "background layer (outlined in their own darker tone, never ink) so they never read as obstacles"
+    }
+  },
+  "bumperBash": {
+    "status": "bumper-bash-pending-review",
+    "pxPerMm1x": 5.57143,
+    "note": "1x = CSS px on a 390 px wide (70 mm) phone; @2x files are exactly twice that. One scale for the whole set.",
+    "car": {
+      "collisionDiameterMm": 14,
+      "collisionRadiusMm": 7,
+      "collisionDiameterPx1x": 78,
+      "collisionDiameterPx2x": 156,
+      "collisionCircle": "outer edge of the ink outline of the cream bumper ring; nothing of the car body, wheels or driver reaches past it (FX and the high-speed scarf tail may)",
+      "facing": "+x (right) in every sprite; rotate the sprite by the sim facing angle",
+      "outlineMm": 0.38,
+      "outlinePx1x": 2.11,
+      "cell": {
+        "width": 156,
+        "height": 156,
+        "anchorX": 78,
+        "anchorY": 78,
+        "note": "anchor = car centre = collision centre; @2x: cell 312, anchor (156, 156). 1 cell = 28 mm"
+      },
+      "floorShadow": {
+        "file": "bumper-bash/cars/car-shadow@2x.png",
+        "note": "ink 18%, draw under the car, NOT rotated with it (offset +0.54 mm x, +0.9 mm y: light from the top-left). Centre at (45, 43) in the 96 px box = car centre at (42, 38)"
+      },
+      "colours": {
+        "red": {
+          "name": "RED",
+          "light": "#FF6B57",
+          "base": "#D6433A",
+          "shadow": "#A8302E",
+          "hoodDecoration": "stripes",
+          "tokens": "coral-500 / coral-700 / coral deep #A8302E (existing ramp tone)",
+          "paletteException": false
+        },
+        "blue": {
+          "name": "BLUE",
+          "light": "#8BE7FF",
+          "base": "#27C0EE",
+          "shadow": "#1687B8",
+          "hoodDecoration": "star",
+          "tokens": "cyan-300 / cyan-500 / cyan-700",
+          "paletteException": false
+        },
+        "green": {
+          "name": "GREEN",
+          "light": "#D2F77E",
+          "base": "#A5E040",
+          "shadow": "#6CB52F",
+          "hoodDecoration": "bolt",
+          "tokens": "lime-300 / lime-500 / lime-700",
+          "paletteException": false
+        },
+        "orange": {
+          "name": "ORANGE",
+          "light": "#FFBE73",
+          "base": "#FF9131",
+          "shadow": "#DB661B",
+          "hoodDecoration": "dots",
+          "tokens": "PROPOSED tangerine-300 #FFBE73 / tangerine-500 #FF9131 / tangerine-700 #DB661B",
+          "paletteException": true
+        }
+      },
+      "atlas": {
+        "red": "bumper-bash/cars/car-red-atlas-8x10@2x.png",
+        "blue": "bumper-bash/cars/car-blue-atlas-8x10@2x.png",
+        "green": "bumper-bash/cars/car-green-atlas-8x10@2x.png",
+        "orange": "bumper-bash/cars/car-orange-atlas-8x10@2x.png"
+      },
+      "atlasGrid": {
+        "columns": 8,
+        "rows": 10,
+        "frameIndex": "row-major, one animation per row"
+      },
+      "anims": {
+        "idle": {
+          "frames": 8,
+          "fps": 8,
+          "loop": true,
+          "atlasFrames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "note": "parked; gentle body breathing, one blink. The ring stays a perfect circle.",
+          "gif": "bumper-bash/previews/anims/car-idle.gif"
+        },
+        "accelerate": {
+          "frames": 6,
+          "fps": 12,
+          "loop": false,
+          "atlasFrames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "note": "after a swipe: the body squashes back, dust puffs behind, determined face",
+          "gif": "bumper-bash/previews/anims/car-accelerate.gif"
+        },
+        "drive": {
+          "frames": 6,
+          "fps": 12,
+          "loop": true,
+          "atlasFrames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "note": "cruising loop: wheel jiggle, wobble, short scarf",
+          "gif": "bumper-bash/previews/anims/car-drive.gif"
+        },
+        "fast": {
+          "frames": 6,
+          "fps": 14,
+          "loop": true,
+          "atlasFrames": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ],
+          "note": "above ~70% of the speed cap: stretch, speed lines, long flapping scarf (scarf tail may pass the ring)",
+          "gif": "bumper-bash/previews/anims/car-fast.gif"
+        },
+        "impact": {
+          "frames": 6,
+          "fps": 15,
+          "loop": false,
+          "atlasFrames": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37
+          ],
+          "note": "collision: front bumper squash and stars; rotate so the front points at the hit normal (or use the FX burst)",
+          "gif": "bumper-bash/previews/anims/car-impact.gif"
+        },
+        "knockback": {
+          "frames": 6,
+          "fps": 12,
+          "loop": false,
+          "atlasFrames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ],
+          "note": "after a strong hit: wobbly stretch, dazed spiral eyes, stars orbiting the head",
+          "gif": "bumper-bash/previews/anims/car-knockback.gif"
+        },
+        "spin": {
+          "frames": 8,
+          "fps": 16,
+          "loop": true,
+          "atlasFrames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "note": "glancing hit: frames are NOT pre-rotated (the sim rotates the car); smear trails assume clockwise spin, mirror vertically (scaleY -1) for counter-clockwise",
+          "gif": "bumper-bash/previews/anims/car-spin.gif"
+        },
+        "fall": {
+          "frames": 8,
+          "fps": 12,
+          "loop": false,
+          "atlasFrames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "note": "knocked out: rotate so +x points away from the arena; the car tips over the rim, shrinks, darkens, panics, then poofs (last 2 frames have no car)",
+          "gif": "bumper-bash/previews/anims/car-fall.gif"
+        },
+        "respawn": {
+          "frames": 8,
+          "fps": 12,
+          "loop": false,
+          "atlasFrames": [
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71
+          ],
+          "note": "drops in from above (big + translucent), lands, then the protection bubble grows; continue with fx/spawn-bubble for the rest of the 1.5 s",
+          "gif": "bumper-bash/previews/anims/car-respawn.gif"
+        },
+        "victory": {
+          "frames": 8,
+          "fps": 10,
+          "loop": true,
+          "atlasFrames": [
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79
+          ],
+          "note": "results / winner: cheering driver, bounce, confetti bits",
+          "gif": "bumper-bash/previews/anims/car-victory.gif"
+        }
+      },
+      "chips": {
+        "size1x": 64,
+        "files": {
+          "red": {
+            "normal": "bumper-bash/ui/chips/chip-red@2x.png",
+            "out": "bumper-bash/ui/chips/chip-red-out@2x.png"
+          },
+          "blue": {
+            "normal": "bumper-bash/ui/chips/chip-blue@2x.png",
+            "out": "bumper-bash/ui/chips/chip-blue-out@2x.png"
+          },
+          "green": {
+            "normal": "bumper-bash/ui/chips/chip-green@2x.png",
+            "out": "bumper-bash/ui/chips/chip-green-out@2x.png"
+          },
+          "orange": {
+            "normal": "bumper-bash/ui/chips/chip-orange@2x.png",
+            "out": "bumper-bash/ui/chips/chip-orange-out@2x.png"
+          }
+        }
+      }
+    },
+    "arena": {
+      "floorTile": {
+        "file": "bumper-bash/arena/floor-tile-156@2x.png",
+        "sizeMm": 28,
+        "size1x": 156,
+        "note": "tile by WORLD position (u = worldX_mm mod 28, v = worldY_mm mod 28): seamless at every phone edge and across gaps. One panel = 14 mm = one car"
+      },
+      "voidTile": {
+        "file": "bumper-bash/arena/void-tile-156@2x.png",
+        "sizeMm": 28,
+        "note": "fill the whole screen behind the floor, world-aligned"
+      },
+      "knockoutLine": "a rounded rectangle, corner radius 21 mm (117 px at 1x); every rim piece is placed relative to it",
+      "crossSectionPx1x": {
+        "kerbInside": 22,
+        "rimOutside": 30,
+        "total": 52,
+        "kerbBlock": 19.5,
+        "note": "from the line inward: 22 px (3.9 mm) danger kerb; outward: 18 px lip + 12 px side (5.4 mm), then the void"
+      },
+      "straights": {
+        "top": [
+          39,
+          52,
+          "line at y = 30"
+        ],
+        "bottom": [
+          39,
+          52,
+          "line at y = 22"
+        ],
+        "left": [
+          52,
+          39,
+          "line at x = 30"
+        ],
+        "right": [
+          52,
+          39,
+          "line at x = 22"
+        ],
+        "tileLengthMm": 7,
+        "note": "repeat along each straight run (length = rect side - 2 x 117 px), tiled by world position; crop the last tile at the corner"
+      },
+      "corners": {
+        "size1x": 147,
+        "note": "tl: sprite origin = (line rect left - 30, line rect top - 30); tr/br/bl are the same art rotated 90/180/270 deg: place each so its outer corner is 30 px outside the matching line-rect corner"
+      },
+      "lights": {
+        "on": "bumper-bash/arena/rim-light-on@2x.png",
+        "off": "bumper-bash/arena/rim-light-off@2x.png",
+        "size1x": 24,
+        "placement": "centre on the lip, 9 px (1.6 mm) outside the line, every ~14 mm (78 px) along straights plus one per corner at 45 deg",
+        "anim": "alternate on/off at 4 fps (chase), all on during the countdown"
+      },
+      "pads": {
+        "file": "bumper-bash/arena/rim-pad@2x.png",
+        "size1x": [
+          44,
+          26
+        ],
+        "placement": "on the lip centre, long axis along the rim, middle of each side. Decorative only: outside the knockout line, cars never touch them"
+      },
+      "centreLogo": {
+        "file": "bumper-bash/arena/centre-logo-312@2x.png",
+        "sizeMm": 56,
+        "note": "centre of the arena rect, under the cars"
+      },
+      "spawnSpot": {
+        "file": "bumper-bash/arena/spawn-spot-96@2x.png",
+        "note": "optional marker at the respawn point (dashed ring = car size)"
+      },
+      "overtime": {
+        "chevron": "bumper-bash/arena/shrink-chevron-2x48@2x.png",
+        "chevronFrames": 2,
+        "chevronFps": 4,
+        "chevronPointsInward": "down in the sprite (top edge); rotate per edge",
+        "nextLineTile": "bumper-bash/arena/shrink-line-tile@2x.png",
+        "note": "draw the dashed tile along the NEXT knockout line, darken the floor between (grape-900 35%), then move every rim piece to the new rect"
+      },
+      "suggestedInsetMm": {
+        "left": 8.97,
+        "right": 8.97,
+        "top": 24.95,
+        "bottom": 8.97,
+        "px1x": {
+          "left": 50,
+          "right": 50,
+          "top": 139,
+          "bottom": 50
+        },
+        "note": "line rect inset from the outer screen edges of the row; the top inset keeps the 130 px HUD off the floor, the others leave a 20 px strip of void visible beyond the rim"
+      },
+      "fits": {
+        "2": "825 x 844 px world (148 x 150 mm): line rect 130.13 x 117.56 mm",
+        "3": "1260 x 844 px world (226 x 150 mm): line rect 208.21 x 117.56 mm",
+        "4": "1695 x 844 px world (304 x 150 mm): line rect 286.28 x 117.56 mm"
+      }
+    },
+    "fx": {
+      "impact-small": {
+        "file": "bumper-bash/fx/impact-small-5x72@2x.png",
+        "frames": 5,
+        "cell1x": 72,
+        "fps": 20,
+        "loop": false,
+        "anchor": "cell centre"
+      },
+      "impact-medium": {
+        "file": "bumper-bash/fx/impact-medium-5x104@2x.png",
+        "frames": 5,
+        "cell1x": 104,
+        "fps": 20,
+        "loop": false,
+        "anchor": "cell centre"
+      },
+      "impact-big": {
+        "file": "bumper-bash/fx/impact-big-5x144@2x.png",
+        "frames": 5,
+        "cell1x": 144,
+        "fps": 20,
+        "loop": false,
+        "anchor": "cell centre"
+      },
+      "dust-puff": {
+        "file": "bumper-bash/fx/dust-puff-5x96@2x.png",
+        "frames": 5,
+        "cell1x": 96,
+        "fps": 15,
+        "loop": false,
+        "anchor": "cell centre"
+      },
+      "ko-burst": {
+        "file": "bumper-bash/fx/ko-burst-6x192@2x.png",
+        "frames": 6,
+        "cell1x": 192,
+        "fps": 15,
+        "loop": false,
+        "anchor": "cell centre"
+      },
+      "fall-poof": {
+        "file": "bumper-bash/fx/fall-poof-5x128@2x.png",
+        "frames": 5,
+        "cell1x": 128,
+        "fps": 12,
+        "loop": false,
+        "anchor": "cell centre"
+      },
+      "spawn-sparkle": {
+        "file": "bumper-bash/fx/spawn-sparkle-6x156@2x.png",
+        "frames": 6,
+        "cell1x": 156,
+        "fps": 12,
+        "loop": false,
+        "anchor": "cell centre"
+      },
+      "confetti-burst": {
+        "file": "bumper-bash/fx/confetti-burst-6x192@2x.png",
+        "frames": 6,
+        "cell1x": 192,
+        "fps": 12,
+        "loop": false,
+        "anchor": "cell centre"
+      },
+      "spawn-bubble": {
+        "file": "bumper-bash/fx/spawn-bubble-4x156@2x.png",
+        "frames": 4,
+        "cell1x": 156,
+        "fps": 8,
+        "loop": true,
+        "anchor": "cell centre = car centre",
+        "note": "over the car for the 1.5 s spawn protection; blink the car alpha 1 / 0.45 at 8 Hz in the last 0.5 s"
+      },
+      "skid": {
+        "straight": "bumper-bash/fx/skid-straight@2x.png",
+        "curve": "bumper-bash/fx/skid-curve@2x.png",
+        "note": "floor decals, ink 18% baked in; two streaks 48 px (8.6 mm) apart = the wheel track; fade out over ~1 s"
+      },
+      "notes": {
+        "impactStrength": "pick by the collision impulse the sim reports: small < 35%, medium 35–75%, big > 75% of the max",
+        "koText": "KO! is live text (Lilita One 48, ink outline 5, drop 4) over the ko-burst frames; the burst art has no text"
+      }
+    },
+    "ui": {
+      "gameIcon": "bumper-bash/ui/game-icon-bumper-bash-512.png",
+      "cardArt": {
+        "file": "bumper-bash/ui/cards/card-art-bumper-bash@2x.png",
+        "size1x": [
+          326,
+          128
+        ]
+      },
+      "card": {
+        "title": "BUMPER BASH",
+        "description": "Crash into your friends. Don't get knocked out.",
+        "players": "2–4 PHONES"
+      },
+      "hud": {
+        "layout": "row 1 (y 50–94): one tag per player (88 px wide for 4, 112 for 3, 132 for 2); row 2 (y 99–133): timer pill + \"N LEFT\" chip with one dot per car still in. Overtime: the timer pill becomes the sunny OVERTIME pill",
+        "heart": "heart-<colour> = life left, heart-lost = life gone (22 px at 1x)",
+        "tagBlank": "bumper-bash/ui/hud/player-tag-blank-88@2x.png"
+      },
+      "banners": "banner-blank-<colour> + live text \"<COLOUR> IS OUT!\" (Lilita One 34, ink outline, centre at x 190, baseline y 63 in the 380 x 100 box)",
+      "countdown": "same style as Ghost Chase (Lilita One 120, ink outline 10, drop 7); GO! in lime-300"
     }
   }
 }
