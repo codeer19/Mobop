@@ -1,0 +1,411 @@
+/* Bumper Bash screens. Colours come only from token custom properties (car colours: --car-<colour>-<tone>). */
+
+.bash-chip {
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+.bash-hearts {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+.bash-hearts img {
+  display: block;
+}
+
+.car-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 70px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 1px;
+  line-height: 1;
+  color: var(--cream-50);
+}
+.car-pill--red {
+  background: var(--car-red-base);
+}
+.car-pill--blue {
+  background: var(--car-blue-base);
+}
+.car-pill--green {
+  background: var(--car-green-base);
+}
+.car-pill--orange {
+  background: var(--car-orange-base);
+}
+.car-stripe--red {
+  background: var(--car-red-base);
+}
+.car-stripe--blue {
+  background: var(--car-blue-base);
+}
+.car-stripe--green {
+  background: var(--car-green-base);
+}
+.car-stripe--orange {
+  background: var(--car-orange-base);
+}
+
+/* CSS sprites (atlas rows / FX strips) */
+.car-sprite {
+  display: block;
+  flex: none;
+  width: var(--cell);
+  height: var(--cell);
+  background-repeat: no-repeat;
+  background-size: calc(var(--cell) * 8) calc(var(--cell) * 10);
+  background-position: 0 calc(var(--cell) * -1 * var(--row));
+  animation-name: car-sprite-run;
+  animation-duration: var(--dur);
+  animation-iteration-count: infinite;
+}
+@keyframes car-sprite-run {
+  from {
+    background-position: 0 calc(var(--cell) * -1 * var(--row));
+  }
+  to {
+    background-position: calc(var(--cell) * -1 * var(--frames)) calc(var(--cell) * -1 * var(--row));
+  }
+}
+.fx-sprite {
+  position: absolute;
+  display: block;
+  width: var(--cell);
+  height: var(--cell);
+  background-repeat: no-repeat;
+  background-size: calc(var(--cell) * var(--frames)) var(--cell);
+  animation-name: fx-sprite-run;
+  animation-duration: var(--dur);
+  animation-iteration-count: infinite;
+  pointer-events: none;
+}
+@keyframes fx-sprite-run {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: calc(var(--cell) * -1 * var(--frames)) 0;
+  }
+}
+
+/* ---------- lobby ---------- */
+.bash-hint {
+  position: absolute;
+  width: 176px;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+  opacity: 0.75;
+  white-space: normal;
+}
+.bash-row__chip {
+  position: absolute;
+  left: calc(48px - 24px - var(--line));
+  top: calc(34px - 24px - var(--line));
+}
+.bash-row__pill {
+  position: absolute;
+  left: calc(84px - var(--line));
+  top: calc(38px - var(--line));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- arrange ---------- */
+.bash-arrange__ring {
+  position: absolute;
+  border-radius: 50%;
+  border: var(--line) solid var(--ink);
+  background: var(--grape-700);
+  box-shadow: 0 4px 0 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bash-arrange__marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 11px solid var(--sunny-500);
+  filter: drop-shadow(0 0 0 var(--ink));
+}
+.bash-phone {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 16px;
+  border: var(--line) solid var(--ink);
+  background: var(--grape-900);
+  box-shadow: 0 5px 0 0 var(--ink);
+}
+.bash-phone--you {
+  border-color: var(--sunny-300);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 6px 0 3px var(--ink);
+}
+.bash-phone__arena {
+  position: absolute;
+  border-radius: 22px;
+  border: 4px dashed var(--sunny-500);
+  outline: 4px solid var(--grape-500);
+  background-color: var(--lilac-100);
+  background-image:
+    linear-gradient(to right, var(--lilac-300) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lilac-300) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.bash-phone--you .bash-phone__arena {
+  background-color: var(--cream-50);
+}
+.bash-phone__car {
+  position: absolute;
+}
+.bash-arrange__strip {
+  position: absolute;
+  height: 10px;
+  border-radius: 3px;
+  border: 2px solid var(--ink);
+  background-image: repeating-linear-gradient(to right, var(--sunny-500) 0 12px, var(--grape-500) 12px 24px);
+}
+
+/* ---------- gameplay ---------- */
+.game-screen--bash,
+.game-canvas--bash {
+  background: var(--grape-900);
+}
+.bash-hud__tags {
+  position: absolute;
+  left: 0;
+  width: 390px;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.bash-tag {
+  position: relative;
+  flex: none;
+  height: var(--tag-h);
+  border-radius: calc(var(--tag-h) / 2);
+  border: 2.5px solid var(--ink);
+  background: var(--cream-50);
+  box-shadow:
+    0 3px 0 -2.5px var(--cream-300),
+    0 3px 0 0 var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 2px;
+  box-sizing: border-box;
+}
+.bash-tag--you {
+  background: var(--lime-100);
+  box-shadow:
+    0 3px 0 -2.5px var(--lime-300),
+    0 3px 0 0 var(--ink);
+}
+.bash-tag--out {
+  background: var(--lilac-300);
+  box-shadow:
+    0 3px 0 -2.5px var(--grape-300),
+    0 3px 0 0 var(--ink);
+}
+.bash-tag__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.bash-tag__name {
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bash-tag__out {
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 13px;
+  letter-spacing: 1px;
+  color: var(--grape-500);
+}
+.bash-hud__row2 {
+  position: absolute;
+  left: 0;
+  width: 390px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+}
+.bash-timer {
+  position: relative;
+  height: var(--row-h);
+  min-width: 68px;
+  padding: 0 10px 0 4px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: calc(var(--row-h) / 2);
+  border: 2.5px solid var(--ink);
+  background: var(--cream-50);
+  box-shadow:
+    0 2px 0 -2.5px var(--cream-300),
+    0 2px 0 0 var(--ink);
+}
+.bash-timer__clock {
+  flex: none;
+  display: block;
+}
+.bash-timer__digits {
+  line-height: 1;
+  padding-top: 1px;
+}
+.bash-left {
+  height: var(--row-h);
+  padding: 0 12px 0 6px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: calc(var(--row-h) / 2);
+  border: 2.5px solid var(--ink);
+  background: var(--grape-700);
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 1px;
+  line-height: 1;
+  color: var(--cream-50);
+}
+.bash-left__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  flex: none;
+}
+.bash-left__dots {
+  display: flex;
+  gap: 3px;
+  margin-right: 4px;
+}
+.bash-banner {
+  position: absolute;
+  width: 380px;
+  height: 100px;
+  animation: bash-pop 220ms ease-out;
+}
+.bash-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bash-banner__text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(63px - 0.82 * 34px);
+  display: flex;
+  justify-content: center;
+  line-height: 1;
+}
+.bash-ko-note {
+  position: absolute;
+  height: 34px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  border-radius: 17px;
+  border: var(--line) solid var(--ink);
+  background: var(--sunny-500);
+  box-shadow: 0 3px 0 0 var(--ink);
+  transform: translateX(-50%);
+  animation: bash-pop 200ms ease-out;
+}
+@keyframes bash-pop {
+  from {
+    transform: translateX(var(--pop-x, 0)) scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(var(--pop-x, 0)) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- results ---------- */
+.bash-winner {
+  position: absolute;
+  border-radius: 50%;
+  border: 5px solid var(--ink);
+  background: var(--cream-50);
+  box-shadow:
+    inset 0 0 0 12px var(--cream-300),
+    inset 0 0 0 15px var(--ink),
+    0 7px 0 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.bash-table__row {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 40px;
+  border-radius: 20px;
+}
+.bash-table__row--first {
+  background: var(--sunny-300);
+}
+.bash-rank {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--cream-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.bash-table__row--first .bash-rank {
+  background: var(--sunny-500);
+}
+.bash-table__cell {
+  position: absolute;
+  top: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 17px;
+  color: var(--ink);
+  white-space: nowrap;
+}

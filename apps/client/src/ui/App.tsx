@@ -3,6 +3,8 @@ import '../assets/fonts.css';
 import './components/components.css';
 import './screens/screens.css';
 import './screens/arcade.css';
+import './screens/bash.css';
+import { bumperBashAssets } from '../assets/bumper-bash/manifest.js';
 import type { RoomState } from '@mobop/protocol';
 import { JoinError, type NetClient } from '../net/contract.js';
 import { debugHookEnabled, installDebugHook } from '../game/debug-hook.js';
@@ -15,7 +17,7 @@ import { SERVER_URL_PARAM, checkServer, getServerUrl, joinLinkFor, normalizeServ
 import { parseJoinCode, parsePractice } from './deep-link.js';
 import { canUseDetected, clearPxPerMm, computeMetrics, effectivePxPerMm, readStoredPxPerMm, writePxPerMm } from './device-metrics.js';
 import { playSheetTitle, roomAction, routeFor, type PlayTarget } from './home-logic.js';
-import { rosterChanges, rosterToastsAllowed, type ScreenKey } from './lobby-logic.js';
+import { hasTeams, rosterChanges, rosterToastsAllowed, type ScreenKey } from './lobby-logic.js';
 import { useNativePxPerMm } from './native-metrics.js';
 import { GhostFrame } from './components/ChaseArt.js';
 import { HomeScreen } from './screens/HomeScreen.js';
@@ -72,7 +74,9 @@ type SheetId = 'none' | 'play' | 'name' | 'settings' | 'howto';
 
 /** Art peeking over a game's play sheet: Bloop for Slime Volley (default), the ghost for Ghost Chase. */
 function sheetPeek(gameId: string | null): ReactNode | undefined {
-  return gameId === 'ghost-chase' ? <GhostFrame size={176} style={{ marginTop: -14 }} /> : undefined;
+  if (gameId === 'ghost-chase') return <GhostFrame size={176} style={{ marginTop: -14 }} />;
+  if (gameId === 'bumper-bash') return <img src={bumperBashAssets.carRed.url} alt="" width={156} height={156} style={{ display: 'block', margin: '-6px auto 0', transform: 'rotate(-90deg)' }} />;
+  return undefined;
 }
 
 function OnlineApp() {
@@ -169,7 +173,7 @@ function OnlineApp() {
   useEffect(() => {
     if (room && rosterToastsAllowed(room.phase)) {
       const { joined, left } = rosterChanges(prevRoom.current, room);
-      const teams = room.gameId !== 'ghost-chase';
+      const teams = hasTeams(room);
       for (const p of joined) if (p.id !== meId) push({ text: `${p.name} joined the room!`, avatar: p.avatar, ...(teams ? { team: p.team } : {}), roster: true });
       for (const p of left) push({ text: `${p.name} left the room.`, avatar: p.avatar, ...(teams ? { team: p.team } : {}), roster: true });
     }

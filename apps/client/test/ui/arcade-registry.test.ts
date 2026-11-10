@@ -18,10 +18,14 @@ function room(gameId: RoomState['gameId'], phase: RoomState['phase'], players: R
 const session: RoomSession = { code: 'KZPW', playerId: 'a', seatToken: 't' };
 
 describe('game registry', () => {
-  it('has Slime Volley and Ghost Chase (available) and the coming-soon placeholder of the mock', () => {
-    expect(GAMES.map((g) => g.id)).toEqual(['slime-volley', 'ghost-chase', 'coming-soon']);
-    expect(GAMES.map(isPlayable)).toEqual([true, true, false]);
-    expect(cardModel(GAMES[2]!)).toMatchObject({ playable: false, cardTestId: 'game-card-coming-soon' });
+  it('has Slime Volley, Ghost Chase and Bumper Bash (third, available) and the coming-soon placeholder last', () => {
+    expect(GAMES.map((g) => g.id)).toEqual(['slime-volley', 'ghost-chase', 'bumper-bash', 'coming-soon']);
+    expect(GAMES.map(isPlayable)).toEqual([true, true, true, false]);
+    expect(cardModel(GAMES[3]!)).toMatchObject({ playable: false, cardTestId: 'game-card-coming-soon' });
+    expect(GAMES[2]!.description).toBe("Crash into your friends. Don't get knocked out.");
+    expect(cardModel(GAMES[2]!)).toMatchObject({ playTestId: 'btn-play-bumper-bash', cardTestId: 'game-card-bumper-bash', players: '2–4 PHONES', playable: true });
+    expect(GAMES[2]!.cardArt).toBeTruthy();
+    expect(GAMES[2]!.icon).toBeTruthy();
     expect(gameFor(GAMES, 'coming-soon').id).toBe('slime-volley');
     expect(GAMES[0]!.description).toBe('Swipe, bounce and smash your way to victory.');
     expect(GAMES[1]!.description).toBe('Run, jump, slide and survive across every screen.');
@@ -68,7 +72,7 @@ describe('routing by room.gameId', () => {
   });
 
   it('each phase of each game picks that game screens', () => {
-    for (const id of ['slime-volley', 'ghost-chase'] as const) {
+    for (const id of ['slime-volley', 'ghost-chase', 'bumper-bash'] as const) {
       const def = GAMES.find((g) => g.id === id)!;
       const s = def.screens!;
       const at = (phase: RoomState['phase']) => routeFor(GAMES, true, session, room(id, phase));
@@ -82,6 +86,22 @@ describe('routing by room.gameId', () => {
     // the two games really have different lobby and arrange screens
     expect(GAMES[0]!.screens!.Lobby).not.toBe(GAMES[1]!.screens!.Lobby);
     expect(GAMES[0]!.screens!.Arrange).not.toBe(GAMES[1]!.screens!.Arrange);
+    expect(new Set(GAMES.slice(0, 3).map((g) => g.screens!.Lobby)).size).toBe(3);
+    expect(new Set(GAMES.slice(0, 3).map((g) => g.screens!.Play)).size).toBe(3);
+  });
+
+  it('home -> Bumper Bash PLAY -> play sheet -> CREATE ROOM -> the bash lobby; join by code lands there too', async () => {
+    expect(playSheetTitle(GAMES, { gameId: 'bumper-bash' })).toBe('Play Bumper Bash');
+    const net = { createRoom: vi.fn(async () => session), joinRoom: vi.fn(async () => session) };
+    await roomAction(net, 'create', 'Mia', '', { gameId: 'bumper-bash' });
+    expect(net.createRoom).toHaveBeenLastCalledWith('Mia', 'bumper-bash');
+    await roomAction(net, 'join', 'Leo', 'KZPW', { gameId: null });
+    expect(net.joinRoom).toHaveBeenLastCalledWith('KZPW', 'Leo');
+    const bash = GAMES.find((g) => g.id === 'bumper-bash')!;
+    const r = routeFor(GAMES, true, session, room('bumper-bash', 'lobby'));
+    expect(r.kind === 'room' && r.game.id).toBe('bumper-bash');
+    if (r.kind === 'room') expect(r.game.screens!.Lobby).toBe(bash.screens!.Lobby);
+    expect(bash.screens!.Practice).toBeDefined();
   });
 
   it('joining a chase room by code lands in the chase lobby (the room decides, not the sheet)', async () => {

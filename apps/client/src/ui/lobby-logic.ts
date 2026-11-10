@@ -5,9 +5,12 @@ export const MAX_SEATS = 4;
 
 export type StartBlock = 'not_enough_players' | 'player_disconnected' | 'not_all_ready' | 'team_empty' | 'missing_device' | null;
 
-/** Whether the room's game has teams (Slime Volley); Ghost Chase phones all play together. */
+/**
+ * Whether the room's game has teams: only Slime Volley (an old server sends no gameId: Slime Volley).
+ * Ghost Chase phones play together, Bumper Bash is a free-for-all.
+ */
 export function hasTeams(room: Pick<RoomState, 'gameId'> | { gameId?: string }): boolean {
-  return room.gameId !== 'ghost-chase';
+  return room.gameId === undefined || room.gameId === 'slime-volley';
 }
 
 /** Mirrors the server's game:start checks so the button state matches what the server accepts. */

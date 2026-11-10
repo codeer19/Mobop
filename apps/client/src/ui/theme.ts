@@ -1,6 +1,7 @@
 import {
   BUTTON_HEIGHT,
   BUTTON_LIP,
+  CAR_COLOR,
   COLOR,
   FONT_FAMILY,
   FONT_WEIGHT,
@@ -23,6 +24,7 @@ export function tokenVarName(key: string): string {
 export function applyThemeVars(el: HTMLElement): void {
   const s = el.style;
   for (const [k, v] of Object.entries(COLOR)) s.setProperty(tokenVarName(k), v);
+  for (const [car, ramp] of Object.entries(CAR_COLOR)) for (const [tone, v] of Object.entries(ramp)) s.setProperty(`--car-${car}-${tone}`, v);
   for (const [k, v] of Object.entries(RADIUS)) s.setProperty(`--r-${k}`, `${v}px`);
   s.setProperty('--line', `${OUTLINE_WIDTH}px`);
   s.setProperty('--lip', `${BUTTON_LIP}px`);

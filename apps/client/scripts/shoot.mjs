@@ -26,7 +26,8 @@ const root = path.resolve(here, '../../..');
 const client = path.join(root, 'apps/client');
 const V21 = process.argv.includes('--v2.1');
 const CHASE = process.argv.includes('--chase');
-const out = path.join(root, CHASE ? 'docs/qa/client-chase' : V21 ? 'docs/qa/client-v2.1' : 'docs/qa/client-v2');
+const BASH = process.argv.includes('--bash');
+const out = path.join(root, BASH ? 'docs/qa/client-bash' : CHASE ? 'docs/qa/client-chase' : V21 ? 'docs/qa/client-v2.1' : 'docs/qa/client-v2');
 mkdirSync(out, { recursive: true });
 
 const children = [];
@@ -653,6 +654,173 @@ async function chaseShots(browser, serverPort) {
   return report;
 }
 
+// ---------------------------------------------------------------- Bumper Bash (--bash)
+//   node apps/client/scripts/shoot.mjs --bash   -> docs/qa/client-bash/
+//   home (+ scrolled), play sheet, 4-phone lobby / arrange / countdown, a car crossing a phone edge, an impact,
+//   a fall, overtime (server BASH_SECONDS=25), 2-phone overtime and results (+ a vote), solo practice.
+
+async function bashRoom(browser, serverPort, names, ctxOpts = {}) {
+  const host = await newPhone(browser, serverPort, names[0], '/', ctxOpts);
+  await host.page.getByTestId('btn-play-bumper-bash').click();
+  await host.page.getByTestId('btn-create').click();
+  await host.page.getByTestId('name-input').fill(names[0]);
+  await host.page.getByTestId('btn-name-ok').click();
+  await host.page.getByTestId('screen-lobby').waitFor();
+  const code = (await host.page.getByTestId('code-tiles').innerText()).replace(/\s+/g, '');
+  const others = [];
+  for (const n of names.slice(1)) {
+    const p = await newPhone(browser, serverPort, n, `/?join=${code}`, ctxOpts);
+    await p.page.getByTestId('btn-join').click();
+    await p.page.getByTestId('name-input').fill(n);
+    await p.page.getByTestId('btn-name-ok').click();
+    await p.page.getByTestId('screen-lobby').waitFor();
+    others.push(p);
+  }
+  return { code, phones: [host, ...others] };
+}
+
+/** Pages indexed by their arena slot (left to right). */
+async function bySlot(pages) {
+  const slots = await Promise.all(pages.map((p) => p.evaluate(() => window.__mobopBash?.localSlot() ?? null)));
+  const out = [];
+  slots.forEach((s, i) => (out[s ?? i] = pages[i]));
+  return out;
+}
+
+/** Waits in the page (every animation frame) until pred(frame) holds; returns whether it did within ms. */
+function waitInPage(page, predSrc, ms) {
+  return page.evaluate(
+    ({ predSrc, ms }) =>
+      new Promise((resolve) => {
+        // eslint-disable-next-line no-new-func
+        const pred = new Function('f', 'h', `return (${predSrc})(f, h);`);
+        const t0 = performance.now();
+        const k = () => {
+          const h = window.__mobopBash;
+          const f = h?.frame();
+          if (f && pred(f, h)) resolve(true);
+          else if (performance.now() - t0 > ms) resolve(false);
+          else requestAnimationFrame(k);
+        };
+        k();
+      }),
+    { predSrc, ms },
+  );
+}
+
+async function bashShots(browser, serverPort) {
+  const report = {};
+  const solo = await newPhone(browser, serverPort, 'solo');
+  await solo.page.getByTestId('screen-home').waitFor();
+  await shot(solo.page, 'bash-01-home');
+  await solo.page.evaluate(() => document.querySelector('[data-testid="home-scroll"]')?.scrollTo(0, 330));
+  await sleep(400);
+  await shot(solo.page, 'bash-02-home-scrolled');
+  await solo.page.getByTestId('btn-play-bumper-bash').click();
+  await solo.page.getByTestId('sheet-play').waitFor();
+  await shot(solo.page, 'bash-03-play-sheet', 400);
+  await solo.ctx.close();
+
+  // 4 phones (1x: four software-WebGL pages at 2x starve the CPU)
+  const four = await bashRoom(browser, serverPort, ['Mia', 'Leo', 'Sami', 'Ava'], { deviceScaleFactor: 1 });
+  await sleep(1500);
+  for (const p of four.phones.slice(0, 3)) await p.page.getByTestId('btn-ready').click();
+  await sleep(500);
+  await shot(four.phones[0].page, 'bash-04-lobby-4-host');
+  await four.phones[3].page.getByTestId('btn-ready').click();
+  await four.phones[0].page.getByTestId('btn-start').click({ timeout: 10_000 });
+  for (const p of four.phones) await p.page.getByTestId('screen-arrange').waitFor();
+  await shot(four.phones[1].page, 'bash-05-arrange-4-phone2');
+  for (const p of four.phones) await p.page.getByTestId('btn-placed').click();
+  for (const p of four.phones) await p.page.getByTestId('screen-game').waitFor();
+  const pg = await bySlot(four.phones.map((p) => p.page));
+  await sleep(900);
+  await Promise.all(pg.map((p, i) => shot(p, `bash-06-countdown-4-phone${i + 1}`, 0)));
+  await waitInPage(pg[0], "(f) => f.phase === 'battle'", 20_000);
+  await sleep(300);
+
+  // a car crossing the edge between phone 1 and 2
+  await pg[0].evaluate(() => window.__mobopBash.drive(260, 0));
+  const crossed = await waitInPage(pg[0], '(f) => { const c = f.cars[0]; return c && c.x > 70 && c.x < 78 && Math.abs(c.vx) < 20; }', 4000);
+  if (crossed) await Promise.all([shot(pg[0], 'bash-07-edge-phone1', 0), shot(pg[1], 'bash-07-edge-phone2', 0)]);
+  report.crossed = crossed;
+  report.drawnCross = await Promise.all([pg[0], pg[1]].map((p) => p.evaluate(() => window.__mobopBash.drawn()?.cars[0])));
+
+  // an impact: phone 3's car drives into phone 2's car (which waits on phone 2)
+  await pg[2].evaluate(() => window.__mobopBash.drive(-500, 0));
+  await sleep(90);
+  await pg[2].evaluate(() => window.__mobopBash.drive(-500, 0));
+  const hit = await waitInPage(pg[1], '(f) => { const a = f.cars[1], b = f.cars[2]; return a && b && Math.hypot(a.x - b.x, a.y - b.y) < 24; }', 5000);
+  if (hit) {
+    await sleep(60);
+    await Promise.all([shot(pg[1], 'bash-08-impact-phone2', 0), shot(pg[2], 'bash-08-impact-phone3', 0)]);
+  }
+  report.hit = hit;
+
+  // a fall: phone 4's car drives hard over the right rim
+  for (let i = 0; i < 3; i++) {
+    await pg[3].evaluate(() => window.__mobopBash.drive(500, -60));
+    await sleep(100);
+  }
+  const fell = await waitInPage(pg[3], "(f) => f.cars[3]?.state === 'falling' && f.cars[3].stateTicks > 6", 5000);
+  if (fell) await shot(pg[3], 'bash-09-fall-phone4', 0);
+  report.fell = fell;
+  await sleep(600);
+  await shot(pg[3], 'bash-09b-ko-after-phone4', 0);
+
+  // overtime (the server runs with BASH_SECONDS=25)
+  const ot = await waitInPage(pg[0], "(f) => f.phase === 'overtime' && f.phaseTicks > 150", 40_000);
+  if (ot) await Promise.all(pg.map((p, i) => shot(p, `bash-10-overtime-4-phone${i + 1}`, 0)));
+  report.overtime4 = ot;
+  for (const p of four.phones) await p.ctx.close();
+
+  // 2 phones: overtime, then phone 2's car drives out twice -> results
+  const two = await bashRoom(browser, serverPort, ['Mia', 'Leo'], { deviceScaleFactor: 2 });
+  const tp = two.phones.map((p) => p.page);
+  await sleep(1200);
+  for (const p of tp) await p.getByTestId('btn-ready').click();
+  await tp[0].getByTestId('btn-start').click({ timeout: 10_000 });
+  for (const p of tp) await p.getByTestId('screen-arrange').waitFor();
+  await shot(tp[0], 'bash-11-arrange-2-phone1');
+  for (const p of tp) await p.getByTestId('btn-placed').click();
+  for (const p of tp) await p.getByTestId('screen-game').waitFor();
+  const p2 = await bySlot(tp);
+  await waitInPage(p2[0], "(f) => f.phase === 'battle' && f.phaseTicks > 30", 20_000);
+  await Promise.all(p2.map((p, i) => shot(p, `bash-12-battle-2-phone${i + 1}`, 0)));
+  const ot2 = await waitInPage(p2[0], "(f) => f.phase === 'overtime' && f.phaseTicks > 200", 40_000);
+  if (ot2) await Promise.all(p2.map((p, i) => shot(p, `bash-13-overtime-2-phone${i + 1}`, 0)));
+  report.overtime2 = ot2;
+  for (let k = 0; k < 40; k++) {
+    const st = await p2[1].evaluate(() => window.__mobopBash.frame()?.cars[1]?.state ?? null);
+    if (st === 'out' || st === null) break;
+    if (st === 'drive') await p2[1].evaluate(() => window.__mobopBash.drive(500, 0));
+    await sleep(150);
+  }
+  for (const p of tp) await p.getByTestId('screen-bash-results').waitFor({ timeout: 30_000 });
+  await sleep(600);
+  await Promise.all(p2.map((p, i) => shot(p, `bash-14-results-phone${i + 1}`, 0)));
+  await tp[1].getByTestId('btn-rematch').click();
+  await sleep(400);
+  await shot(tp[0], 'bash-15-results-1-of-2-voted');
+  await tp[0].getByTestId('btn-arcade').click();
+  await tp[0].getByTestId('screen-home').waitFor();
+  report.leftCanvasCount = await tp[0].evaluate(() => document.querySelectorAll('canvas').length);
+  for (const p of two.phones) await p.ctx.close();
+
+  // solo practice
+  const ctxP = await browser.newContext(phone);
+  const pp = await ctxP.newPage();
+  const errors = [];
+  pp.on('pageerror', (e) => errors.push(e.message));
+  await pp.goto(globalThis.BASE + '/?practice=bash&bots=3');
+  await pp.getByTestId('screen-game').waitFor();
+  await waitInPage(pp, "(f) => f.phase === 'battle' && f.phaseTicks > 150", 20_000);
+  await shot(pp, 'bash-16-practice', 0);
+  report.practiceErrors = errors;
+  await ctxP.close();
+  return report;
+}
+
 async function main() {
   const serverPort = await freePort();
   const webPort = await freePort();
@@ -660,14 +828,19 @@ async function main() {
   const tsx = path.join(root, 'node_modules/tsx/dist/cli.mjs');
 
   // --v2.1 drives the online slimes through window.__mobop, which online builds only install with VITE_DEBUG_HOOK=1
-  const hook = V21 || CHASE ? { VITE_DEBUG_HOOK: '1' } : {};
+  const hook = V21 || CHASE || BASH ? { VITE_DEBUG_HOOK: '1' } : {};
   await run([vite, 'build'], { cwd: client, env: { ...process.env, ...hook, VITE_SERVER_URL: `http://127.0.0.1:${serverPort}` } });
-  await start([tsx, 'apps/server/src/main.ts'], { cwd: root, env: { ...process.env, PORT: String(serverPort) } }, 'listening');
+  await start([tsx, 'apps/server/src/main.ts'], { cwd: root, env: { ...process.env, PORT: String(serverPort), ...(BASH ? { BASH_SECONDS: '25' } : {}) } }, 'listening');
   await start([vite, 'preview', '--port', String(webPort), '--strictPort', '--host', '127.0.0.1'], { cwd: client }, String(webPort));
   globalThis.BASE = `http://127.0.0.1:${webPort}`;
 
   const browser = await launchChromium();
   try {
+    if (BASH) {
+      const r = await bashShots(browser, serverPort);
+      console.log('BASH', JSON.stringify(r));
+      return;
+    }
     if (CHASE) {
       const r = await chaseShots(browser, serverPort);
       console.log('CHASE', JSON.stringify(r));

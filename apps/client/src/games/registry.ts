@@ -1,5 +1,7 @@
 import { ASSETS } from '../assets/manifest.js';
 import { ghostChaseAssets } from '../assets/ghost-chase/manifest.js';
+import { bumperBashAssets } from '../assets/bumper-bash/manifest.js';
+import { bumperBashScreens } from './bumper-bash.js';
 import { ghostChaseScreens } from './ghost-chase.js';
 import { slimeVolleyScreens } from './slime-volley.js';
 import type { GameDefinition } from './types.js';
@@ -37,6 +39,20 @@ export const GAMES: readonly GameDefinition[] = [
     howTo: ['Tap to jump over ground obstacles.', 'Swipe down to slide under hanging ones.', 'The phone with the ghost is in control.'],
     shareTitle: 'Play Ghost Chase with me',
     screens: ghostChaseScreens,
+  },
+  {
+    id: 'bumper-bash',
+    name: 'Bumper Bash',
+    description: "Crash into your friends. Don't get knocked out.",
+    cardArt: bumperBashAssets.cardArt.url,
+    icon: bumperBashAssets.gameIcon.url,
+    minPlayers: 2,
+    maxPlayers: 4,
+    status: 'available',
+    playLabel: 'PLAY',
+    howTo: ['Swipe anywhere to drive your car that way.', 'Bash the others over the outer rim.', 'Two lives each. The last car on the floor wins!'],
+    shareTitle: 'Play Bumper Bash with me',
+    screens: bumperBashScreens,
   },
   {
     // The approved arcade-home mocks end the list with this placeholder. No game behind it: no PLAY button.

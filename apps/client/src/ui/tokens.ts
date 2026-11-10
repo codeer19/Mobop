@@ -38,6 +38,18 @@ export const TEAM_COLOR = {
   cyan: { light: COLOR.cyan300, base: COLOR.cyan500, shadow: COLOR.cyan700 },
 } as const;
 
+/**
+ * Bumper Bash car colours (approved 2026-11-07, decision 0009 / design-preview/bumper-bash/README.md): RED is
+ * coral-500 / coral-700 / coral deep, BLUE the cyan ramp, GREEN the lime ramp, ORANGE the tangerine palette
+ * exception. Used inside Bumper Bash only (there are no teams there).
+ */
+export const CAR_COLOR = {
+  red: { light: COLOR.coral500, base: COLOR.coral700, shadow: '#A8302E' },
+  blue: { light: COLOR.cyan300, base: COLOR.cyan500, shadow: COLOR.cyan700 },
+  green: { light: COLOR.lime300, base: COLOR.lime500, shadow: COLOR.lime700 },
+  orange: { light: '#FFBE73', base: '#FF9131', shadow: '#DB661B' },
+} as const;
+
 /** Floor shadows: ink at 18% opacity. */
 export const FLOOR_SHADOW = 'rgba(42, 23, 69, 0.18)';
 

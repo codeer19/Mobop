@@ -28,8 +28,10 @@ export function parseJoinCode(href: string): string | null {
 
 export interface PracticeOptions {
   practice: boolean;
-  /** `?practice=1` = Slime Volley, `?practice=chase` = Ghost Chase. */
-  game?: 'slime-volley' | 'ghost-chase';
+  /** `?practice=1` = Slime Volley, `?practice=chase` = Ghost Chase, `?practice=bash` = Bumper Bash. */
+  game?: 'slime-volley' | 'ghost-chase' | 'bumper-bash';
+  /** Bumper Bash practice bots (`&bots=N`, 1..3). */
+  bots?: number;
   /** Points to win (`&to=N`, 1..11). */
   pointsToWin?: number;
   /** `&bot=0` turns the practice bot off (the ball simply lands on the cyan floor). */
@@ -46,6 +48,10 @@ export function parsePractice(href: string): PracticeOptions {
   }
   const p = url.searchParams.get('practice');
   if (p === 'chase') return { practice: true, game: 'ghost-chase' };
+  if (p === 'bash') {
+    const bots = Number.parseInt(url.searchParams.get('bots') ?? '', 10);
+    return Number.isInteger(bots) && bots >= 1 && bots <= 3 ? { practice: true, game: 'bumper-bash', bots } : { practice: true, game: 'bumper-bash' };
+  }
   if (p !== '1') return { practice: false };
   const to = Number.parseInt(url.searchParams.get('to') ?? '', 10);
   // `game` omitted = Slime Volley (keeps the v1 shape of this object)
