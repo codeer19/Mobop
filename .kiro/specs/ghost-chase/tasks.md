@@ -16,4 +16,4 @@ Design: `docs/decisions/0008-arcade-and-ghost-chase.md`. Requirements: `requirem
 - [x] 9. Ghost Chase Phaser scene and HUD: tiling track, parallax, obstacles, ghost animations, active and next-up indicators, seam and loop markers, local jump/slide prediction, game over screen, solo practice (`?practice=chase`) (game-engineer)
 - [x] 10. e2e: helpers with a `game` option; Ghost Chase specs on 2, 3 and 4 phones; navigation and leak specs; screenshots (qa-engineer)
 - [x] 11. Full unit and e2e run, visual review, fixes
-- [ ] 12. Debug APK; restart the LAN server; real-device test by the user
+- [ ] 12. Debug APK (done: dist/apk/mobop-debug.apk) and LAN server restarted (done); real-device test by the user (open)
