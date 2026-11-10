@@ -13,6 +13,7 @@ import type {
 } from '@mobop/protocol';
 import type { Intent, Team } from '@mobop/sim';
 import type { ChaseIntent } from '@mobop/chase-sim';
+import type { BashIntent } from '@mobop/bash-sim';
 import { LagCompensator, type LagCompSpec, type LagStats, type TimedIntent } from './lag-compensation.js';
 
 export type { TimedIntent } from './lag-compensation.js';
@@ -23,7 +24,7 @@ export interface RoomSink {
 }
 
 /** Every intent a room can queue. playerId always comes from the server's socket binding. */
-export type GameIntent = Intent | ChaseIntent;
+export type GameIntent = Intent | ChaseIntent | BashIntent;
 
 /** The seat fields a driver may read, and (in assignSeats) write. */
 export interface DriverSeat {

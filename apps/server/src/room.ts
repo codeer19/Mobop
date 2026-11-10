@@ -4,6 +4,7 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   type Avatar,
+  type BashSnap,
   type ChaseSnap,
   type DeviceInfo,
   type ErrorCode,
@@ -15,11 +16,14 @@ import {
 } from '@mobop/protocol';
 import type { Court, Intent, SimEvent, SimState, Team } from '@mobop/sim';
 import type { ChaseEvent, ChaseIntent, ChaseState, Track } from '@mobop/chase-sim';
+import type { Arena, BashEvent, BashIntent, BashState } from '@mobop/bash-sim';
 import {
   newPlayerId,
   newSeatToken,
   newSeed,
+  realBashSim,
   realChaseSim,
+  type BashSimApi,
   type ChaseSimApi,
   type Clock,
   type Logger,
@@ -30,18 +34,24 @@ import {
 } from './deps.js';
 import { FixedStepLoop } from './fixed-step-loop.js';
 import { GameRuntime, type DriverSlot, type GameIntent, type RoomSink, type TimedIntent } from './game-driver.js';
+import { createBumperBashDriver, type BashOverrides } from './bumper-bash-driver.js';
 import { createGhostChaseDriver } from './ghost-chase-driver.js';
 import type { LagStats } from './lag-compensation.js';
 import { createSlimeVolleyDriver } from './slime-volley-driver.js';
 
 export type { RoomSink } from './game-driver.js';
 export type { MatchOverrides } from './slime-volley-driver.js';
+export type { BashOverrides } from './bumper-bash-driver.js';
 import type { MatchOverrides } from './slime-volley-driver.js';
 
 export interface RoomDeps {
   sim: SimApi;
   /** Ghost Chase sim. Default: the real @mobop/chase-sim. */
   chaseSim?: ChaseSimApi;
+  /** Bumper Bash sim. Default: the real @mobop/bash-sim. */
+  bashSim?: BashSimApi;
+  /** Bumper Bash match length / lives overrides (test/dev env). Omitted = sim defaults. */
+  bash?: BashOverrides;
   /** Monotonic ms, drives the game loop and seat holds. */
   now: Clock;
   /** Monotonic ms since server start, stamped on snapshots. */
@@ -79,13 +89,17 @@ export type JoinResult =
 
 type SlimeRuntime = GameRuntime<'slime-volley', Court, SimState, Intent, SimEvent, GameSnap>;
 type ChaseRuntime = GameRuntime<'ghost-chase', Track, ChaseState, ChaseIntent, ChaseEvent, ChaseSnap>;
-type AnyRuntime = SlimeRuntime | ChaseRuntime;
+type BashRuntime = GameRuntime<'bumper-bash', Arena, BashState, BashIntent, BashEvent, BashSnap>;
+type AnyRuntime = SlimeRuntime | ChaseRuntime | BashRuntime;
 
 const STEP_MS = 1000 / 60;
 const MAX_PENDING_INTENTS = 64;
 
 function createRuntime(gameId: GameId, d: RoomDeps): AnyRuntime {
   if (gameId === 'ghost-chase') return new GameRuntime(createGhostChaseDriver(d.chaseSim ?? realChaseSim), d.sink, d.serverTime);
+  if (gameId === 'bumper-bash') {
+    return new GameRuntime(createBumperBashDriver(d.bashSim ?? realBashSim, d.bash), d.sink, d.serverTime);
+  }
   return new GameRuntime(createSlimeVolleyDriver(d.sim, d.match), d.sink, d.serverTime);
 }
 
@@ -150,6 +164,18 @@ export class Room {
   get currentTrack(): Track | null {
     const g = this.game;
     return g.gameId === 'ghost-chase' ? g.layout : null;
+  }
+
+  /** Bumper Bash match state (null in other rooms). */
+  get bashState(): BashState | null {
+    const g = this.game;
+    return g.gameId === 'bumper-bash' ? g.state : null;
+  }
+
+  /** Bumper Bash arena (null in other rooms). */
+  get currentArena(): Arena | null {
+    const g = this.game;
+    return g.gameId === 'bumper-bash' ? g.layout : null;
   }
 
   /** Best finished Ghost Chase distance in this room (mm); 0 for Slime Volley. */
@@ -284,7 +310,7 @@ export class Room {
     return true;
   }
 
-  /** Teams follow the player count (Slime Volley) or do not exist (Ghost Chase): a manual switch is always rejected. */
+  /** Teams follow the player count (Slime Volley) or do not exist (Ghost Chase, Bumper Bash): a manual switch is always rejected. */
   setTeam(playerId: string, _team: Team): boolean {
     if (!this.seats.has(playerId)) return false;
     return this.fail(playerId, 'teams_auto', 'Teams are picked automatically from the number of players.');

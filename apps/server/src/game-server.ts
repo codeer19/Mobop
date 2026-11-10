@@ -22,13 +22,14 @@ import {
   systemTimers,
   type Clock,
   type Logger,
+  type BashSimApi,
   type ChaseSimApi,
   type Random,
   type SimApi,
   type Timers,
 } from './deps.js';
 import { RoomRegistry } from './room-registry.js';
-import type { MatchOverrides, Room, RoomSink } from './room.js';
+import type { BashOverrides, MatchOverrides, Room, RoomSink } from './room.js';
 import { TokenBucket } from './token-bucket.js';
 import { clientDistFromEnv, createStaticHandler } from './static-files.js';
 
@@ -46,11 +47,15 @@ export interface GameServerOptions {
   sim?: SimApi;
   /** Ghost Chase sim. Default: the real @mobop/chase-sim. */
   chaseSim?: ChaseSimApi;
+  /** Bumper Bash sim. Default: the real @mobop/bash-sim. */
+  bashSim?: BashSimApi;
+  /** Bumper Bash match length / lives overrides for every room (env BASH_SECONDS, BASH_LIVES). */
+  bash?: BashOverrides;
   log?: Logger;
   now?: Clock;
   timers?: Timers;
   random?: Random;
-  /** Max input events (flick + tap + jump + slide) per socket per second. */
+  /** Max input events (flick + tap + jump + slide + drive) per socket per second. */
   inputsPerSecond?: number;
   /**
    * Folder with the built web client to serve over HTTP (SPA fallback to index.html).
@@ -160,6 +165,8 @@ export async function startGameServer(opts: GameServerOptions = {}): Promise<Gam
   const rooms = new RoomRegistry({
     sim: opts.sim ?? realSim,
     ...(opts.chaseSim ? { chaseSim: opts.chaseSim } : {}),
+    ...(opts.bashSim ? { bashSim: opts.bashSim } : {}),
+    ...(opts.bash ? { bash: { ...opts.bash } } : {}),
     now,
     serverTime,
     timers,
@@ -319,6 +326,13 @@ export async function startGameServer(opts: GameServerOptions = {}): Promise<Gam
     on('input:slide', inputBucket, (data) => {
       const b = bindings.get(socket);
       if (b) b.room.input({ kind: 'slide', playerId: b.playerId }, data.renderTick);
+    });
+
+    // Bumper Bash: one swipe = one drive impulse. Shares the per-socket input bucket. No lag compensation in v1:
+    // renderTick is validated and passed on, and the driver applies the swipe on the current tick.
+    on('input:drive', inputBucket, (data) => {
+      const b = bindings.get(socket);
+      if (b) b.room.input({ kind: 'drive', playerId: b.playerId, vx: data.vx, vy: data.vy }, data.renderTick);
     });
 
     on<'clock:ping', ClockPingAck>('clock:ping', controlBucket, (data, ack) => {

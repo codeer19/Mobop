@@ -6,6 +6,7 @@ import {
   gameRematchSchema,
   gameStartSchema,
   inputFlickSchema,
+  inputDriveSchema,
   inputJumpSchema,
   inputSlideSchema,
   inputTapSchema,
@@ -41,6 +42,14 @@ import {
   type ChaseLayout,
   type ChaseSnap,
 } from './chase-messages.js';
+import {
+  bashEventsSchema,
+  bashLayoutSchema,
+  bashSnapSchema,
+  type BashEvents,
+  type BashLayout,
+  type BashSnap,
+} from './bash-messages.js';
 
 /** Validation schema for each client → server event (the server parses every payload with these). */
 export const clientEventSchemas = {
@@ -56,6 +65,7 @@ export const clientEventSchemas = {
   'input:tap': inputTapSchema,
   'input:jump': inputJumpSchema,
   'input:slide': inputSlideSchema,
+  'input:drive': inputDriveSchema,
   'game:rematch': gameRematchSchema,
   'game:lobby': gameLobbySchema,
   'clock:ping': clockPingSchema,
@@ -71,6 +81,9 @@ export const serverEventSchemas = {
   'chase:layout': chaseLayoutSchema,
   'chase:snap': chaseSnapSchema,
   'chase:events': chaseEventsSchema,
+  'bash:layout': bashLayoutSchema,
+  'bash:snap': bashSnapSchema,
+  'bash:events': bashEventsSchema,
   error: errorMessageSchema,
 } as const;
 
@@ -95,6 +108,7 @@ export interface ClientToServerEvents {
   'input:tap': (payload: In<typeof inputTapSchema>) => void;
   'input:jump': (payload: In<typeof inputJumpSchema>) => void;
   'input:slide': (payload: In<typeof inputSlideSchema>) => void;
+  'input:drive': (payload: In<typeof inputDriveSchema>) => void;
   'game:rematch': (payload?: In<typeof gameRematchSchema>) => void;
   'game:lobby': (payload?: In<typeof gameLobbySchema>) => void;
   'clock:ping': (payload: In<typeof clockPingSchema>, ack: Ack<ClockPingAck>) => void;
@@ -110,6 +124,9 @@ export interface ServerToClientEvents {
   'chase:layout': (payload: ChaseLayout) => void;
   'chase:snap': (payload: ChaseSnap) => void;
   'chase:events': (payload: ChaseEvents) => void;
+  'bash:layout': (payload: BashLayout) => void;
+  'bash:snap': (payload: BashSnap) => void;
+  'bash:events': (payload: BashEvents) => void;
   error: (payload: ErrorMessage) => void;
 }
 

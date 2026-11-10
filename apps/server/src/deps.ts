@@ -4,6 +4,16 @@ import * as sim from '@mobop/sim';
 import type { Court, DeviceSlot, Intent, MatchOptions, SimState, StepResult } from '@mobop/sim';
 import * as chase from '@mobop/chase-sim';
 import type { ChaseIntent, ChaseState, ChaseStepResult, RunOptions, Track, TrackSlot } from '@mobop/chase-sim';
+import * as bash from '@mobop/bash-sim';
+import type {
+  Arena,
+  ArenaSlot,
+  BashIntent,
+  BashState,
+  BashStepResult,
+  CarColour,
+  MatchOptions as BashMatchOptions,
+} from '@mobop/bash-sim';
 
 /** The subset of @mobop/sim the server calls. Injected so room logic can be tested with a fake. */
 export interface SimApi {
@@ -33,6 +43,25 @@ export const realChaseSim: ChaseSimApi = {
   createRun: chase.createRun,
   step: chase.step,
   setPaused: chase.setPaused,
+};
+
+/** The subset of @mobop/bash-sim the server calls (Bumper Bash). Injected like SimApi. */
+export interface BashSimApi {
+  buildArena(slots: readonly ArenaSlot[], opts?: { gapMm?: number }): Arena;
+  createMatch(
+    arena: Arena,
+    players: readonly { playerId: string; colour: CarColour }[],
+    opts: BashMatchOptions,
+  ): BashState;
+  step(state: BashState, intents: readonly BashIntent[]): BashStepResult;
+  setPaused(state: BashState, paused: boolean): BashState;
+}
+
+export const realBashSim: BashSimApi = {
+  buildArena: bash.buildArena,
+  createMatch: bash.createMatch,
+  step: bash.step,
+  setPaused: bash.setPaused,
 };
 
 /** Opaque timer handle (a NodeJS.Timeout for the system timers). */

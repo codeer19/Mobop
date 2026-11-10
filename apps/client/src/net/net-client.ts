@@ -5,11 +5,14 @@
 import { io as socketIo, type Socket } from 'socket.io-client';
 import type { Court, Team } from '@mobop/sim';
 import type { Track } from '@mobop/chase-sim';
+import type { Arena } from '@mobop/bash-sim';
 import {
+  BASH_LIMITS,
   INPUT_LIMITS,
   clockPingAckSchema,
   deviceInfoSchema,
   gameIdSchema,
+  inputDriveSchema,
   inputFlickSchema,
   inputJumpSchema,
   inputSlideSchema,
@@ -28,6 +31,7 @@ import {
 } from '@mobop/protocol';
 import {
   JoinError,
+  type BashStateSource,
   type ChaseStateSource,
   type DeviceMetrics,
   type GameStateSource,
@@ -36,6 +40,7 @@ import {
   type RoomSession,
 } from './contract.js';
 import { ClockSync } from './clock-sync.js';
+import { BashInterpolator } from './bash-interpolation.js';
 import { ChaseInterpolator } from './chase-interpolation.js';
 import { SnapshotInterpolator } from './interpolation.js';
 import { SessionStore, defaultStorage, type SessionStorage } from './session-store.js';
@@ -83,11 +88,12 @@ class SocketNetClient implements NetClient {
   private readonly makeSocket: typeof socketIo;
   private readonly url: string;
   private socket: GameSocket | null = null;
-  private view: NetView = { status: 'idle', session: null, room: null, court: null, track: null, paused: null, lastError: null };
+  private view: NetView = { status: 'idle', session: null, room: null, court: null, track: null, arena: null, paused: null, lastError: null };
   private readonly listeners = new Set<() => void>();
   private readonly clock = new ClockSync();
   private readonly interp: SnapshotInterpolator;
   private readonly chaseInterp: ChaseInterpolator;
+  private readonly bashInterp: BashInterpolator;
   /** Display name used for the current session (needed to re-join). */
   private name = '';
   /** True once the server has (re)seated this socket in the session's room. */
@@ -100,6 +106,8 @@ class SocketNetClient implements NetClient {
   private orphanCourt: Court | null = null;
   /** chase:layout that arrived before the ack. */
   private orphanTrack: Track | null = null;
+  /** bash:layout that arrived before the ack. */
+  private orphanArena: Arena | null = null;
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private pingInterval: ReturnType<typeof setInterval> | null = null;
   private errorTimer: ReturnType<typeof setTimeout> | null = null;
@@ -111,6 +119,7 @@ class SocketNetClient implements NetClient {
 
   readonly game: GameStateSource;
   readonly chase: ChaseStateSource;
+  readonly bash: BashStateSource;
 
   constructor(opts: NetClientOptions) {
     this.url = opts.url;
@@ -119,8 +128,10 @@ class SocketNetClient implements NetClient {
     this.makeSocket = opts.io ?? socketIo;
     this.interp = new SnapshotInterpolator({ serverTimeAt: (t) => this.clock.serverTimeAt(t) });
     this.chaseInterp = new ChaseInterpolator({ serverTimeAt: (t) => this.clock.serverTimeAt(t) });
+    this.bashInterp = new BashInterpolator({ serverTimeAt: (t) => this.clock.serverTimeAt(t) });
     this.game = this.createGameSource();
     this.chase = this.createChaseSource();
+    this.bash = this.createBashSource();
   }
 
   // ---------- view store ----------
@@ -215,6 +226,7 @@ class SocketNetClient implements NetClient {
           this.orphanRoomState = null;
           this.orphanCourt = null;
           this.orphanTrack = null;
+          this.orphanArena = null;
         }
         return null;
       }
@@ -349,6 +361,36 @@ class SocketNetClient implements NetClient {
     };
   }
 
+  private createBashSource(): BashStateSource {
+    return {
+      sample: (nowMs) => this.bashInterp.sample(nowMs),
+      latest: () => this.bashInterp.latest(),
+      drainEvents: () => this.bashInterp.drainEvents(),
+      arena: () => this.view.arena ?? null,
+      localPlayerId: () => this.view.session?.playerId ?? null,
+      localSlot: () => {
+        const id = this.view.session?.playerId;
+        const i = this.view.arena?.rects.findIndex((r) => r.playerId === id) ?? -1;
+        return id === undefined || i < 0 ? null : i;
+      },
+      drive: (vx, vy) => {
+        // NaN fails the schema (and is not clamped into range); finite values are clamped to the wire bound.
+        const parsed = inputDriveSchema.safeParse({
+          vx: clamp(vx, BASH_LIMITS.driveSpeedMmS),
+          vy: clamp(vy, BASH_LIMITS.driveSpeedMmS),
+          renderTick: this.currentBashRenderTick(),
+        });
+        if (parsed.success && this.canSendInput('bumper-bash')) this.socket?.emit('input:drive', parsed.data);
+      },
+    };
+  }
+
+  /** The fractional bash tick of the frame the player saw (last sample()); the server may use it for lag compensation later. */
+  private currentBashRenderTick(): number {
+    const t = this.bashInterp.renderTick ?? this.bashInterp.renderTickAt(this.now()) ?? 0;
+    return Math.min(INPUT_LIMITS.renderTickMax, Math.max(0, t));
+  }
+
   /**
    * The fractional chase tick of the frame the player saw: the last sample() (server tick base, since the
    * interpolator's ticks are the snapshots' sim ticks). The server applies the intent at round(tick),
@@ -359,17 +401,19 @@ class SocketNetClient implements NetClient {
     return Math.min(INPUT_LIMITS.renderTickMax, Math.max(0, t));
   }
 
-  /** Drop both games' interpolation state and undelivered events (keeps the current layouts). */
+  /** Drop every game's interpolation state and undelivered events (keeps the current layouts). */
   private resetRuns(): void {
     this.interp.reset();
     this.interp.setCourt(this.view.court);
     this.chaseInterp.dropRun();
+    this.bashInterp.dropMatch();
   }
 
-  /** Drop everything of both games, layouts included. */
+  /** Drop everything of every game, layouts included. */
   private resetGames(): void {
     this.interp.reset();
     this.chaseInterp.reset();
+    this.bashInterp.reset();
   }
 
   /** The tick the player was looking at: the last sampled render tick, floored. */
@@ -401,17 +445,20 @@ class SocketNetClient implements NetClient {
     const orphan = this.orphanRoomState?.code === session.code ? this.orphanRoomState : null;
     const orphanCourt = orphan && orphan.phase !== 'lobby' ? this.orphanCourt : null;
     const orphanTrack = orphan && orphan.phase !== 'lobby' ? this.orphanTrack : null;
+    const orphanArena = orphan && orphan.phase !== 'lobby' ? this.orphanArena : null;
     this.orphanRoomState = null;
     this.orphanCourt = null;
     this.orphanTrack = null;
+    this.orphanArena = null;
     if (switched) {
       this.interp.setCourt(orphanCourt);
       this.chaseInterp.setTrack(orphanTrack);
+      this.bashInterp.setArena(orphanArena);
     }
     this.patch({
       session: { ...session },
       status: this.socket?.connected ? 'connected' : this.view.status,
-      ...(switched ? { room: orphan, court: orphanCourt, track: orphanTrack, paused: null } : {}),
+      ...(switched ? { room: orphan, court: orphanCourt, track: orphanTrack, arena: orphanArena, paused: null } : {}),
     });
   }
 
@@ -421,7 +468,8 @@ class SocketNetClient implements NetClient {
     this.orphanRoomState = null;
     this.orphanCourt = null;
     this.orphanTrack = null;
-    this.patch({ session: null, room: null, court: null, track: null, paused: null });
+    this.orphanArena = null;
+    this.patch({ session: null, room: null, court: null, track: null, arena: null, paused: null });
   }
 
   /** After a reconnect: reclaim the held seat with the stored token. */
@@ -537,7 +585,7 @@ class SocketNetClient implements NetClient {
       else if (runStarts) this.resetRuns();
       this.patch({
         room,
-        ...(leftMatch ? { court: null, track: null } : {}),
+        ...(leftMatch ? { court: null, track: null, arena: null } : {}),
         ...(room.phase !== 'playing' ? { paused: null } : {}),
       });
     });
@@ -571,6 +619,26 @@ class SocketNetClient implements NetClient {
     this.listen(socket, 'chase:events', (msg) => {
       if (!this.view.session) return;
       this.chaseInterp.pushEvents(msg.tick, msg.events);
+    });
+
+    this.listen(socket, 'bash:layout', (layout) => {
+      if (!this.view.session) {
+        this.orphanArena = layout.arena;
+        return;
+      }
+      this.resetGames();
+      this.bashInterp.setArena(layout.arena);
+      this.patch({ arena: layout.arena });
+    });
+
+    this.listen(socket, 'bash:snap', (snap) => {
+      if (!this.view.session) return;
+      this.bashInterp.pushSnapshot(snap, this.now());
+    });
+
+    this.listen(socket, 'bash:events', (msg) => {
+      if (!this.view.session) return;
+      this.bashInterp.pushEvents(msg.tick, msg.events);
     });
 
     this.listen(socket, 'game:snap', (snap) => {

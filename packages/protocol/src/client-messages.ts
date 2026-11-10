@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Intent } from '@mobop/sim';
 import {
   AVATARS,
+  BASH_LIMITS,
   DEVICE_LIMITS,
   GAME_IDS,
   INPUT_LIMITS,
@@ -98,6 +99,14 @@ const chaseRenderTick = z.number().min(0).max(INPUT_LIMITS.renderTickMax);
 export const inputJumpSchema = z.object({ renderTick: chaseRenderTick });
 export const inputSlideSchema = z.object({ renderTick: chaseRenderTick });
 
+/**
+ * Bumper Bash: one swipe = one drive impulse. vx, vy are the swipe's average finger velocity in world mm/s
+ * (finite, |v| <= BASH_LIMITS.driveSpeedMmS per axis). renderTick is the fractional bash tick the phone
+ * showed; v1 has no lag compensation (decision 0009) so the server applies the swipe on its current tick,
+ * but the field is validated now so compensation can be added without a wire change.
+ */
+const driveSpeed = boundedNumber(BASH_LIMITS.driveSpeedMmS);
+export const inputDriveSchema = z.object({ vx: driveSpeed, vy: driveSpeed, renderTick: chaseRenderTick });
 export const gameRematchSchema = emptySchema;
 
 /** Back to Lobby: allowed in `results` or `arranging`. Sends the whole room to the lobby. */
@@ -145,6 +154,7 @@ export type InputFlick = z.output<typeof inputFlickSchema>;
 export type InputTap = z.output<typeof inputTapSchema>;
 export type InputJump = z.output<typeof inputJumpSchema>;
 export type InputSlide = z.output<typeof inputSlideSchema>;
+export type InputDrive = z.output<typeof inputDriveSchema>;
 export type GameRematch = z.output<typeof gameRematchSchema>;
 export type GameLobby = z.output<typeof gameLobbySchema>;
 export type ClockPing = z.output<typeof clockPingSchema>;

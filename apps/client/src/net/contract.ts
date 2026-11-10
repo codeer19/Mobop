@@ -5,7 +5,8 @@
  */
 import type { Ball, Court, Mood, Phase, SimEvent, Team } from '@mobop/sim';
 import type { ChaseEvent, ChasePhase, Ghost, Obstacle, Track } from '@mobop/chase-sim';
-import type { GameId, GamePaused, RoomState } from '@mobop/protocol';
+import type { Arena, BashEvent, BashPhase, RoundRect } from '@mobop/bash-sim';
+import type { GameId, GamePaused, RoomState, SnapCar } from '@mobop/protocol';
 
 /** Physical screen metrics of this phone. */
 export interface DeviceMetrics {
@@ -43,6 +44,11 @@ export interface NetView {
    * static placeholder views written before Ghost Chase (e.g. NO_SERVER_VIEW) stay valid. Read as `view.track ?? null`.
    */
   track?: Track | null;
+  /**
+   * Bumper Bash arena (bash:layout), or null. Always present on views from NetClient; optional for the same
+   * reason as `track`. Read as `view.arena ?? null`.
+   */
+  arena?: Arena | null;
   paused: GamePaused | null;
   /** Latest server error message (cleared after 4 s). */
   lastError: { code: string; message: string } | null;
@@ -167,6 +173,57 @@ export interface ChaseStateSource {
   slide(): void;
 }
 
+/**
+ * A Bumper Bash car as drawn: the snapshot car (playerId, colour, slot, x, y, vx, vy, angle, spin, state,
+ * stateTicks, lives, protected, kos). x, y, vx, vy, angle and spin are interpolated.
+ */
+export type RenderCar = SnapCar;
+
+/** One interpolated Bumper Bash frame for rendering. */
+export interface BashFrame {
+  /** Fractional bash tick being shown (about 100 ms behind the server). */
+  tick: number;
+  phase: BashPhase;
+  phaseTicks: number;
+  paused: boolean;
+  /** The current knockout line (newer snapshot; it shrinks during overtime). */
+  line: RoundRect;
+  /** Battle ticks left on the clock (newer snapshot). Seconds shown = Math.ceil(clockTicks / 60). */
+  clockTicks: number;
+  /** Every car in arena.rects order (cars[i].slot === i), including falling / respawning / out ones. */
+  cars: RenderCar[];
+  /** Winner's player id once phase is 'over' (null = draw or not over). */
+  winner: string | null;
+  /** Final ranking once phase is 'over' (1st first); empty before. */
+  ranking: string[];
+}
+
+export interface BashTimedEvent {
+  tick: number;
+  event: BashEvent;
+}
+
+/** What the Bumper Bash scene consumes. Implemented by the network layer (and a practice source). */
+export interface BashStateSource {
+  /** Interpolated state for "now" (performance.now() ms), about 100 ms behind the server. null before the first snapshot. */
+  sample(nowMs: number): BashFrame | null;
+  /**
+   * The newest authoritative state with no delay (latest snapshot, plus later ko/out/matchEnd events
+   * already received applied). Use it for the results screen. Null before the first snapshot.
+   */
+  latest(): BashFrame | null;
+  /** Events whose tick the render tick has reached, in tick order. Each event is returned exactly once. */
+  drainEvents(): BashTimedEvent[];
+  /** The arena, or null before bash:layout. */
+  arena(): Arena | null;
+  /** This phone's player id. */
+  localPlayerId(): string | null;
+  /** This phone's index in arena.rects (= its car's slot and colour seat), or null. */
+  localSlot(): number | null;
+  /** One swipe: average finger velocity in world mm/s. Sent only while the room is playing Bumper Bash. */
+  drive(vx: number, vy: number): void;
+}
+
 /** The client's network facade. */
 export interface NetClient {
   getView(): NetView;
@@ -193,5 +250,7 @@ export interface NetClient {
   readonly game: GameStateSource;
   /** Ghost Chase state. */
   readonly chase: ChaseStateSource;
+  /** Bumper Bash state. */
+  readonly bash: BashStateSource;
   dispose(): void;
 }

@@ -9,7 +9,7 @@ export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
 
 /** Games in the arcade. A room's game is fixed when it is created (decision 0008). */
-export const GAME_IDS = ['slime-volley', 'ghost-chase'] as const;
+export const GAME_IDS = ['slime-volley', 'ghost-chase', 'bumper-bash'] as const;
 export type GameId = (typeof GAME_IDS)[number];
 /** `room:create` without a gameId creates a Slime Volley room (old clients, e2e). */
 export const DEFAULT_GAME_ID: GameId = 'slime-volley';
@@ -29,6 +29,29 @@ export const CHASE_LIMITS = {
    */
   rewindMaxTicks: 9,
 } as const;
+
+/** Bumper Bash wire limits (decision 0009). */
+export const BASH_LIMITS = {
+  /** |vx|, |vy| of an input:drive swipe in world mm/s. The sim maps speed to power and caps it far lower. */
+  driveSpeedMmS: 5000,
+  /** At most this many events per bash:events message. */
+  maxEvents: 64,
+  /** Sanity bound on lives on the wire (the sim default is 2). */
+  maxLives: 99,
+} as const;
+
+/**
+ * Bumper Bash car colour by seat. The seat is the player's `slot` in room:state (join order, left to right),
+ * which is also the car's index in arena.rects / bash:snap cars. Seat 0 red, 1 blue, 2 green, 3 orange.
+ */
+export const BASH_CAR_COLOURS = ['red', 'blue', 'green', 'orange'] as const;
+
+/** Car colour of the player in seat `slot` (0-based). Out-of-range slots wrap (never happens: max 4 players). */
+export function carColourForSlot(slot: number): (typeof BASH_CAR_COLOURS)[number] {
+  const n = BASH_CAR_COLOURS.length;
+  const i = ((Math.trunc(slot) % n) + n) % n;
+  return BASH_CAR_COLOURS[i] ?? 'red';
+}
 
 export const NAME_MIN_LENGTH = 1;
 export const NAME_MAX_LENGTH = 16;
@@ -78,6 +101,7 @@ export const C2S = {
   inputTap: 'input:tap',
   inputJump: 'input:jump',
   inputSlide: 'input:slide',
+  inputDrive: 'input:drive',
   gameRematch: 'game:rematch',
   gameLobby: 'game:lobby',
   clockPing: 'clock:ping',
@@ -93,6 +117,9 @@ export const S2C = {
   chaseLayout: 'chase:layout',
   chaseSnap: 'chase:snap',
   chaseEvents: 'chase:events',
+  bashLayout: 'bash:layout',
+  bashSnap: 'bash:snap',
+  bashEvents: 'bash:events',
   error: 'error',
 } as const;
 

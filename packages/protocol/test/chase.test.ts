@@ -19,8 +19,8 @@ const events = serverEventSchemas['chase:events'];
 const rect0 = track.rects[0]!;
 
 describe('game id', () => {
-  it('lists both games, defaults to slime-volley', () => {
-    expect(GAME_IDS).toEqual(['slime-volley', 'ghost-chase']);
+  it('lists every game, defaults to slime-volley', () => {
+    expect(GAME_IDS).toEqual(['slime-volley', 'ghost-chase', 'bumper-bash']);
     expect(DEFAULT_GAME_ID).toBe('slime-volley');
     for (const g of GAME_IDS) expect(gameIdSchema.parse(g)).toBe(g);
     for (const bad of ['', 'Slime-Volley', 'pong', 1, null]) expect(ok(gameIdSchema, bad)).toBe(false);

@@ -153,3 +153,21 @@ describe('startGameServer({ match }) with the real sim', () => {
     expect(snap.clockTicks).toBe(20 * TICK_HZ);
   });
 });
+
+describe('BASH_SECONDS / BASH_LIVES (Bumper Bash)', () => {
+  it('parses in-range integers into overrides.bash and leaves the Slime Volley match alone', () => {
+    expect(parseEnvOverrides({ BASH_SECONDS: '20', BASH_LIVES: '3' })).toEqual({
+      overrides: { bash: { matchSeconds: 20, lives: 3 } },
+      errors: [],
+    });
+    expect(parseEnvOverrides({ BASH_LIVES: '1' }).overrides).toEqual({ bash: { lives: 1 } });
+    expect(parseEnvOverrides({ MATCH_SECONDS: '30' }).overrides).toEqual({ match: { matchSeconds: 30 } });
+  });
+
+  it('reports and ignores bad values', () => {
+    const r = parseEnvOverrides({ BASH_SECONDS: '2', BASH_LIVES: 'x' });
+    expect(r.overrides).toEqual({});
+    expect(r.errors).toHaveLength(2);
+    expect(parseEnvOverrides({ BASH_LIVES: '10' }).errors).toHaveLength(1);
+  });
+});

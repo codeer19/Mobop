@@ -17,6 +17,7 @@ import {
   type ServerToClientEvents,
 } from '../src/index.js';
 import { allChaseEvents, chaseSnap, track } from './chase-fixtures.js';
+import { allBashEvents, arena, bashSnap } from './bash-fixtures.js';
 
 const TOKEN = '0123456789abcdef0123456789abcdef';
 
@@ -64,6 +65,7 @@ const clientSamples: { [K in keyof typeof clientEventSchemas]: unknown } = {
   'input:tap': { touchX: 30, touchY: 100, renderTick: 121 },
   'input:jump': { renderTick: 122 },
   'input:slide': { renderTick: 123 },
+  'input:drive': { vx: 420.5, vy: -310, renderTick: 124.5 },
   'game:rematch': {},
   'game:lobby': {},
   'clock:ping': { t0: 12345.678 },
@@ -117,6 +119,9 @@ const serverSamples: { [K in keyof ServerToClientEvents]: unknown } = {
   'chase:layout': { track },
   'chase:snap': chaseSnap,
   'chase:events': { tick: 401, events: allChaseEvents },
+  'bash:layout': { arena },
+  'bash:snap': bashSnap,
+  'bash:events': { tick: 901, events: allBashEvents },
   error: { code: 'not_host', message: 'Only the host can start the game.' },
 };
 

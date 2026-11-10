@@ -23,6 +23,7 @@ const server = await startGameServer({
   clientDist,
   holdMs,
   match,
+  ...(overrides.bash ? { bash: overrides.bash } : {}),
   log: consoleLogger,
 });
 consoleLogger.info(`listening on ${host}:${server.port}`, {
@@ -31,6 +32,7 @@ consoleLogger.info(`listening on ${host}:${server.port}`, {
   holdMs,
   pointsToWin: match.pointsToWin,
   matchSeconds: match.matchSeconds ?? 'no time limit',
+  bash: overrides.bash ?? 'sim defaults',
 });
 
 const urls = host === '0.0.0.0' || host === '::' ? lanUrls(server.port) : [`http://${host}:${server.port}`];
