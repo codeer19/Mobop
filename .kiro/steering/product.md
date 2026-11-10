@@ -17,7 +17,8 @@ MOBOP is a multiplayer party arcade for phones. Friends put their phones side by
 |---|------|--------|
 | 1 | Slime Volley | Playable. Do not change its gameplay while building Ghost Chase. |
 | 2 | Ghost Chase | **In progress** (user brief 2026-11-07, `.kiro/specs/ghost-chase/`). Art ✅ approved by the user on 2026-11-07 ("approved"): every file in `design-preview/ghost-chase/` as of commit `a5ad832`, including the arcade home and game card mocks. |
-| 3+ | Other originals | Future. Do not build. They register in the arcade game registry when they exist. |
+| 3 | Bumper Bash | **In progress** (user brief 2026-11-07, `docs/decisions/0009-bumper-bash.md`). Art ✅ approved by the user on 2026-11-07 ("approved"): every file in `design-preview/bumper-bash/` as of commit `a401720`, including the tangerine orange car (palette exception, Bumper Bash only) and coral/cyan/lime car colours (no teams in Bumper Bash). |
+| 4+ | Other originals | Future. Do not build. They register in the arcade game registry when they exist. |
 
 The app opens on the **arcade home screen**: a list of game cards built from a game registry. Choosing a card opens that game's create/join flow. Joining by code or link always lands in the game the room was created for.
 
