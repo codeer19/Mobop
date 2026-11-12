@@ -39,8 +39,11 @@ test('1 the app opens on the arcade home: a card per game, coming-soon is not pl
 
     const cards = await phone.page.locator('[data-testid^="game-card-"]').evaluateAll((els) => els.map((e) => ({ id: e.getAttribute('data-testid'), text: (e as HTMLElement).innerText, soon: e.getAttribute('aria-disabled'), buttons: e.querySelectorAll('button').length })));
     record('home.cards', cards);
-    expect(cards.map((c) => c.id)).toEqual(['game-card-slime-volley', 'game-card-ghost-chase', 'game-card-coming-soon']);
-    const [sv, gc, soon] = cards as [(typeof cards)[number], (typeof cards)[number], (typeof cards)[number]];
+    expect(cards.map((c) => c.id)).toEqual(['game-card-slime-volley', 'game-card-ghost-chase', 'game-card-bumper-bash', 'game-card-coming-soon']);
+    const [sv, gc, bb, soon] = cards as [(typeof cards)[number], (typeof cards)[number], (typeof cards)[number], (typeof cards)[number]];
+    expect(bb.text).toMatch(/bumper bash/i);
+    expect(bb.text).toMatch(/Crash into your friends\.\s+Don't get knocked out\./);
+    expect(bb.buttons, 'Bumper Bash card has one PLAY button').toBe(1);
     expect(sv.text).toMatch(/slime volley/i);
     expect(sv.text).toContain('Swipe, bounce and smash your way to victory.');
     expect(sv.text).toMatch(/2.4 PHONES/);

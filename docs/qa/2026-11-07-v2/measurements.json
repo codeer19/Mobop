@@ -2,143 +2,143 @@
   "board.n2": {
     "format": "1V1",
     "tickSpreadSeries": [
+      0,
+      0.4,
       0.1,
-      0,
-      0.3,
       0.2,
-      0,
-      0,
+      0.2,
       0.4,
-      0.3,
       0.4,
-      0.4
+      0.1,
+      0.1,
+      0.2
     ],
-    "medianTickSpread": 0.29,
+    "medianTickSpread": 0.18,
     "maxTickSpread": 0.43
   },
   "board.n3": {
     "format": "1V2",
     "tickSpreadSeries": [
-      0,
       0.2,
-      0.3,
-      0.3,
+      0.5,
       0.4,
       0.4,
+      0.3,
       0.2,
-      0.2,
-      0.7,
-      0.6
+      0.4,
+      2.8,
+      1.6,
+      2.2
     ],
-    "medianTickSpread": 0.31,
-    "maxTickSpread": 0.7
+    "medianTickSpread": 0.43,
+    "maxTickSpread": 2.76
   },
   "board.n4": {
     "format": "2V2",
     "tickSpreadSeries": [
       0.1,
-      0.4,
       0.2,
-      0.4,
-      0.8,
-      0.8,
+      0.9,
       0.7,
-      3.3,
-      1.8,
-      15.1
+      0.5,
+      0.7,
+      2.5,
+      0.6,
+      1.6,
+      0.5
     ],
-    "medianTickSpread": 0.81,
-    "maxTickSpread": 15.1
+    "medianTickSpread": 0.66,
+    "maxTickSpread": 2.54
   },
   "cross.n2": {
     "durationS": 10.1,
-    "hitEvents": 2,
+    "hitEvents": 5,
     "distinctHitters": 2,
-    "netCrossEvents": 2,
-    "points": 2,
+    "netCrossEvents": 5,
+    "points": 1,
     "seams": [
       {
         "seam": 0,
         "kind": "net",
-        "pairs": 29,
-        "crossingsLeftToRight": 1,
-        "crossingsRightToLeft": 1,
-        "maxJumpMm": 0.122,
+        "pairs": 95,
+        "crossingsLeftToRight": 2,
+        "crossingsRightToLeft": 3,
+        "maxJumpMm": 0.098,
         "worst": {
-          "tickA": 588.3481380042911,
-          "tickB": 593.2964819928471,
-          "xa": 92.45340803966181,
-          "xb": 84.12854554703587,
-          "slimeMmA": 45.6,
-          "slimeMmB": 75.2,
-          "netMmA": 36.2,
-          "netMmB": 52.7
+          "tickA": 425.99742999991025,
+          "tickB": 429.03534000044704,
+          "xa": 94.2121474141692,
+          "xb": 97.40119941612696,
+          "slimeMmA": 162.6,
+          "slimeMmB": 158.3,
+          "netMmA": 97.2,
+          "netMmB": 92.7
         },
         "skippedNearContact": 0,
         "maxJumpNearContactMm": 0,
-        "strictMaxJumpMm": 0.122,
+        "strictMaxJumpMm": 0.098,
         "strictWorst": {
-          "tickA": 588.3481380042911,
-          "tickB": 593.2964819928471,
-          "xa": 92.45340803966181,
-          "xb": 84.12854554703587,
-          "slimeMmA": 45.6,
-          "slimeMmB": 75.2,
-          "netMmA": 36.2,
-          "netMmB": 52.7
+          "tickA": 425.99742999991025,
+          "tickB": 429.03534000044704,
+          "xa": 94.2121474141692,
+          "xb": 97.40119941612696,
+          "slimeMmA": 162.6,
+          "slimeMmB": 158.3,
+          "netMmA": 97.2,
+          "netMmB": 92.7
         }
       }
     ],
     "agreement": [
       {
         "seam": 0,
-        "compared": 145,
-        "maxDiffMm": 0.335,
+        "compared": 130,
+        "maxDiffMm": 0.288,
         "worst": {
-          "tick": 588.3481380042911,
-          "ax": 92.45340803966181,
-          "ay": 29.412171899621484,
-          "bx": 92.4620758294651,
-          "by": 29.74716205114907,
-          "gapTicks": 4.650928008582241,
-          "slimeMm": 45.6,
-          "netMm": 36.2
+          "tick": 361.7381439996425,
+          "ax": 23.553606654199132,
+          "ay": 20.47767818492899,
+          "bx": 23.54839344592883,
+          "by": 20.76567632434553,
+          "gapTicks": 4.65039999928473,
+          "slimeMm": 91.1,
+          "netMm": 62
         },
-        "skippedNearContact": 0,
+        "skippedNearContact": 23,
         "maxDiffNearContactMm": 0,
-        "strictCompared": 145,
-        "strictMaxDiffMm": 0.335,
+        "strictCompared": 153,
+        "strictMaxDiffMm": 0.288,
         "strictWorst": {
-          "tick": 588.3481380042911,
-          "ax": 92.45340803966181,
-          "ay": 29.412171899621484,
-          "bx": 92.4620758294651,
-          "by": 29.74716205114907,
-          "gapTicks": 4.650928008582241,
-          "slimeMm": 45.6,
+          "tick": 361.7381439996425,
+          "ax": 23.553606654199132,
+          "ay": 20.47767818492899,
+          "bx": 23.54839344592883,
+          "by": 20.76567632434553,
+          "gapTicks": 4.65039999928473,
+          "slimeMm": 91.1,
           "netMm": null
         }
       }
     ],
     "samplesPerPhone": [
-      167,
-      165
+      182,
+      178
     ],
     "renderFpsPerPhone": [
-      29.5,
-      29.6
+      31.5,
+      31.5
     ],
     "botStats": [
-      {
-        "swipes": 2,
-        "hitSwipes": 2,
-        "approachSwipes": 0,
-        "skipped": 0
-      },
       {
         "swipes": 3,
         "hitSwipes": 3,
         "approachSwipes": 0,
+        "skipped": 0
+      },
+      {
+        "swipes": 9,
+        "hitSwipes": 6,
+        "approachSwipes": 3,
         "skipped": 0
       }
     ],
@@ -149,7 +149,7 @@
   },
   "cross.n3": {
     "durationS": 10,
-    "hitEvents": 8,
+    "hitEvents": 10,
     "distinctHitters": 3,
     "netCrossEvents": 5,
     "points": 0,
@@ -157,141 +157,141 @@
       {
         "seam": 0,
         "kind": "net",
-        "pairs": 85,
+        "pairs": 98,
         "crossingsLeftToRight": 3,
-        "crossingsRightToLeft": 1,
-        "maxJumpMm": 0.156,
+        "crossingsRightToLeft": 2,
+        "maxJumpMm": 0.135,
         "worst": {
-          "tickA": 556.0518979957088,
-          "tickB": 560.7674539957083,
-          "xa": 61.55407439696635,
-          "xb": 83.59872666883868,
-          "slimeMmA": 79.3,
-          "slimeMmB": 109.1,
-          "netMmA": 34.8,
-          "netMmB": 48
+          "tickA": 302.904097999821,
+          "tickB": 307.2387619996426,
+          "xa": 53.16235553107537,
+          "xb": 57.52853454613487,
+          "slimeMmA": 38,
+          "slimeMmB": 41,
+          "netMmA": 33.2,
+          "netMmB": 42.1
         },
-        "skippedNearContact": 1,
-        "maxJumpNearContactMm": 0.012,
-        "strictMaxJumpMm": 0.156,
+        "skippedNearContact": 0,
+        "maxJumpNearContactMm": 0,
+        "strictMaxJumpMm": 0.135,
         "strictWorst": {
-          "tickA": 556.0518979957088,
-          "tickB": 560.7674539957083,
-          "xa": 61.55407439696635,
-          "xb": 83.59872666883868,
-          "slimeMmA": 79.3,
-          "slimeMmB": 109.1,
-          "netMmA": 34.8,
-          "netMmB": 48
+          "tickA": 302.904097999821,
+          "tickB": 307.2387619996426,
+          "xa": 53.16235553107537,
+          "xb": 57.52853454613487,
+          "slimeMmA": 38,
+          "slimeMmB": 41,
+          "netMmA": 33.2,
+          "netMmB": 42.1
         }
       },
       {
         "seam": 1,
         "kind": "teammates",
-        "pairs": 130,
-        "crossingsLeftToRight": 3,
-        "crossingsRightToLeft": 3,
-        "maxJumpMm": 0.129,
+        "pairs": 94,
+        "crossingsLeftToRight": 2,
+        "crossingsRightToLeft": 2,
+        "maxJumpMm": 0.13,
         "worst": {
-          "tickA": 731.9903459985696,
-          "tickB": 737.27812799857,
-          "xa": 148.41834586839997,
-          "xb": 139.70363371267467,
-          "slimeMmA": 153.3,
-          "slimeMmB": 162,
-          "netMmA": 115.3,
-          "netMmB": 117.3
+          "tickA": 676.7410180001784,
+          "tickB": 681.2683120003572,
+          "xa": 174.79192933240356,
+          "xb": 160.90778658721646,
+          "slimeMmA": 144.3,
+          "slimeMmB": 164.8,
+          "netMmA": 128.8,
+          "netMmB": 124.5
         },
-        "skippedNearContact": 1,
-        "maxJumpNearContactMm": 0.042,
-        "strictMaxJumpMm": 0.129,
+        "skippedNearContact": 0,
+        "maxJumpNearContactMm": 0,
+        "strictMaxJumpMm": 0.13,
         "strictWorst": {
-          "tickA": 731.9903459985696,
-          "tickB": 737.27812799857,
-          "xa": 148.41834586839997,
-          "xb": 139.70363371267467,
-          "slimeMmA": 153.3,
-          "slimeMmB": 162,
-          "netMmA": 115.3,
-          "netMmB": 117.3
+          "tickA": 676.7410180001784,
+          "tickB": 681.2683120003572,
+          "xa": 174.79192933240356,
+          "xb": 160.90778658721646,
+          "slimeMmA": 144.3,
+          "slimeMmB": 164.8,
+          "netMmA": 128.8,
+          "netMmB": 124.5
         }
       }
     ],
     "agreement": [
       {
         "seam": 0,
-        "compared": 112,
-        "maxDiffMm": 0.496,
+        "compared": 107,
+        "maxDiffMm": 0.598,
         "worst": {
-          "tick": 636.1910820100136,
-          "ax": 133.82215122989692,
-          "ay": 7.412525107794743,
-          "bx": 133.81572120953643,
-          "by": 7.908061631049215,
-          "gapTicks": 5.654549994277204,
-          "slimeMm": 39.4,
-          "netMm": 78.4
+          "tick": 370.03802200017844,
+          "ax": 114.21200920097911,
+          "ay": -43.36904641400139,
+          "bx": 114.20506399324628,
+          "by": -42.77125931683086,
+          "gapTicks": 6.6886279996423355,
+          "slimeMm": 126.7,
+          "netMm": 111.9
         },
         "skippedNearContact": 0,
         "maxDiffNearContactMm": 0,
-        "strictCompared": 112,
-        "strictMaxDiffMm": 0.496,
+        "strictCompared": 107,
+        "strictMaxDiffMm": 0.598,
         "strictWorst": {
-          "tick": 636.1910820100136,
-          "ax": 133.82215122989692,
-          "ay": 7.412525107794743,
-          "bx": 133.81572120953643,
-          "by": 7.908061631049215,
-          "gapTicks": 5.654549994277204,
-          "slimeMm": 39.4,
+          "tick": 370.03802200017844,
+          "ax": 114.21200920097911,
+          "ay": -43.36904641400139,
+          "bx": 114.20506399324628,
+          "by": -42.77125931683086,
+          "gapTicks": 6.6886279996423355,
+          "slimeMm": 126.7,
           "netMm": null
         }
       },
       {
         "seam": 1,
-        "compared": 105,
-        "maxDiffMm": 0.556,
+        "compared": 109,
+        "maxDiffMm": 0.651,
         "worst": {
-          "tick": 305.32549599570865,
-          "ax": 55.61653057171731,
-          "ay": 29.678249763294623,
-          "bx": 55.6075204140419,
-          "by": 30.234574747746013,
-          "gapTicks": 6.325847997138908,
-          "slimeMm": 47.2,
-          "netMm": 35.6
+          "tick": 365.4000760005362,
+          "ax": 110.54969849713973,
+          "ay": -37.75909092455777,
+          "bx": 110.54010202291406,
+          "by": -37.1078810988215,
+          "gapTicks": 6.524880000178484,
+          "slimeMm": 93.4,
+          "netMm": 105.3
         },
         "skippedNearContact": 0,
         "maxDiffNearContactMm": 0,
-        "strictCompared": 105,
-        "strictMaxDiffMm": 0.556,
+        "strictCompared": 109,
+        "strictMaxDiffMm": 0.651,
         "strictWorst": {
-          "tick": 305.32549599570865,
-          "ax": 55.61653057171731,
-          "ay": 29.678249763294623,
-          "bx": 55.6075204140419,
-          "by": 30.234574747746013,
-          "gapTicks": 6.325847997138908,
-          "slimeMm": 47.2,
+          "tick": 365.4000760005362,
+          "ax": 110.54969849713973,
+          "ay": -37.75909092455777,
+          "bx": 110.54010202291406,
+          "by": -37.1078810988215,
+          "gapTicks": 6.524880000178484,
+          "slimeMm": 93.4,
           "netMm": null
         }
       }
     ],
     "samplesPerPhone": [
-      139,
-      131,
-      133
+      137,
+      136,
+      131
     ],
     "renderFpsPerPhone": [
-      22.4,
-      22.4,
-      22.4
+      22.8,
+      22.8,
+      22.8
     ],
     "botStats": [
       {
-        "swipes": 6,
+        "swipes": 7,
         "hitSwipes": 5,
-        "approachSwipes": 1,
+        "approachSwipes": 2,
         "skipped": 0
       },
       {
@@ -301,9 +301,9 @@
         "skipped": 0
       },
       {
-        "swipes": 8,
-        "hitSwipes": 4,
-        "approachSwipes": 4,
+        "swipes": 5,
+        "hitSwipes": 3,
+        "approachSwipes": 2,
         "skipped": 0
       }
     ],
@@ -314,230 +314,230 @@
     ]
   },
   "cross.n4": {
-    "durationS": 27.6,
-    "hitEvents": 17,
+    "durationS": 27.3,
+    "hitEvents": 21,
     "distinctHitters": 4,
-    "netCrossEvents": 11,
-    "points": 2,
+    "netCrossEvents": 12,
+    "points": 1,
     "seams": [
       {
         "seam": 0,
         "kind": "teammates",
-        "pairs": 117,
+        "pairs": 36,
         "crossingsLeftToRight": 1,
-        "crossingsRightToLeft": 2,
-        "maxJumpMm": 0.218,
+        "crossingsRightToLeft": 1,
+        "maxJumpMm": 0.251,
         "worst": {
-          "tickA": 1020.3722799985699,
-          "tickB": 1026.8835780042918,
-          "xa": 98.86264895108928,
-          "xb": 95.08376958932655,
-          "slimeMmA": 39.3,
-          "slimeMmB": 77.1,
-          "netMmA": 55.2,
-          "netMmB": 75.6
+          "tickA": 1768.1468419999112,
+          "tickB": 1775.3197299995531,
+          "xa": 92.49959082985323,
+          "xb": 62.552129412278205,
+          "slimeMmA": 26.4,
+          "slimeMmB": 45,
+          "netMmA": 51.1,
+          "netMmB": 88.7
         },
         "skippedNearContact": 0,
         "maxJumpNearContactMm": 0,
-        "strictMaxJumpMm": 0.218,
+        "strictMaxJumpMm": 0.251,
         "strictWorst": {
-          "tickA": 1020.3722799985699,
-          "tickB": 1026.8835780042918,
-          "xa": 98.86264895108928,
-          "xb": 95.08376958932655,
-          "slimeMmA": 39.3,
-          "slimeMmB": 77.1,
-          "netMmA": 55.2,
-          "netMmB": 75.6
+          "tickA": 1768.1468419999112,
+          "tickB": 1775.3197299995531,
+          "xa": 92.49959082985323,
+          "xb": 62.552129412278205,
+          "slimeMmA": 26.4,
+          "slimeMmB": 45,
+          "netMmA": 51.1,
+          "netMmB": 88.7
         }
       },
       {
         "seam": 1,
         "kind": "net",
-        "pairs": 306,
+        "pairs": 407,
         "crossingsLeftToRight": 6,
-        "crossingsRightToLeft": 5,
-        "maxJumpMm": 0.272,
+        "crossingsRightToLeft": 6,
+        "maxJumpMm": 0.28,
         "worst": {
-          "tickA": 1601,
-          "tickB": 1608.6119379914169,
-          "xa": 130.66649575494228,
-          "xb": 130.66649575494228,
-          "slimeMmA": 32.7,
-          "slimeMmB": 51.6,
-          "netMmA": 55.5,
-          "netMmB": 79.5
+          "tickA": 1392.5808760002685,
+          "tickB": 1400.147555999732,
+          "xa": 175.7287970465129,
+          "xb": 168.48471700241336,
+          "slimeMmA": 33.9,
+          "slimeMmB": 61.2,
+          "netMmA": 34.2,
+          "netMmB": 59.2
         },
         "skippedNearContact": 0,
         "maxJumpNearContactMm": 0,
-        "strictMaxJumpMm": 0.272,
+        "strictMaxJumpMm": 0.28,
         "strictWorst": {
-          "tickA": 1601,
-          "tickB": 1608.6119379914169,
-          "xa": 130.66649575494228,
-          "xb": 130.66649575494228,
-          "slimeMmA": 32.7,
-          "slimeMmB": 51.6,
-          "netMmA": 55.5,
-          "netMmB": 79.5
+          "tickA": 1392.5808760002685,
+          "tickB": 1400.147555999732,
+          "xa": 175.7287970465129,
+          "xb": 168.48471700241336,
+          "slimeMmA": 33.9,
+          "slimeMmB": 61.2,
+          "netMmA": 34.2,
+          "netMmB": 59.2
         }
       },
       {
         "seam": 2,
         "kind": "teammates",
-        "pairs": 31,
+        "pairs": 44,
         "crossingsLeftToRight": 1,
         "crossingsRightToLeft": 1,
-        "maxJumpMm": 0.246,
+        "maxJumpMm": 0.193,
         "worst": {
-          "tickA": 1824.213789997139,
-          "tickB": 1831.0082399999994,
-          "xa": 257.0823259648864,
-          "xb": 225.22592901800527,
-          "slimeMmA": 54.9,
-          "slimeMmB": 90.8,
-          "netMmA": 99,
-          "netMmB": 76.5
+          "tickA": 1692.8006319999104,
+          "tickB": 1699.1655839997318,
+          "xa": 263.4978438430803,
+          "xb": 249.08656124123078,
+          "slimeMmA": 89.7,
+          "slimeMmB": 137.3,
+          "netMmA": 129.8,
+          "netMmB": 129.1
         },
         "skippedNearContact": 0,
         "maxJumpNearContactMm": 0,
-        "strictMaxJumpMm": 0.246,
+        "strictMaxJumpMm": 0.193,
         "strictWorst": {
-          "tickA": 1824.213789997139,
-          "tickB": 1831.0082399999994,
-          "xa": 257.0823259648864,
-          "xb": 225.22592901800527,
-          "slimeMmA": 54.9,
-          "slimeMmB": 90.8,
-          "netMmA": 99,
-          "netMmB": 76.5
+          "tickA": 1692.8006319999104,
+          "tickB": 1699.1655839997318,
+          "xa": 263.4978438430803,
+          "xb": 249.08656124123078,
+          "slimeMmA": 89.7,
+          "slimeMmB": 137.3,
+          "netMmA": 129.8,
+          "netMmB": 129.1
         }
       }
     ],
     "agreement": [
       {
         "seam": 0,
-        "compared": 216,
-        "maxDiffMm": 0.965,
+        "compared": 225,
+        "maxDiffMm": 0.905,
         "worst": {
-          "tick": 470.0189280057221,
-          "ax": 118.94238773736878,
-          "ay": -44.18515717524949,
-          "bx": 118.94238773736878,
-          "by": -43.220502425263156,
-          "gapTicks": 8.11274800286077,
-          "slimeMm": 169.5,
-          "netMm": 110.1
+          "tick": 426.6589959999104,
+          "ax": 129.4209387288987,
+          "ay": -0.11780717459111378,
+          "bx": 129.42899766005928,
+          "by": 0.7874064410023802,
+          "gapTicks": 7.6506379999997876,
+          "slimeMm": 36.8,
+          "netMm": 64.9
         },
-        "skippedNearContact": 16,
+        "skippedNearContact": 19,
         "maxDiffNearContactMm": 0,
-        "strictCompared": 232,
-        "strictMaxDiffMm": 0.965,
+        "strictCompared": 244,
+        "strictMaxDiffMm": 0.905,
         "strictWorst": {
-          "tick": 470.0189280057221,
-          "ax": 118.94238773736878,
-          "ay": -44.18515717524949,
-          "bx": 118.94238773736878,
-          "by": -43.220502425263156,
-          "gapTicks": 8.11274800286077,
-          "slimeMm": 169.5,
+          "tick": 426.6589959999104,
+          "ax": 129.4209387288987,
+          "ay": -0.11780717459111378,
+          "bx": 129.42899766005928,
+          "by": 0.7874064410023802,
+          "gapTicks": 7.6506379999997876,
+          "slimeMm": 36.8,
           "netMm": null
         }
       },
       {
         "seam": 1,
-        "compared": 213,
-        "maxDiffMm": 0.931,
+        "compared": 218,
+        "maxDiffMm": 0.886,
         "worst": {
-          "tick": 806.6892179971384,
-          "ax": 84.02537666566886,
-          "ay": 22.202765111743364,
-          "bx": 84.00289198765479,
-          "by": 23.133180516253034,
-          "gapTicks": 7.554601997139116,
-          "slimeMm": 41,
-          "netMm": 74.2
+          "tick": 1398.1671279995528,
+          "ax": 170.37055917514363,
+          "ay": 11.690804724547519,
+          "bx": 170.3834567995995,
+          "by": 12.57660913779184,
+          "gapTicks": 7.591817999552859,
+          "slimeMm": 52.9,
+          "netMm": 52.8
         },
-        "skippedNearContact": 12,
+        "skippedNearContact": 14,
         "maxDiffNearContactMm": 0,
-        "strictCompared": 225,
-        "strictMaxDiffMm": 0.931,
+        "strictCompared": 232,
+        "strictMaxDiffMm": 0.886,
         "strictWorst": {
-          "tick": 806.6892179971384,
-          "ax": 84.02537666566886,
-          "ay": 22.202765111743364,
-          "bx": 84.00289198765479,
-          "by": 23.133180516253034,
-          "gapTicks": 7.554601997139116,
-          "slimeMm": 41,
+          "tick": 1398.1671279995528,
+          "ax": 170.37055917514363,
+          "ay": 11.690804724547519,
+          "bx": 170.3834567995995,
+          "by": 12.57660913779184,
+          "gapTicks": 7.591817999552859,
+          "slimeMm": 52.9,
           "netMm": null
         }
       },
       {
         "seam": 2,
-        "compared": 213,
-        "maxDiffMm": 0.998,
+        "compared": 227,
+        "maxDiffMm": 0.962,
         "worst": {
-          "tick": 1607.8554580042912,
-          "ax": 130.66649575494228,
-          "ay": -13.477750850456854,
-          "bx": 130.66649575494228,
-          "by": -12.480020484564246,
-          "gapTicks": 7.591273997139069,
-          "slimeMm": 49.5,
-          "netMm": 77.4
+          "tick": 1634.6563740002678,
+          "ax": 222.99904211804952,
+          "ay": -46.506333856965064,
+          "bx": 222.9672240837423,
+          "by": -45.54511824368206,
+          "gapTicks": 7.856965999641943,
+          "slimeMm": 121.7,
+          "netMm": 128.3
         },
-        "skippedNearContact": 15,
+        "skippedNearContact": 17,
         "maxDiffNearContactMm": 0,
-        "strictCompared": 228,
-        "strictMaxDiffMm": 0.998,
+        "strictCompared": 244,
+        "strictMaxDiffMm": 0.962,
         "strictWorst": {
-          "tick": 1607.8554580042912,
-          "ax": 130.66649575494228,
-          "ay": -13.477750850456854,
-          "bx": 130.66649575494228,
-          "by": -12.480020484564246,
-          "gapTicks": 7.591273997139069,
-          "slimeMm": 49.5,
+          "tick": 1634.6563740002678,
+          "ax": 222.99904211804952,
+          "ay": -46.506333856965064,
+          "bx": 222.9672240837423,
+          "by": -45.54511824368206,
+          "gapTicks": 7.856965999641943,
+          "slimeMm": 121.7,
           "netMm": null
         }
       }
     ],
     "samplesPerPhone": [
-      280,
-      273,
-      272,
-      271
+      287,
+      279,
+      286,
+      280
     ],
     "renderFpsPerPhone": [
-      17.5,
-      17.5,
-      17.5,
-      17.5
+      18.2,
+      18.2,
+      18.2,
+      18.2
     ],
     "botStats": [
       {
-        "swipes": 6,
-        "hitSwipes": 4,
-        "approachSwipes": 2,
+        "swipes": 2,
+        "hitSwipes": 2,
+        "approachSwipes": 0,
         "skipped": 0
       },
       {
-        "swipes": 16,
-        "hitSwipes": 12,
+        "swipes": 21,
+        "hitSwipes": 17,
         "approachSwipes": 4,
         "skipped": 0
       },
       {
-        "swipes": 7,
-        "hitSwipes": 6,
-        "approachSwipes": 1,
+        "swipes": 16,
+        "hitSwipes": 13,
+        "approachSwipes": 3,
         "skipped": 1
       },
       {
-        "swipes": 1,
+        "swipes": 2,
         "hitSwipes": 1,
-        "approachSwipes": 0,
+        "approachSwipes": 1,
         "skipped": 0
       }
     ],
@@ -551,71 +551,71 @@
   "scoreSync.n2": {
     "laterPoints": [
       {
-        "skewMs": 16,
+        "skewMs": 17,
         "eventToHudMs": [
-          103,
-          134
+          130,
+          97
         ]
       },
       {
-        "skewMs": 19,
+        "skewMs": 12,
         "eventToHudMs": [
-          130,
-          131
+          107,
+          102
         ]
       }
     ],
-    "scoreSkewMs": 18,
-    "bannerSkewMs": 18,
+    "scoreSkewMs": 17,
+    "bannerSkewMs": 17,
     "eventReceiptToHudMs": [
-      102,
-      72
+      133,
+      101
     ],
     "scorer": "CORAL"
   },
   "scoreSync.n4": {
     "laterPoints": [
       {
-        "skewMs": 45,
+        "skewMs": 83,
         "eventToHudMs": [
-          113,
-          48,
-          49,
-          116
+          109,
+          110,
+          54,
+          109
         ]
       },
       {
-        "skewMs": 76,
+        "skewMs": 47,
         "eventToHudMs": [
-          120,
-          54,
-          120,
-          57
+          57,
+          119,
+          62,
+          61
         ]
       }
     ],
     "scoreSkewMs": 43,
-    "bannerSkewMs": 41,
+    "bannerSkewMs": 43,
     "eventReceiptToHudMs": [
+      118,
+      117,
       57,
-      59,
-      119,
-      58
+      59
     ],
     "scorer": "CYAN"
   },
   "reconnect": {
-    "pauseShownAfterCloseMs": 296,
-    "seatReclaimedToLayoutMs": 588,
-    "seatReclaimedToResumeMessageMs": 576,
+    "pauseShownAfterCloseMs": 243,
+    "seatReclaimedToLayoutMs": 470,
+    "seatReclaimedToResumeMessageMs": 523,
     "countdownSpacingMs": [
-      965,
-      1014
+      980,
+      977
     ],
     "secondsLeftWhenPaused": 30
   },
   "reopenRejoin": {
-    "menuToGameMs": 2008,
+    "menuToGameMs": 1959,
     "rejoiningLabelSeen": true
   },
   "pauseCountdown": {
@@ -636,20 +636,20 @@
     ]
   },
   "networkBlip": {
-    "pausedAfterOfflineMs": 699,
-    "resumedAfterOnlineMs": 1988
+    "pausedAfterOfflineMs": 464,
+    "resumedAfterOnlineMs": 1382
   },
   "holdExpiry": {
-    "closeToLobbyMs": 30289
+    "closeToLobbyMs": 30288
   },
   "holdExpiryShort": {
-    "closeToLobbyMs": 6394,
+    "closeToLobbyMs": 6282,
     "holdMs": 6000,
     "reopenedAppLandedOn": "menu"
   },
   "results.short": {
-    "match1": "3-0",
-    "match2": "0-3"
+    "match1": "0-3",
+    "match2": "3-0"
   },
   "results.prod": {
     "final": "0-5"
@@ -664,14 +664,19 @@
         "buttons": [
           "btn-play: box 100x68 y346..414, visual 100x68 y346..414",
           "btn-play-ghost-chase: box 100x68 y594..662, visual 100x68 y594..662",
+          "btn-play-bumper-bash: box 100x68 y842..910, visual 100x68 y842..910, 4 dead corner(s), covered by a sheet",
           "btn-settings: box 56x61 y746..807, visual 56x61 y746..807",
           "btn-sound: box 56x61 y746..807, visual 56x61 y746..807",
           "btn-howto: box 56x61 y746..807, visual 56x61 y746..807"
         ],
         "textInBottomSafeArea": [
-          "COMING SOON (y848..878)",
-          "A brand-new game for your table. (y878..918)",
-          "SOON (y845..871)",
+          "BUMPER BASH (y848..878)",
+          "Crash into your friends. Don't get knock (y878..918)",
+          "PLAY (y859..885)",
+          "? (y1003..1037)",
+          "COMING SOON (y1096..1126)",
+          "A brand-new game for your table. (y1126..1166)",
+          "SOON (y1093..1119)",
           "Settings (y811..824)",
           "Sound (y811..824)",
           "How to play (y811..824)"
@@ -694,6 +699,7 @@
         "buttons": [
           "btn-play: box 100x68 y346..414, visual 100x68 y346..414, 4 dead corner(s), covered by a sheet",
           "btn-play-ghost-chase: box 100x68 y594..662, visual 100x68 y594..662, 4 dead corner(s), covered by a sheet",
+          "btn-play-bumper-bash: box 100x68 y842..910, visual 100x68 y842..910, 4 dead corner(s), covered by a sheet",
           "btn-settings: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
           "btn-sound: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
           "btn-howto: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
@@ -702,9 +708,13 @@
           "btn-join: box 334x74 y734..808, visual 334x74 y734..808, disabled"
         ],
         "textInBottomSafeArea": [
-          "COMING SOON (y848..878)",
-          "A brand-new game for your table. (y878..918)",
-          "SOON (y845..871)",
+          "BUMPER BASH (y848..878)",
+          "Crash into your friends. Don't get knock (y878..918)",
+          "PLAY (y859..885)",
+          "? (y1003..1037)",
+          "COMING SOON (y1096..1126)",
+          "A brand-new game for your table. (y1126..1166)",
+          "SOON (y1093..1119)",
           "Settings (y811..824)",
           "Sound (y811..824)",
           "How to play (y811..824)"
@@ -727,6 +737,7 @@
         "buttons": [
           "btn-play: box 100x68 y346..414, visual 100x68 y346..414, 4 dead corner(s), covered by a sheet",
           "btn-play-ghost-chase: box 100x68 y594..662, visual 100x68 y594..662, 4 dead corner(s), covered by a sheet",
+          "btn-play-bumper-bash: box 100x68 y842..910, visual 100x68 y842..910, 4 dead corner(s), covered by a sheet",
           "btn-settings: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
           "btn-sound: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
           "btn-howto: box 56x61 y746..807, visual 56x61 y746..807, 4 dead corner(s), covered by a sheet",
@@ -734,9 +745,13 @@
           "btn-name-ok: box 334x74 y670..744, visual 334x74 y670..744, disabled"
         ],
         "textInBottomSafeArea": [
-          "COMING SOON (y848..878)",
-          "A brand-new game for your table. (y878..918)",
-          "SOON (y845..871)",
+          "BUMPER BASH (y848..878)",
+          "Crash into your friends. Don't get knock (y878..918)",
+          "PLAY (y859..885)",
+          "? (y1003..1037)",
+          "COMING SOON (y1096..1126)",
+          "A brand-new game for your table. (y1126..1166)",
+          "SOON (y1093..1119)",
           "Settings (y811..824)",
           "Sound (y811..824)",
           "How to play (y811..824)"
@@ -862,16 +877,16 @@
     "returnedToLobby": true
   },
   "qa7.floorClamp": {
-    "samples": 145,
+    "samples": 162,
     "floorEvents": 3,
-    "samplesAtFloor": 57,
+    "samplesAtFloor": 66,
     "maxSinkBelowFloorMm": 0,
     "maxPastWallMm": 0,
     "renderFps": [
-      4.4,
-      4.4,
-      4.4,
-      4.5
+      4.8,
+      4.8,
+      4.8,
+      4.8
     ]
   },
   "a.volleyball": {
@@ -901,32 +916,32 @@
   "b.players": {
     "moverPhone": "Mia",
     "ballBefore": {
-      "x": 186.1,
+      "x": 116.46000000000001,
       "y": 52.7485,
       "vx": 0,
       "vy": 0
     },
     "ballAfterOnEachPhone": [
       {
-        "x": 186.1,
+        "x": 116.46000000000001,
         "y": 52.7485,
         "vx": 0,
         "vy": 0
       },
       {
-        "x": 186.1,
+        "x": 116.46000000000001,
         "y": 52.7485,
         "vx": 0,
         "vy": 0
       },
       {
-        "x": 186.1,
+        "x": 116.46000000000001,
         "y": 52.7485,
         "vx": 0,
         "vy": 0
       },
       {
-        "x": 186.1,
+        "x": 116.46000000000001,
         "y": 52.7485,
         "vx": 0,
         "vy": 0
@@ -973,8 +988,8 @@
     ]
   },
   "c1.parkedBall": {
-    "parkedSeconds": 4.14,
-    "samples": 47,
+    "parkedSeconds": 4.17,
+    "samples": 48,
     "allSlimesOnFloor": true,
     "scoreValues": [
       "0-0"
@@ -990,8 +1005,8 @@
     "pointEvents": 1,
     "floorEvents": 1,
     "scoreAfterFirstLanding": [
-      1,
-      0
+      0,
+      1
     ],
     "scoring": {
       "floors": 1,
@@ -1003,11 +1018,11 @@
       "badScoreSteps": 0,
       "doublePoints": 0,
       "finalScore": [
-        1,
-        0
+        0,
+        1
       ],
       "scoreSeries": [
-        "1-0"
+        "0-1"
       ]
     }
   },
@@ -1022,16 +1037,20 @@
         "hits": 1
       },
       {
-        "seconds": 14.5,
-        "hits": 10
+        "seconds": 4.7,
+        "hits": 2
+      },
+      {
+        "seconds": 9.2,
+        "hits": 6
       }
     ],
-    "longestSeconds": 14.5,
-    "longestHits": 10,
-    "slimeLandEvents": 13,
+    "longestSeconds": 9.2,
+    "longestHits": 6,
+    "slimeLandEvents": 14,
     "scoring": {
-      "floors": 3,
-      "points": 3,
+      "floors": 4,
+      "points": 4,
       "pointsWithoutFloor": 0,
       "floorsWithoutPoint": 0,
       "wrongScorer": 0,
@@ -1040,34 +1059,35 @@
       "doublePoints": 0,
       "finalScore": [
         1,
-        2
+        3
       ],
       "scoreSeries": [
-        "0-1",
+        "1-0",
         "1-1",
-        "1-2"
+        "1-2",
+        "1-3"
       ]
     }
   },
   "e1.hits": {
-    "hitEvents": 15,
-    "cleanHits": 10,
+    "hitEvents": 13,
+    "cleanHits": 12,
     "slow": {
-      "n": 6,
+      "n": 9,
       "meanSpeedMmS": 247
     },
     "fast": {
       "n": 3,
-      "meanSpeedMmS": 497
+      "meanSpeedMmS": 494
     },
-    "maxAngleErrDeg": 4.93,
+    "maxAngleErrDeg": 4.36,
     "table": [
       {
-        "phone": "Leo",
+        "phone": "Mia",
         "sentSpeedMmS": 100,
         "power": 0.05,
-        "sentAngleDeg": -160,
-        "ballAngleDeg": -156,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -24,
         "ballSpeedMmS": 241,
         "simHitSpeedMmS": 234,
         "angleErrDeg": 4,
@@ -1078,10 +1098,43 @@
         "sentSpeedMmS": 100,
         "power": 0.05,
         "sentAngleDeg": -20,
-        "ballAngleDeg": -19,
-        "ballSpeedMmS": 233,
+        "ballAngleDeg": -24,
+        "ballSpeedMmS": 241,
         "simHitSpeedMmS": 234,
-        "angleErrDeg": 0.5,
+        "angleErrDeg": 4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 100,
+        "power": 0.05,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -24,
+        "ballSpeedMmS": 241,
+        "simHitSpeedMmS": 234,
+        "angleErrDeg": 4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 100,
+        "power": 0.05,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
+        "ballSpeedMmS": 234,
+        "simHitSpeedMmS": 234,
+        "angleErrDeg": 0.3,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 400,
+        "power": 0.76,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -19,
+        "ballSpeedMmS": 446,
+        "simHitSpeedMmS": 449,
+        "angleErrDeg": 0.4,
         "capped": false
       },
       {
@@ -1089,87 +1142,76 @@
         "sentSpeedMmS": 500,
         "power": 1,
         "sentAngleDeg": -20,
-        "ballAngleDeg": -20,
-        "ballSpeedMmS": 519,
+        "ballAngleDeg": -21,
+        "ballSpeedMmS": 517,
         "simHitSpeedMmS": 520,
-        "angleErrDeg": 0,
+        "angleErrDeg": 0.7,
         "capped": false
       },
       {
-        "phone": "Leo",
-        "sentSpeedMmS": 400,
-        "power": 0.76,
-        "sentAngleDeg": -160,
-        "ballAngleDeg": -158,
-        "ballSpeedMmS": 455,
-        "simHitSpeedMmS": 449,
-        "angleErrDeg": 2.6,
-        "capped": false
-      },
-      {
-        "phone": "Leo",
-        "sentSpeedMmS": 500,
-        "power": 1,
-        "sentAngleDeg": -160,
-        "ballAngleDeg": -159,
-        "ballSpeedMmS": 518,
-        "simHitSpeedMmS": 520,
-        "angleErrDeg": 1.4,
-        "capped": false
-      },
-      {
-        "phone": "Leo",
+        "phone": "Mia",
         "sentSpeedMmS": 100,
         "power": 0.05,
-        "sentAngleDeg": -160,
-        "ballAngleDeg": -161,
-        "ballSpeedMmS": 233,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -24,
+        "ballSpeedMmS": 240,
         "simHitSpeedMmS": 234,
-        "angleErrDeg": 1,
+        "angleErrDeg": 3.9,
         "capped": false
       },
       {
-        "phone": "Leo",
-        "sentSpeedMmS": 250,
-        "power": 0.4,
-        "sentAngleDeg": -160,
-        "ballAngleDeg": -160,
-        "ballSpeedMmS": 341,
-        "simHitSpeedMmS": 341,
-        "angleErrDeg": 0.5,
-        "capped": false
-      },
-      {
-        "phone": "Leo",
+        "phone": "Mia",
         "sentSpeedMmS": 100,
         "power": 0.05,
-        "sentAngleDeg": -160,
-        "ballAngleDeg": -165,
-        "ballSpeedMmS": 227,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -24,
+        "ballSpeedMmS": 240,
         "simHitSpeedMmS": 234,
-        "angleErrDeg": 4.9,
+        "angleErrDeg": 4,
         "capped": false
       },
       {
-        "phone": "Leo",
+        "phone": "Mia",
+        "sentSpeedMmS": 100,
+        "power": 0.05,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -24,
+        "ballSpeedMmS": 240,
+        "simHitSpeedMmS": 234,
+        "angleErrDeg": 4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
         "sentSpeedMmS": 150,
         "power": 0.17,
-        "sentAngleDeg": -160,
-        "ballAngleDeg": -160,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -20,
         "ballSpeedMmS": 269,
         "simHitSpeedMmS": 270,
         "angleErrDeg": 0.3,
         "capped": false
       },
       {
-        "phone": "Leo",
+        "phone": "Mia",
         "sentSpeedMmS": 150,
         "power": 0.17,
-        "sentAngleDeg": -160,
-        "ballAngleDeg": -156,
-        "ballSpeedMmS": 278,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -24,
+        "ballSpeedMmS": 277,
         "simHitSpeedMmS": 270,
         "angleErrDeg": 4.4,
+        "capped": false
+      },
+      {
+        "phone": "Mia",
+        "sentSpeedMmS": 500,
+        "power": 1,
+        "sentAngleDeg": -20,
+        "ballAngleDeg": -21,
+        "ballSpeedMmS": 517,
+        "simHitSpeedMmS": 520,
+        "angleErrDeg": 0.7,
         "capped": false
       }
     ]
@@ -1177,18 +1219,18 @@
   "e2.realTouch": {
     "attempts": [
       {
-        "phone": "Leo",
-        "mode": "fast",
-        "flickSent": true
-      },
-      {
         "phone": "Mia",
         "mode": "fast",
         "flickSent": true
       },
       {
+        "phone": "Mia",
+        "mode": "slow",
+        "flickSent": true
+      },
+      {
         "phone": "Leo",
-        "mode": "fast",
+        "mode": "slow",
         "flickSent": true
       },
       {
@@ -1199,33 +1241,13 @@
     ],
     "hits": [
       {
-        "phone": "Leo",
-        "power": 1,
-        "sentSpeedMmS": 503,
-        "sentAngleDeg": -157,
-        "ballAngleDeg": -152,
-        "ballSpeedMmS": 517,
-        "angleErrDeg": 4.8,
-        "contaminated": false
-      },
-      {
         "phone": "Mia",
-        "power": 1,
-        "sentSpeedMmS": 569,
+        "power": 0.03,
+        "sentSpeedMmS": 91,
         "sentAngleDeg": -23,
-        "ballAngleDeg": -26,
-        "ballSpeedMmS": 518,
-        "angleErrDeg": 2.3,
-        "contaminated": false
-      },
-      {
-        "phone": "Leo",
-        "power": 1,
-        "sentSpeedMmS": 554,
-        "sentAngleDeg": -157,
-        "ballAngleDeg": -155,
-        "ballSpeedMmS": 518,
-        "angleErrDeg": 1.7,
+        "ballAngleDeg": -23,
+        "ballSpeedMmS": 227,
+        "angleErrDeg": 0.3,
         "contaminated": false
       },
       {
@@ -1234,7 +1256,7 @@
         "sentSpeedMmS": 91,
         "sentAngleDeg": -23,
         "ballAngleDeg": -23,
-        "ballSpeedMmS": 226,
+        "ballSpeedMmS": 227,
         "angleErrDeg": 0.3,
         "contaminated": false
       }
@@ -1242,72 +1264,20 @@
   },
   "match.n2": {
     "format": "1v1",
-    "playSeconds": 25,
-    "finalScore": "3-0",
-    "winnerTeam": 0,
-    "scoreSeriesHud": [
-      "0-0",
-      "1-0",
-      "2-0",
-      "3-0"
-    ],
-    "scoreSeriesSim": [
-      "1-0",
-      "2-0",
-      "3-0"
-    ],
-    "floorEvents": 3,
-    "pointEvents": 3,
-    "serveEvents": 3,
-    "serveTeams": [
-      0,
-      1,
-      1
-    ],
-    "floorTeams": [
-      1,
-      1,
-      1
-    ],
-    "hits": 9,
-    "hitsPerPhone": {
-      "Mia": 5,
-      "Leo": 4
-    },
-    "distinctHitters": 2,
-    "slimeLandings": 10,
-    "botStats": [
-      {
-        "swipes": 6,
-        "hitSwipes": 6,
-        "approachSwipes": 0,
-        "skipped": 2
-      },
-      {
-        "swipes": 9,
-        "hitSwipes": 8,
-        "approachSwipes": 1,
-        "skipped": 5
-      }
-    ],
-    "rematch": "all phones back in a 0-0 countdown, then a serve"
-  },
-  "match.n3": {
-    "format": "1v2",
-    "playSeconds": 46.3,
+    "playSeconds": 33.6,
     "finalScore": "2-3",
     "winnerTeam": 1,
     "scoreSeriesHud": [
       "0-0",
       "1-0",
-      "1-1",
+      "2-0",
       "2-1",
       "2-2",
       "2-3"
     ],
     "scoreSeriesSim": [
       "1-0",
-      "1-1",
+      "2-0",
       "2-1",
       "2-2",
       "2-3"
@@ -1316,55 +1286,115 @@
     "pointEvents": 5,
     "serveEvents": 5,
     "serveTeams": [
+      0,
       1,
       1,
       0,
-      1,
       0
     ],
     "floorTeams": [
       1,
-      0,
       1,
+      0,
       0,
       0
     ],
-    "hits": 22,
+    "hits": 10,
     "hitsPerPhone": {
-      "Mia": 8,
-      "Leo": 13,
-      "Zoe": 1
+      "Mia": 5,
+      "Leo": 5
     },
-    "distinctHitters": 3,
-    "slimeLandings": 24,
+    "distinctHitters": 2,
+    "slimeLandings": 11,
     "botStats": [
       {
-        "swipes": 17,
-        "hitSwipes": 13,
-        "approachSwipes": 4,
+        "swipes": 10,
+        "hitSwipes": 9,
+        "approachSwipes": 1,
+        "skipped": 5
+      },
+      {
+        "swipes": 9,
+        "hitSwipes": 6,
+        "approachSwipes": 3,
+        "skipped": 6
+      }
+    ],
+    "rematch": "all phones back in a 0-0 countdown, then a serve"
+  },
+  "match.n3": {
+    "format": "1v2",
+    "playSeconds": 58.3,
+    "finalScore": "3-2",
+    "winnerTeam": 0,
+    "scoreSeriesHud": [
+      "0-0",
+      "1-0",
+      "1-1",
+      "1-2",
+      "2-2",
+      "3-2"
+    ],
+    "scoreSeriesSim": [
+      "1-0",
+      "1-1",
+      "1-2",
+      "2-2",
+      "3-2"
+    ],
+    "floorEvents": 5,
+    "pointEvents": 5,
+    "serveEvents": 5,
+    "serveTeams": [
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "floorTeams": [
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "hits": 29,
+    "hitsPerPhone": {
+      "Mia": 12,
+      "Leo": 13,
+      "Zoe": 4
+    },
+    "distinctHitters": 3,
+    "slimeLandings": 31,
+    "botStats": [
+      {
+        "swipes": 25,
+        "hitSwipes": 19,
+        "approachSwipes": 6,
+        "skipped": 7
+      },
+      {
+        "swipes": 25,
+        "hitSwipes": 20,
+        "approachSwipes": 5,
         "skipped": 6
       },
       {
-        "swipes": 20,
-        "hitSwipes": 17,
-        "approachSwipes": 3,
-        "skipped": 3
-      },
-      {
-        "swipes": 3,
-        "hitSwipes": 3,
-        "approachSwipes": 0,
-        "skipped": 1
+        "swipes": 8,
+        "hitSwipes": 6,
+        "approachSwipes": 2,
+        "skipped": 2
       }
     ],
     "rematch": "all phones back in a 0-0 countdown, then a serve"
   },
   "f.1v2.bothCyanHit": {
-    "seconds": 8.6,
+    "seconds": 6.6,
     "hitsPerPlayer": {
-      "p_8504 (coral slot 1)": 1,
-      "p_6c78 (cyan slot 2)": 2,
-      "p_c086 (cyan slot 3)": 1
+      "p_3909 (coral slot 1)": 1,
+      "p_6838 (cyan slot 2)": 1,
+      "p_118b (cyan slot 3)": 1
     },
     "rects": [
       {
@@ -1386,19 +1416,19 @@
   },
   "match.n4": {
     "format": "2v2",
-    "playSeconds": 66.9,
+    "playSeconds": 59.4,
     "finalScore": "2-3",
     "winnerTeam": 1,
     "scoreSeriesHud": [
       "0-0",
-      "1-0",
+      "0-1",
       "1-1",
       "2-1",
       "2-2",
       "2-3"
     ],
     "scoreSeriesSim": [
-      "1-0",
+      "0-1",
       "1-1",
       "2-1",
       "2-2",
@@ -1408,28 +1438,28 @@
     "pointEvents": 5,
     "serveEvents": 5,
     "serveTeams": [
-      0,
       1,
       0,
+      1,
       1,
       0
     ],
     "floorTeams": [
-      1,
       0,
+      1,
       1,
       0,
       0
     ],
-    "hits": 37,
+    "hits": 32,
     "hitsPerPhone": {
-      "Mia": 3,
+      "Mia": 2,
       "Leo": 18,
       "Zoe": 12,
-      "Kai": 4
+      "Kai": 0
     },
-    "distinctHitters": 4,
-    "slimeLandings": 39,
+    "distinctHitters": 3,
+    "slimeLandings": 32,
     "botStats": [
       {
         "swipes": 4,
@@ -1438,22 +1468,22 @@
         "skipped": 2
       },
       {
-        "swipes": 32,
-        "hitSwipes": 24,
-        "approachSwipes": 8,
+        "swipes": 29,
+        "hitSwipes": 20,
+        "approachSwipes": 9,
         "skipped": 7
       },
       {
-        "swipes": 26,
-        "hitSwipes": 19,
-        "approachSwipes": 7,
+        "swipes": 18,
+        "hitSwipes": 13,
+        "approachSwipes": 5,
         "skipped": 6
       },
       {
-        "swipes": 6,
-        "hitSwipes": 4,
-        "approachSwipes": 2,
-        "skipped": 1
+        "swipes": 0,
+        "hitSwipes": 0,
+        "approachSwipes": 0,
+        "skipped": 0
       }
     ],
     "rematch": "all phones back in a 0-0 countdown, then a serve"
@@ -1468,29 +1498,29 @@
       "dxEnd": -26.82,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": -26.819990268195504,
+      "drawnDxEnd": -26.819796350890442,
       "latency": {
-        "pointerDownToSendMs": 253.60009765625,
-        "sendToDrawnMoveMs": 7.099853515625,
-        "sendToDashEventMs": 62.599853515625,
-        "sendToServerSlimeMovesMs": 96
+        "pointerDownToSendMs": 162.300048828125,
+        "sendToDrawnMoveMs": 31.60009765625,
+        "sendToDashEventMs": 64,
+        "sendToServerSlimeMovesMs": 133.39990234375
       }
     },
     {
       "phone": "Mia",
       "mode": "real-touch",
       "kind": "right",
-      "sentVx": 205.87713570456899,
+      "sentVx": 178.56410256410257,
       "sentVy": 0,
-      "dxEnd": 22.82,
+      "dxEnd": 49.64,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": 22.819648514020308,
+      "drawnDxEnd": 49.63947336344446,
       "latency": {
-        "pointerDownToSendMs": 130.800048828125,
-        "sendToDrawnMoveMs": 32.60009765625,
-        "sendToDashEventMs": 65.300048828125,
-        "sendToServerSlimeMovesMs": 131.900146484375
+        "pointerDownToSendMs": 161.400146484375,
+        "sendToDrawnMoveMs": 37.2998046875,
+        "sendToDashEventMs": 72.599853515625,
+        "sendToServerSlimeMovesMs": 111.5
       }
     },
     {
@@ -1498,16 +1528,16 @@
       "mode": "real-touch",
       "kind": "up",
       "sentVx": 0,
-      "sentVy": -202.6067728816516,
+      "sentVy": -199.14212181870172,
       "dxEnd": 0,
       "dyEnd": 0,
-      "riseMm": 40.65728782080194,
-      "drawnDxEnd": 8.780745517356081e-7,
+      "riseMm": 39.614172027623496,
+      "drawnDxEnd": -0.31846729562725073,
       "latency": {
-        "pointerDownToSendMs": 132.89990234375,
-        "sendToDrawnMoveMs": 5,
-        "sendToDashEventMs": 65.699951171875,
-        "sendToServerSlimeMovesMs": 102
+        "pointerDownToSendMs": 135.10009765625,
+        "sendToDrawnMoveMs": 38.10009765625,
+        "sendToDashEventMs": 66,
+        "sendToServerSlimeMovesMs": 101.199951171875
       }
     },
     {
@@ -1519,12 +1549,12 @@
       "dxEnd": -22.820000000000007,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": -22.81987734851694,
+      "drawnDxEnd": -22.541468735546076,
       "latency": {
-        "pointerDownToSendMs": 182.10009765625,
-        "sendToDrawnMoveMs": 29.10009765625,
-        "sendToDashEventMs": 28,
-        "sendToServerSlimeMovesMs": 95.89990234375
+        "pointerDownToSendMs": 182.5,
+        "sendToDrawnMoveMs": 32.39990234375,
+        "sendToDashEventMs": 94.699951171875,
+        "sendToServerSlimeMovesMs": 125.800048828125
       }
     },
     {
@@ -1536,12 +1566,12 @@
       "dxEnd": 26.819999999999993,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": 26.81892482545436,
+      "drawnDxEnd": 26.81995488991413,
       "latency": {
-        "pointerDownToSendMs": 161.099853515625,
-        "sendToDrawnMoveMs": 33.900146484375,
-        "sendToDashEventMs": 67.5,
-        "sendToServerSlimeMovesMs": 102.400146484375
+        "pointerDownToSendMs": 159.60009765625,
+        "sendToDrawnMoveMs": 34.5,
+        "sendToDashEventMs": 64.099853515625,
+        "sendToServerSlimeMovesMs": 98
       }
     },
     {
@@ -1552,13 +1582,13 @@
       "sentVy": -178.56410256410257,
       "dxEnd": 0,
       "dyEnd": 0,
-      "riseMm": 35.369920038585676,
+      "riseMm": 35.34646804060448,
       "drawnDxEnd": 0,
       "latency": {
-        "pointerDownToSendMs": 207.099853515625,
-        "sendToDrawnMoveMs": 38,
-        "sendToDashEventMs": 73.60009765625,
-        "sendToServerSlimeMovesMs": 105.800048828125
+        "pointerDownToSendMs": 164,
+        "sendToDrawnMoveMs": 30.5,
+        "sendToDashEventMs": 61.7001953125,
+        "sendToServerSlimeMovesMs": 95.300048828125
       }
     },
     {
@@ -1570,12 +1600,12 @@
       "dxEnd": -26.82,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": -26.819448265288514,
+      "drawnDxEnd": -26.819916034084823,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 36,
-        "sendToDashEventMs": 34.699951171875,
-        "sendToServerSlimeMovesMs": 106.199951171875
+        "sendToDrawnMoveMs": 37.89990234375,
+        "sendToDashEventMs": 37,
+        "sendToServerSlimeMovesMs": 99.599853515625
       }
     },
     {
@@ -1587,12 +1617,12 @@
       "dxEnd": 22.82,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": 21.341729823825176,
+      "drawnDxEnd": 21.0121555057818,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 30.2998046875,
-        "sendToDashEventMs": 29.599853515625,
-        "sendToServerSlimeMovesMs": 96.5
+        "sendToDrawnMoveMs": 36.199951171875,
+        "sendToDashEventMs": 71.800048828125,
+        "sendToServerSlimeMovesMs": 104.39990234375
       }
     },
     {
@@ -1603,13 +1633,13 @@
       "sentVy": -150,
       "dxEnd": 0,
       "dyEnd": 0,
-      "riseMm": 29.00325432635013,
-      "drawnDxEnd": -2.1165593403042564,
+      "riseMm": 29.626739904965262,
+      "drawnDxEnd": 0.00011142509863049099,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 32.10009765625,
-        "sendToDashEventMs": 31.5,
-        "sendToServerSlimeMovesMs": 97.699951171875
+        "sendToDrawnMoveMs": 37.2998046875,
+        "sendToDashEventMs": 36.699951171875,
+        "sendToServerSlimeMovesMs": 131.699951171875
       }
     },
     {
@@ -1621,12 +1651,12 @@
       "dxEnd": -22.820000000000007,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": -20.215311869167977,
+      "drawnDxEnd": -21.261634000724882,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 34.900146484375,
-        "sendToDashEventMs": 33.699951171875,
-        "sendToServerSlimeMovesMs": 105.699951171875
+        "sendToDrawnMoveMs": 31.199951171875,
+        "sendToDashEventMs": 67.5,
+        "sendToServerSlimeMovesMs": 130.5
       }
     },
     {
@@ -1638,12 +1668,12 @@
       "dxEnd": 26.819999999999993,
       "dyEnd": 0,
       "riseMm": 0,
-      "drawnDxEnd": 25.028129395959652,
+      "drawnDxEnd": 24.790679956049345,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 2.599853515625,
-        "sendToDashEventMs": 28.099853515625,
-        "sendToServerSlimeMovesMs": 93.199951171875
+        "sendToDrawnMoveMs": 30.199951171875,
+        "sendToDashEventMs": 29.60009765625,
+        "sendToServerSlimeMovesMs": 129.89990234375
       }
     },
     {
@@ -1654,13 +1684,13 @@
       "sentVy": -150,
       "dxEnd": 0,
       "dyEnd": 0,
-      "riseMm": 29.204109081305702,
+      "riseMm": 29.487998520108192,
       "drawnDxEnd": 0,
       "latency": {
         "pointerDownToSendMs": null,
-        "sendToDrawnMoveMs": 32.800048828125,
-        "sendToDashEventMs": 32,
-        "sendToServerSlimeMovesMs": 129.5
+        "sendToDrawnMoveMs": 34.7001953125,
+        "sendToDashEventMs": 33.7001953125,
+        "sendToServerSlimeMovesMs": 99.5
       }
     }
   ],
@@ -1668,27 +1698,27 @@
     "real-touch": {
       "pointerDownToSend": {
         "n": 6,
-        "medianMs": 182,
-        "maxMs": 254,
-        "minMs": 131
+        "medianMs": 162,
+        "maxMs": 183,
+        "minMs": 135
       },
       "sendToDrawnMove": {
         "n": 6,
-        "medianMs": 33,
+        "medianMs": 35,
         "maxMs": 38,
-        "minMs": 5
+        "minMs": 31
       },
       "sendToDashEvent": {
         "n": 6,
         "medianMs": 66,
-        "maxMs": 74,
-        "minMs": 28
+        "maxMs": 95,
+        "minMs": 62
       },
       "sendToServerSlimeMoves": {
         "n": 6,
-        "medianMs": 102,
-        "maxMs": 132,
-        "minMs": 96
+        "medianMs": 112,
+        "maxMs": 133,
+        "minMs": 95
       }
     },
     "hook": {
@@ -1700,21 +1730,21 @@
       },
       "sendToDrawnMove": {
         "n": 6,
-        "medianMs": 33,
-        "maxMs": 36,
-        "minMs": 3
+        "medianMs": 36,
+        "maxMs": 38,
+        "minMs": 30
       },
       "sendToDashEvent": {
         "n": 6,
-        "medianMs": 32,
-        "maxMs": 35,
-        "minMs": 28
+        "medianMs": 37,
+        "maxMs": 72,
+        "minMs": 30
       },
       "sendToServerSlimeMoves": {
         "n": 6,
-        "medianMs": 106,
-        "maxMs": 130,
-        "minMs": 93
+        "medianMs": 130,
+        "maxMs": 132,
+        "minMs": 100
       }
     },
     "note": "localhost, headless software rendering, 2 phones; the render frame period bounds sendToDrawnMove"
@@ -1813,41 +1843,41 @@
       {
         "slot": 1,
         "team": 0,
-        "samplesAllPhones": 348,
+        "samplesAllPhones": 342,
         "framesCrossingNetPlane": 0,
         "maxMmPastNetPlane": 0,
-        "framesInAirAtWall": 242,
-        "framesAboveNetTopAtWall": 105
+        "framesInAirAtWall": 236,
+        "framesAboveNetTopAtWall": 107
       },
       {
         "slot": 2,
         "team": 0,
-        "samplesAllPhones": 348,
+        "samplesAllPhones": 342,
         "framesCrossingNetPlane": 0,
         "maxMmPastNetPlane": 0,
-        "framesInAirAtWall": 254,
-        "framesAboveNetTopAtWall": 156
+        "framesInAirAtWall": 265,
+        "framesAboveNetTopAtWall": 172
       },
       {
         "slot": 3,
         "team": 1,
-        "samplesAllPhones": 348,
+        "samplesAllPhones": 342,
         "framesCrossingNetPlane": 0,
         "maxMmPastNetPlane": 0,
-        "framesInAirAtWall": 259,
-        "framesAboveNetTopAtWall": 168
+        "framesInAirAtWall": 261,
+        "framesAboveNetTopAtWall": 181
       },
       {
         "slot": 4,
         "team": 1,
-        "samplesAllPhones": 348,
+        "samplesAllPhones": 342,
         "framesCrossingNetPlane": 0,
         "maxMmPastNetPlane": 0,
-        "framesInAirAtWall": 212,
-        "framesAboveNetTopAtWall": 102
+        "framesInAirAtWall": 229,
+        "framesAboveNetTopAtWall": 111
       }
     ],
-    "drawnLocalSamples": 348,
+    "drawnLocalSamples": 342,
     "drawnLocalMaxMmPastNetPlane": 0
   },
   "T7.outerOntoTeammate": {
@@ -1868,7 +1898,7 @@
       89.25
     ],
     "drawnLocalOnOuterPhone": {
-      "x": 89.25615447897266,
+      "x": 89.25562174785864,
       "y": 124.71000000000001
     },
     "screenPosOnPhone2Px": {
@@ -1877,22 +1907,22 @@
       "radius": 44.8
     },
     "screenXOnOuterOwnPhonePx": 499.8,
-    "pixelsChangedAtSlimeOnPhone2": 0.925,
+    "pixelsChangedAtSlimeOnPhone2": 0.934,
     "pixelsChangedInFloorControl": 0,
     "ballAtScreenshot": {
-      "x": 176.79540136139937,
-      "y": 94.95623334496699,
-      "vx": -89.03012886620004,
-      "vy": -104.49869236433659
+      "x": 122.4559136392895,
+      "y": 99.09701496168358,
+      "vx": 89.42732994654949,
+      "vy": -121.68855003029873
     },
     "innerStartFrame": 112.46000000000001
   },
   "T12.tap": {
     "framesPerPhone": [
-      26,
-      26,
-      24,
-      25
+      34,
+      35,
+      23,
+      33
     ],
     "slimeMovedMmOnEachPhone": [
       0,
@@ -1907,85 +1937,85 @@
   },
   "T12.agreement": {
     "framesRecordedPerPhone": [
-      96,
-      96,
-      99,
-      99
+      114,
+      108,
+      110,
+      110
     ],
-    "snapshotTicksOnAllPhones": 248,
+    "snapshotTicksOnAllPhones": 249,
     "snapshotMaxDiffBetweenPhonesMm": 0,
-    "renderedSamplesCompared": 397,
-    "heldAtOlderSnapshotSamples": 595,
-    "heldMaxMmBehind": 19.41,
+    "renderedSamplesCompared": 720,
+    "heldAtOlderSnapshotSamples": 264,
+    "heldMaxMmBehind": 12.86,
     "renderedVsSnapshotMaxMmPerPhone": [
       0,
-      0.001,
       0,
+      0.001,
       0
     ],
     "worst": {
-      "phone": 2,
-      "slime": 2,
-      "tick": 776.59,
+      "phone": 3,
+      "slime": 1,
+      "tick": 732.01,
       "diff": 0.001,
       "sample": [
-        135.28,
-        68.87220302726304
+        8,
+        107.77533510148905
       ],
       "lo": [
-        776,
-        135.28,
-        68.87220302726304
+        732,
+        8,
+        107.77533510148905
       ],
       "hi": [
-        778,
-        135.28,
-        68.874913235149
+        734,
+        8,
+        108.0963239375374
       ],
       "nearby": [
         [
-          770,
-          129.79973730840126,
-          76.22803887099532
+          726,
+          8,
+          114.22056337248145
         ],
         [
-          772,
-          135.28,
-          72.54263610845855
+          728,
+          8,
+          110.83548958120902
         ],
         [
-          774,
-          135.28,
-          70.09457111767227
+          730,
+          8,
+          108.68630324017725
         ],
         [
-          776,
-          135.28,
-          68.87220302726304
+          732,
+          8,
+          107.77533510148905
         ],
         [
-          778,
-          135.28,
-          68.874913235149
+          734,
+          8,
+          108.0963239375374
         ],
         [
-          780,
-          135.28,
-          70.0965906853098
+          736,
+          8,
+          109.61780707366593
         ],
         [
-          782,
-          135.28,
-          72.53115480549572
+          738,
+          8,
+          112.35488729812664
         ],
         [
-          784,
-          125.13379353773013,
-          76.17255535516522
+          740,
+          11.58729345501756,
+          105.95883695590759
         ]
       ]
     },
-    "dashEvents": 129,
+    "dashEvents": 137,
     "slimeRadiusMm": 8,
     "slimeRadiusPxOnEachPhone": [
       44.8,
@@ -2050,17 +2080,17 @@
         "attempts": 1,
         "flickCount": 1,
         "dashCount": 1,
-        "sentSpeedMmS": 84.3,
-        "sentPower": 0.01,
+        "sentSpeedMmS": 75.7,
+        "sentPower": 0,
         "sentAngleDeg": 0,
-        "dashVx": -203.7,
+        "dashVx": -200,
         "dashVy": 0,
         "dashAngleDeg": 0,
-        "predictedImpulseMmS": 203.7,
+        "predictedImpulseMmS": 200,
         "predictedRiseMm": 0,
-        "predictedSlideMm": 27.7,
+        "predictedSlideMm": 26.7,
         "startX": 57.64,
-        "dxEndMm": 27.38,
+        "dxEndMm": 26.38,
         "dxLandMm": null,
         "maxRiseMm": 0,
         "airtimeS": null,
@@ -2073,15 +2103,15 @@
         "attempts": 1,
         "flickCount": 1,
         "dashCount": 1,
-        "sentSpeedMmS": 391.7,
-        "sentPower": 0.742,
+        "sentSpeedMmS": 388.9,
+        "sentPower": 0.736,
         "sentAngleDeg": 0,
-        "dashVx": 467.2,
+        "dashVx": 464.8,
         "dashVy": 0,
         "dashAngleDeg": 0,
-        "predictedImpulseMmS": 467.2,
+        "predictedImpulseMmS": 464.8,
         "predictedRiseMm": 0,
-        "predictedSlideMm": 145.5,
+        "predictedSlideMm": 144,
         "startX": 8,
         "dxEndMm": 49.64,
         "dxLandMm": null,
@@ -2108,8 +2138,8 @@
         "startX": 8,
         "dxEndMm": 49.64,
         "dxLandMm": 49.64,
-        "maxRiseMm": 8.27,
-        "airtimeS": 0.23,
+        "maxRiseMm": 8.22,
+        "airtimeS": 0.25,
         "settled": true
       },
       {
@@ -2131,8 +2161,8 @@
         "startX": 57.64,
         "dxEndMm": 49.64,
         "dxLandMm": 49.64,
-        "maxRiseMm": 8.27,
-        "airtimeS": 0.23,
+        "maxRiseMm": 8.22,
+        "airtimeS": 0.25,
         "settled": true
       },
       {
@@ -2154,8 +2184,8 @@
         "startX": 8,
         "dxEndMm": 49.64,
         "dxLandMm": 49.64,
-        "maxRiseMm": 16.55,
-        "airtimeS": 0.35,
+        "maxRiseMm": 16.52,
+        "airtimeS": 0.33,
         "settled": true
       },
       {
@@ -2165,20 +2195,20 @@
         "attempts": 1,
         "flickCount": 1,
         "dashCount": 1,
-        "sentSpeedMmS": 166.7,
-        "sentPower": 0.206,
+        "sentSpeedMmS": 117.2,
+        "sentPower": 0.089,
         "sentAngleDeg": 45,
-        "dashVx": -193.9,
-        "dashVy": -193.9,
+        "dashVx": -164,
+        "dashVy": -164,
         "dashAngleDeg": 45,
-        "predictedImpulseMmS": 274.3,
-        "predictedRiseMm": 17.1,
-        "predictedSlideMm": 50.2,
+        "predictedImpulseMmS": 231.9,
+        "predictedRiseMm": 12.2,
+        "predictedSlideMm": 35.9,
         "startX": 57.64,
         "dxEndMm": 49.64,
-        "dxLandMm": 49.64,
-        "maxRiseMm": 16.52,
-        "airtimeS": 0.33,
+        "dxLandMm": 48.08,
+        "maxRiseMm": 11.75,
+        "airtimeS": 0.28,
         "settled": true
       },
       {
@@ -2188,20 +2218,20 @@
         "attempts": 1,
         "flickCount": 1,
         "dashCount": 1,
-        "sentSpeedMmS": 426.8,
-        "sentPower": 0.826,
+        "sentSpeedMmS": 256.3,
+        "sentPower": 0.42,
         "sentAngleDeg": 45,
-        "dashVx": 351.6,
-        "dashVy": -351.6,
+        "dashVx": 248.3,
+        "dashVy": -248.3,
         "dashAngleDeg": 45,
-        "predictedImpulseMmS": 497.2,
-        "predictedRiseMm": 56.2,
-        "predictedSlideMm": 164.8,
+        "predictedImpulseMmS": 351.1,
+        "predictedRiseMm": 28,
+        "predictedSlideMm": 82.2,
         "startX": 8,
         "dxEndMm": 49.64,
         "dxLandMm": 49.64,
-        "maxRiseMm": 53.98,
-        "airtimeS": 0.62,
+        "maxRiseMm": 27.12,
+        "airtimeS": 0.43,
         "settled": true
       },
       {
@@ -2248,6 +2278,12 @@
       "buttons": 1
     },
     {
+      "id": "game-card-bumper-bash",
+      "text": "2–4 PHONES\nBUMPER BASH\nCrash into your friends. Don't get knocked out.\nPLAY",
+      "soon": null,
+      "buttons": 1
+    },
+    {
       "id": "game-card-coming-soon",
       "text": "?\nCOMING SOON\nA brand-new game for your table.\nSOON",
       "soon": "true",
@@ -2263,14 +2299,14 @@
     "bOver": 0
   },
   "home.scroll": {
-    "top": 198,
+    "top": 330,
     "scrollable": true
   },
   "leaks.chaseToVolley": {
-    "switchMs": 3773,
+    "switchMs": 3926,
     "chaseEventsBefore": [
-      13,
-      13
+      16,
+      16
     ],
     "canvas": [
       1,
@@ -2278,27 +2314,27 @@
     ]
   },
   "6.autorun": {
-    "speedMmS": 81.36,
-    "measuredMmS": 80.73,
-    "xGrowthMm": 122.91,
+    "speedMmS": 81.38,
+    "measuredMmS": 80.75,
+    "xGrowthMm": 124.76,
     "trackLengthMm": 155.28,
     "phoneWidthsMm": [
       69.6,
       69.6
     ],
     "samples": [
-      118,
-      114
+      110,
+      108
     ]
   },
   "7.tap": {
-    "riseServerFrameMm": 16.09,
-    "riseDrawnMm": 16.02,
-    "tapSentMs": 282,
-    "tapToDrawnRiseMs": 314,
-    "tapToFrameRiseMs": 355,
-    "tapToJumpEventMs": 362,
-    "airborneTicks": 23.4,
+    "riseServerFrameMm": 16.15,
+    "riseDrawnMm": 16.15,
+    "tapSentMs": 240,
+    "tapToDrawnRiseMs": 273,
+    "tapToFrameRiseMs": 301,
+    "tapToJumpEventMs": 300,
+    "airborneTicks": 27.2,
     "note": "realTap = CDP touchStart, 40 ms, touchEnd; the jump fires on lift; headless software rendering, localhost"
   },
   "8b.gesturesAndInactiveTaps": {
@@ -2327,8 +2363,8 @@
     ]
   },
   "9-10.obstaclesPassed": {
-    "survivedMs": 91531,
-    "passedGround": 26,
+    "survivedMs": 91586,
+    "passedGround": 27,
     "passedOverhead": 12,
     "kinds": [
       "bat",
@@ -2338,7 +2374,6 @@
       "mushroom",
       "pumpkin",
       "tombstone",
-      "tree",
       "web"
     ],
     "crashes": 0,
@@ -2348,52 +2383,52 @@
         "slides": 7
       },
       {
-        "jumps": 12,
+        "jumps": 13,
         "slides": 5
       }
     ]
   },
   "11.difficulty": {
-    "samples": 2370,
+    "samples": 2456,
     "speedStart": 80,
     "speedEnd": 105.5,
     "speedDrops": 0,
     "worstDropMmS": 0,
     "distanceMetresEnd": 930,
-    "obstacles": 38,
+    "obstacles": 40,
     "spacingSec": {
       "firstHalf": {
-        "n": 18,
-        "min": 1.5234504087266372,
-        "median": 2.2302821910027872,
-        "mean": 2.4480480053860925,
-        "max": 4.33368093953048
+        "n": 19,
+        "min": 1.755617625291719,
+        "median": 2.295343428167561,
+        "mean": 2.392684635614917,
+        "max": 3.3158997553603697
       },
       "secondHalf": {
-        "n": 19,
-        "min": 1.5389930714519362,
-        "median": 2.216844039899706,
-        "mean": 2.401749136429831,
-        "max": 3.638745363124864
+        "n": 20,
+        "min": 1.4643221370239465,
+        "median": 2.20290360500248,
+        "mean": 2.2825235714224648,
+        "max": 2.950287095849113
       },
       "firstThird": {
-        "n": 12,
-        "min": 1.5234504087266372,
-        "median": 1.9107413792918306,
-        "mean": 2.477486528594815,
-        "max": 4.33368093953048
+        "n": 13,
+        "min": 1.755617625291719,
+        "median": 2.309120678039705,
+        "mean": 2.338587339673885,
+        "max": 3.3158997553603697
       },
       "lastThird": {
-        "n": 12,
-        "min": 1.5389930714519362,
-        "median": 2.2188505335682995,
-        "mean": 2.454237378072499,
-        "max": 3.638745363124864
+        "n": 13,
+        "min": 1.4643221370239465,
+        "median": 2.20290360500248,
+        "mean": 2.2638359605706717,
+        "max": 2.9409860701321273
       }
     },
     "minSpacingSec": {
-      "firstHalf": 1.52,
-      "secondHalf": 1.54
+      "firstHalf": 1.76,
+      "secondHalf": 1.46
     },
     "trackLengthMm": 155.28
   },
@@ -2412,47 +2447,47 @@
         "local": "THIS PHONE'S BEST · 17 m"
       }
     ],
-    "afterGoMs": 4154
+    "afterGoMs": 4179
   },
   "13.restart": {
-    "run1": 17,
-    "run2": 17,
-    "best1": 17,
-    "best2": 17,
+    "run1": 25,
+    "run2": 25,
+    "best1": 25,
+    "best2": 25,
     "firstFrame": {
       "phase": "countdown",
       "distance": 0,
-      "bestMm": 171.12009936072087
+      "bestMm": 253.2262277992954
     }
   },
   "lag.rtt100": {
     "lagOneWayMs": 50,
-    "survivedMs": 35264,
+    "survivedMs": 35254,
     "crashed": 0,
-    "acts": 14,
-    "serverActs": 14,
+    "acts": 13,
+    "serverActs": 13,
     "maxFrameDyMm": 15.4,
     "distanceM": 331
   },
   "8.slide": {
     "hitboxHeightRunMm": 11.3,
     "hitboxHeightSlideMm": 6.05,
-    "slideFrames": 11,
+    "slideFrames": 15,
     "serverSlideTicks": 36,
-    "sourceFrameSlideTicks": 25.3,
-    "predictedAnimTicks": 61.4,
+    "sourceFrameSlideTicks": 24.4,
+    "predictedAnimTicks": 32.8,
     "animName": "ghost-slide",
-    "serverSlideStartTick": 245,
+    "serverSlideStartTick": 236,
     "note": "sourceFrameSlideTicks is shorter than the server slide: the input is rewound by the server (about 10 ticks late here), the phone had already shown run for those ticks",
-    "slideEventMs": 291,
-    "speedBefore": 80.73,
-    "speedDuring": 81.17,
+    "slideEventMs": 190,
+    "speedBefore": 80.66,
+    "speedDuring": 81.07,
     "drawnAfter": {
       "ghostX": 0,
       "ghostY": 132.71,
       "visible": false,
-      "anim": "ghost-slide",
-      "frame": 34
+      "anim": "ghost-run",
+      "frame": 0
     }
   },
   "8b.gestures": {
@@ -2486,8 +2521,8 @@
       "217:handoff",
       "275:handoff"
     ],
-    "framesAfterCut": 89,
-    "firstFrameTick": 0.1,
+    "framesAfterCut": 142,
+    "firstFrameTick": 0,
     "firstPhase": "countdown"
   },
   "18a.Leo": {
@@ -2501,41 +2536,41 @@
       "217:handoff",
       "275:handoff"
     ],
-    "framesAfterCut": 89,
-    "firstFrameTick": 0,
+    "framesAfterCut": 140,
+    "firstFrameTick": 0.3,
     "firstPhase": "countdown"
   },
   "15.n2.continuity": {
     "perPhone": [
       {
-        "frames": 787,
+        "frames": 1026,
         "hitches": 1,
-        "maxResidualMm": 0.936,
+        "maxResidualMm": 1.349,
         "p99ResidualMm": 0.001,
-        "maxStepMm": 5.35,
-        "maxStepTicks": 3.2,
+        "maxStepMm": 4.35,
+        "maxStepTicks": 2.7,
         "backwards": 0
       },
       {
-        "frames": 788,
+        "frames": 1025,
         "hitches": 1,
-        "maxResidualMm": 2.493,
+        "maxResidualMm": 0.517,
         "p99ResidualMm": 0.001,
-        "maxStepMm": 5.54,
-        "maxStepTicks": 3.4,
+        "maxStepMm": 4.41,
+        "maxStepTicks": 2.8,
         "backwards": 0
       }
     ]
   },
   "15.n2.drawn": [
     {
-      "samples": 787,
+      "samples": 1026,
       "visibleMismatch": 0,
       "xMismatch": 0,
-      "maxDrawnDxResidual": 5.684341886080802e-14
+      "maxDrawnDxResidual": 2.842170943040401e-14
     },
     {
-      "samples": 788,
+      "samples": 1025,
       "visibleMismatch": 0,
       "xMismatch": 0,
       "maxDrawnDxResidual": 5.684341886080802e-14
@@ -2548,55 +2583,55 @@
     "bothDrew": 30,
     "unknown": 0,
     "vanishedTicks": 0,
-    "checkedTicks": 1567,
+    "checkedTicks": 1557,
     "worstCrossingResidualMm": 0
   },
   "15.n3.continuity": {
     "perPhone": [
       {
-        "frames": 623,
+        "frames": 828,
         "hitches": 1,
-        "maxResidualMm": 2.049,
+        "maxResidualMm": 2.1,
         "p99ResidualMm": 0.001,
-        "maxStepMm": 7.12,
-        "maxStepTicks": 4.4,
+        "maxStepMm": 5.52,
+        "maxStepTicks": 3.3,
         "backwards": 0
       },
       {
-        "frames": 622,
+        "frames": 828,
         "hitches": 0,
         "maxResidualMm": 0.001,
         "p99ResidualMm": 0.001,
-        "maxStepMm": 7.02,
-        "maxStepTicks": 4.5,
+        "maxStepMm": 5.65,
+        "maxStepTicks": 3.4,
         "backwards": 0
       },
       {
-        "frames": 621,
-        "hitches": 0,
-        "maxResidualMm": 0.002,
+        "frames": 828,
+        "hitches": 1,
+        "maxResidualMm": 1.837,
         "p99ResidualMm": 0.001,
-        "maxStepMm": 6.84,
-        "maxStepTicks": 4.2,
+        "maxStepMm": 5.69,
+        "maxStepTicks": 3.4,
         "backwards": 0
       }
     ]
   },
   "15.n3.drawn": [
     {
-      "samples": 623,
-      "visibleMismatch": 0,
-      "xMismatch": 0,
-      "maxDrawnDxResidual": 4.263256414560601e-14
-    },
-    {
-      "samples": 622,
+      "samples": 828,
       "visibleMismatch": 0,
       "xMismatch": 0,
       "maxDrawnDxResidual": 5.684341886080802e-14
     },
     {
-      "samples": 621,
+      "samples": 828,
+      "visibleMismatch": 0,
+      "xMismatch": 0,
+      "maxDrawnDxResidual": 5.684341886080802e-14
+    },
+    {
+      "samples": 828,
       "visibleMismatch": 0,
       "xMismatch": 0,
       "maxDrawnDxResidual": 5.684341886080802e-14
@@ -2604,75 +2639,75 @@
   ],
   "15.n3.seams": {
     "loops": 12,
-    "crossings": 37,
+    "crossings": 36,
     "loopSeamCrossings": 12,
-    "bothDrew": 37,
+    "bothDrew": 36,
     "unknown": 0,
     "vanishedTicks": 0,
-    "checkedTicks": 1494,
-    "worstCrossingResidualMm": 0.001
+    "checkedTicks": 1816,
+    "worstCrossingResidualMm": 0
   },
   "15.n4.continuity": {
     "perPhone": [
       {
-        "frames": 550,
+        "frames": 614,
         "hitches": 1,
-        "maxResidualMm": 1.522,
+        "maxResidualMm": 1.354,
         "p99ResidualMm": 0.001,
-        "maxStepMm": 9.43,
-        "maxStepTicks": 5.6,
+        "maxStepMm": 9.04,
+        "maxStepTicks": 5.3,
         "backwards": 0
       },
       {
-        "frames": 548,
+        "frames": 615,
+        "hitches": 1,
+        "maxResidualMm": 2.549,
+        "p99ResidualMm": 0.001,
+        "maxStepMm": 8.8,
+        "maxStepTicks": 5.2,
+        "backwards": 0
+      },
+      {
+        "frames": 614,
+        "hitches": 0,
+        "maxResidualMm": 0.214,
+        "p99ResidualMm": 0.001,
+        "maxStepMm": 7.85,
+        "maxStepTicks": 4.7,
+        "backwards": 0
+      },
+      {
+        "frames": 614,
         "hitches": 0,
         "maxResidualMm": 0.001,
         "p99ResidualMm": 0.001,
-        "maxStepMm": 9.44,
-        "maxStepTicks": 5.6,
-        "backwards": 0
-      },
-      {
-        "frames": 548,
-        "hitches": 0,
-        "maxResidualMm": 0.001,
-        "p99ResidualMm": 0.001,
-        "maxStepMm": 10.09,
-        "maxStepTicks": 7.6,
-        "backwards": 0
-      },
-      {
-        "frames": 547,
-        "hitches": 1,
-        "maxResidualMm": 1.033,
-        "p99ResidualMm": 0.001,
-        "maxStepMm": 10.23,
-        "maxStepTicks": 7.6,
+        "maxStepMm": 7.59,
+        "maxStepTicks": 4.5,
         "backwards": 0
       }
     ]
   },
   "15.n4.drawn": [
     {
-      "samples": 550,
-      "visibleMismatch": 0,
-      "xMismatch": 0,
-      "maxDrawnDxResidual": 5.684341886080802e-14
-    },
-    {
-      "samples": 548,
-      "visibleMismatch": 0,
-      "xMismatch": 0,
-      "maxDrawnDxResidual": 5.684341886080802e-14
-    },
-    {
-      "samples": 548,
+      "samples": 614,
       "visibleMismatch": 0,
       "xMismatch": 0,
       "maxDrawnDxResidual": 1.1368683772161603e-13
     },
     {
-      "samples": 547,
+      "samples": 615,
+      "visibleMismatch": 0,
+      "xMismatch": 0,
+      "maxDrawnDxResidual": 4.263256414560601e-14
+    },
+    {
+      "samples": 614,
+      "visibleMismatch": 0,
+      "xMismatch": 0,
+      "maxDrawnDxResidual": 8.526512829121202e-14
+    },
+    {
+      "samples": 614,
       "visibleMismatch": 0,
       "xMismatch": 0,
       "maxDrawnDxResidual": 1.1368683772161603e-13
@@ -2682,10 +2717,10 @@
     "loops": 10,
     "crossings": 43,
     "loopSeamCrossings": 10,
-    "bothDrew": 39,
-    "unknown": 4,
+    "bothDrew": 42,
+    "unknown": 1,
     "vanishedTicks": 0,
-    "checkedTicks": 596,
+    "checkedTicks": 979,
     "worstCrossingResidualMm": 0.001
   },
   "8c.inactivePhoneInput": {
@@ -2693,16 +2728,16 @@
     "activeSlotAtEnd": 1,
     "inputsSentByInactivePhone": 2,
     "serverActions": 0,
-    "elapsedMs": 1250,
+    "elapsedMs": 1491,
     "stillRunning": "run"
   },
   "12.n3.gameOver": {
     "texts": [
-      "25\nm",
-      "The ghost tripped on phone 1",
-      "25\nm"
+      "17\nm",
+      "The ghost tripped on phone 3",
+      "17\nm"
     ],
-    "crashSlot": 0
+    "crashSlot": 2
   },
   "12.n4.gameOver": {
     "texts": [
@@ -2715,10 +2750,10 @@
   "visual.midJump": {
     "phone": 3,
     "anim": "ghost-jump",
-    "riseMm": 11
+    "riseMm": 11.8
   },
   "visual.midSlide": {
-    "phone": 4,
+    "phone": 1,
     "anim": "ghost-slide"
   },
   "visual.captured": {
@@ -2748,236 +2783,236 @@
   },
   "17.n2.sync": [
     {
-      "compared": 786,
-      "xMax": 0.19306641295338878,
-      "xP99": 0.00042343376276221534,
-      "yMax": 3.205347292643296,
-      "yP99": 1.4750443817869439,
-      "distMax": 0.19306641295339014,
-      "speedMax": 0.0019305721854863123,
+      "compared": 1024,
+      "xMax": 0.2387115905931978,
+      "xP99": 0.00030494586951590463,
+      "yMax": 2.2715413712799943,
+      "yP99": 0.8211347006422898,
+      "distMax": 0.23871159059319969,
+      "speedMax": 0.002387002224267576,
       "obstacleIdMismatch": 0,
       "obstacleXMismatch": 0,
-      "obstacleChecks": 786,
-      "activeMismatch": 0
+      "obstacleChecks": 1024,
+      "activeMismatch": 3
     }
   ],
   "17.n3.sync": [
     {
-      "compared": 613,
-      "xMax": 0.001999960425109748,
-      "xP99": 0.0005456039584714745,
-      "yMax": 5.177007924984892,
-      "yP99": 2.026044747674746,
-      "distMax": 0.0019999604253371217,
-      "speedMax": 0.003180069406681696,
+      "compared": 826,
+      "xMax": 0.000627323151775272,
+      "xP99": 0.00035912775933866214,
+      "yMax": 4.333502610340673,
+      "yP99": 1.4499241531400173,
+      "distMax": 0.000627323151775272,
+      "speedMax": 0.001477510221931766,
       "obstacleIdMismatch": 0,
       "obstacleXMismatch": 0,
-      "obstacleChecks": 585,
-      "activeMismatch": 0
+      "obstacleChecks": 823,
+      "activeMismatch": 2
     },
     {
-      "compared": 604,
-      "xMax": 0.0018280632029927801,
-      "xP99": 0.00046844685198266234,
-      "yMax": 4.1663600944824,
-      "yP99": 1.0347002532701026,
-      "distMax": 0.0018280632032201538,
-      "speedMax": 0.003947319862120935,
+      "compared": 825,
+      "xMax": 0.0011481896488021448,
+      "xP99": 0.0004215514933321174,
+      "yMax": 3.847676319324165,
+      "yP99": 1.8243801117770886,
+      "distMax": 0.0011481896488021448,
+      "speedMax": 0.001120766199164791,
       "obstacleIdMismatch": 0,
       "obstacleXMismatch": 0,
-      "obstacleChecks": 586,
-      "activeMismatch": 3
+      "obstacleChecks": 821,
+      "activeMismatch": 4
     }
   ],
   "17.n4.sync": [
     {
-      "compared": 272,
-      "xMax": 0.0006510583987733298,
-      "xP99": 0.0004935621279855695,
-      "yMax": 3.149828795707805,
-      "yP99": 1.1535696637561443,
-      "distMax": 0.0006510583987733298,
-      "speedMax": 0.015981209932391494,
-      "obstacleIdMismatch": 1,
+      "compared": 540,
+      "xMax": 0.5493432987296636,
+      "xP99": 0.00045910579129326834,
+      "yMax": 3.276343498622154,
+      "yP99": 0.7322093480877356,
+      "distMax": 0.5493432987296651,
+      "speedMax": 0.006072766078787595,
+      "obstacleIdMismatch": 0,
       "obstacleXMismatch": 0,
-      "obstacleChecks": 247,
+      "obstacleChecks": 525,
       "activeMismatch": 1
     },
     {
-      "compared": 267,
-      "xMax": 0.0006031126592631608,
-      "xP99": 0.0005119265940720652,
-      "yMax": 5.30776328902455,
-      "yP99": 2.5668310099189284,
-      "distMax": 0.0006031126592525027,
-      "speedMax": 0.03639982415916165,
+      "compared": 531,
+      "xMax": 0.0009782383465335442,
+      "xP99": 0.000525038083196705,
+      "yMax": 3.699272683405283,
+      "yP99": 1.7514516597725844,
+      "distMax": 0.0009782383465335442,
+      "speedMax": 0.005646000016369612,
       "obstacleIdMismatch": 0,
       "obstacleXMismatch": 0,
-      "obstacleChecks": 197,
+      "obstacleChecks": 306,
       "activeMismatch": 0
     },
     {
-      "compared": 264,
-      "xMax": 0.0007454447465988778,
-      "xP99": 0.0005499286971826223,
-      "yMax": 6.23001898213829,
-      "yP99": 0.8147746744174071,
-      "distMax": 0.0007454447465988778,
-      "speedMax": 0.03270355928975732,
+      "compared": 522,
+      "xMax": 0.0006963946510722963,
+      "xP99": 0.00047952607019396964,
+      "yMax": 3.9226546833634046,
+      "yP99": 1.6733458640164542,
+      "distMax": 0.0006963946510722963,
+      "speedMax": 0.0071944116105271405,
       "obstacleIdMismatch": 0,
       "obstacleXMismatch": 0,
-      "obstacleChecks": 242,
-      "activeMismatch": 0
+      "obstacleChecks": 514,
+      "activeMismatch": 1
     }
   ],
   "18b.backToLobby": {
-    "oldCrashTick": 367,
-    "oldBestMm": 253.2262277992954,
+    "oldCrashTick": 312,
+    "oldBestMm": 177.93118631262575,
     "firstBestSeenInNewSession": [
       0,
       0,
       0
     ],
     "firstDistance": [
-      83.61,
-      85.92,
-      90.63
+      53.78,
+      55.67,
+      67.1
     ],
     "samples": 3
   },
   "11.difficultyRaw": {
     "perWindow15s": [
-      6,
-      6,
       7,
       6,
       6,
+      7,
+      7,
       6,
       1
     ],
     "gapsSec": [
-      1.95,
-      1.91,
-      1.81,
+      2.02,
       1.83,
-      3.6,
-      4.33,
-      1.7,
-      1.62,
-      4.03,
-      3.11,
+      1.84,
+      2.74,
+      1.76,
+      2.66,
+      2.54,
+      3.32,
+      2.43,
+      2.37,
       2.31,
-      1.52,
-      3.07,
-      2.27,
-      2.23,
-      2.28,
-      2.22,
+      2.29,
+      2.3,
+      3.09,
+      2.25,
+      2.25,
+      2.98,
       2.26,
-      2.2,
+      2.22,
       2.95,
-      2.2,
-      2.23,
-      2.18,
+      2.24,
       2.21,
       2.2,
-      1.54,
-      2.16,
-      2.22,
-      2.22,
-      3.64,
-      2.94,
-      2.27,
       2.19,
-      2.96,
       2.18,
+      2.24,
+      2.2,
+      2.24,
+      2.19,
+      1.48,
+      2.16,
+      2.27,
       2.92,
-      2.23
+      1.46,
+      2.18,
+      2.2,
+      2.27,
+      2.92,
+      2.94
     ],
     "gapsMm": [
-      157.4,
-      157,
-      151.6,
-      156.1,
-      312.6,
-      389.1,
-      158.8,
-      153.9,
-      388.5,
-      311,
-      233.2,
-      154.4,
-      312.1,
-      232.5,
-      229.5,
-      235.4,
-      231.1,
+      162.8,
+      150.8,
+      154.3,
+      234,
+      153.7,
       236.6,
-      230.4,
-      309.2,
-      231.6,
-      235.6,
-      230.4,
-      233.2,
+      232.3,
+      310.2,
+      234,
+      233.6,
+      232,
+      231.3,
+      232.7,
+      314.6,
+      231.1,
+      232.3,
+      308.3,
+      236.2,
       232.6,
-      162.4,
-      227.7,
-      234.1,
-      233.9,
-      383.9,
-      310.5,
+      309.4,
+      235.9,
+      233,
+      232.4,
+      231.4,
+      230.5,
+      235.8,
+      232.3,
+      236,
+      230.6,
+      155.8,
+      228.2,
       239.3,
-      230.8,
-      312.4,
-      229.6,
+      308.3,
+      154.5,
+      230.3,
+      232.4,
+      239.1,
       307.8,
-      234.8
+      310.3
     ],
     "speedAtTick": [
       {
-        "tick": 179,
+        "tick": 178,
         "speed": 80,
         "distanceM": 0
       },
       {
-        "tick": 1569,
+        "tick": 1566,
         "speed": 100,
         "distanceM": 207
       },
       {
-        "tick": 2943,
+        "tick": 2951,
         "speed": 104.9,
-        "distanceM": 442
+        "distanceM": 444
       },
       {
-        "tick": 4336,
+        "tick": 4373,
         "speed": 105.5,
-        "distanceM": 687
+        "distanceM": 694
       },
       {
-        "tick": 5716,
+        "tick": 5719,
         "speed": 105.5,
         "distanceM": 930
       }
     ]
   },
   "14.n2.hudDistance": {
-    "checked": 3150,
-    "mismatches": 1,
+    "checked": 4102,
+    "mismatches": 0,
     "lagTicks": {
-      "median": 3,
-      "p95": 7.5,
-      "max": 10
+      "median": 2.5,
+      "p95": 6.5,
+      "max": 9
     },
-    "worst": {
-      "slot": 1,
-      "digits": "0000",
-      "tick": 178.13012600429124
-    }
+    "worst": null
   },
   "16.n2.active": {
     "slotWrong": 0,
-    "slotChecked": 787,
+    "slotChecked": 1026,
     "handoffs": 30,
     "handoffOrderWrong": 0,
     "hudNotOne": 0,
@@ -2987,13 +3022,13 @@
     "edgeWrong": 0,
     "badgeOnLag": {
       "n": 30,
-      "median": 5.747410002859624,
-      "max": 11.678310004292257
+      "median": 5.226084000446235,
+      "max": 8.620030000446718
     },
     "badgeOffLag": {
       "n": 30,
-      "median": 5.522742007153568,
-      "max": 9.522052007152183
+      "median": 4.43610400026887,
+      "max": 9.423177999642803
     },
     "worstMidGapMm": 1.64
   },
@@ -3009,17 +3044,17 @@
     "gapMm": 8
   },
   "14.n3.hudDistance": {
-    "checked": 5598,
+    "checked": 7452,
     "mismatches": 2,
     "lagTicks": {
-      "median": 4.5,
-      "p95": 9,
-      "max": 14.5
+      "median": 3.5,
+      "p95": 8,
+      "max": 11.5
     },
     "worst": {
       "slot": 0,
       "digits": "0000",
-      "tick": 178.46348999427747
+      "tick": 178.42561999937462
     }
   },
   "visual.kindsGenerated": {
@@ -3040,23 +3075,23 @@
   },
   "16.n3.active": {
     "slotWrong": 0,
-    "slotChecked": 623,
-    "handoffs": 37,
+    "slotChecked": 828,
+    "handoffs": 36,
     "handoffOrderWrong": 0,
     "hudNotOne": 0,
-    "hudChecked": 165,
+    "hudChecked": 166,
     "nextUpWrong": 0,
     "glowWrong": 0,
     "edgeWrong": 0,
     "badgeOnLag": {
-      "n": 37,
-      "median": 7.029146004290055,
-      "max": 13.182666010013804
+      "n": 36,
+      "median": 6.327179999642539,
+      "max": 11.369773999821632
     },
     "badgeOffLag": {
-      "n": 37,
-      "median": 7.826211991417267,
-      "max": 13.554539997138818
+      "n": 36,
+      "median": 6.714576000358818,
+      "max": 10.230011999642556
     },
     "worstMidGapMm": 1.64
   },
@@ -3073,38 +3108,38 @@
     "gapMm": 8
   },
   "14.n4.hudDistance": {
-    "checked": 8772,
-    "mismatches": 7,
+    "checked": 9828,
+    "mismatches": 3,
     "lagTicks": {
-      "median": 8,
-      "p95": 14.5,
-      "max": 17.5
+      "median": 6,
+      "p95": 12,
+      "max": 16
     },
     "worst": {
       "slot": 0,
       "digits": "0000",
-      "tick": 178.85885999284918
+      "tick": 178.98475799973355
     }
   },
   "16.n4.active": {
     "slotWrong": 0,
-    "slotChecked": 550,
+    "slotChecked": 614,
     "handoffs": 43,
     "handoffOrderWrong": 0,
     "hudNotOne": 0,
-    "hudChecked": 151,
+    "hudChecked": 176,
     "nextUpWrong": 0,
     "glowWrong": 0,
     "edgeWrong": 0,
     "badgeOnLag": {
       "n": 43,
-      "median": 11.824459998570546,
-      "max": 18.099513988556623
+      "median": 8.037323999373257,
+      "max": 15.208751999553073
     },
     "badgeOffLag": {
-      "n": 43,
-      "median": 12.225661998568057,
-      "max": 18.477100007150966
+      "n": 42,
+      "median": 10.655634000089549,
+      "max": 18.137853999730396
     },
     "worstMidGapMm": 1.64
   },
@@ -3256,8 +3291,8 @@
   ],
   "15-17.n4.run": {
     "loops": 10,
-    "botActions": 15,
-    "handoffs": 45,
+    "botActions": 14,
+    "handoffs": 44,
     "trackLengthMm": 310.6,
     "widthsMm": [
       69.6,
@@ -3268,11 +3303,11 @@
     "gapMm": 8
   },
   "11.speedPlateau": {
-    "at25": 100,
-    "at50": 104.87,
+    "at25": 99.95,
+    "at50": 104.88,
     "at75": 105.5,
     "end": 105.5,
-    "growthLastHalfMmS": 0.63
+    "growthLastHalfMmS": 0.62
   },
   "6.ghostSize": {
     "sprite": null,

@@ -10,16 +10,21 @@ export const BASE = 'http://127.0.0.1:3917';
 export const BASE_SHORT = 'http://127.0.0.1:3918';
 /** Server with POINTS_TO_WIN=99 (long input measurements). */
 export const BASE_LONG = 'http://127.0.0.1:3919';
+/** Server with BASH_SECONDS=15 (Bumper Bash timer, overtime and short-match specs). */
+export const BASE_BASH_SHORT = 'http://127.0.0.1:3920';
 export const QA_DATE = '2026-11-07';
 export const QA_DIR = fileURLToPath(new URL('../../../docs/qa/2026-11-07-v2/', import.meta.url));
 mkdirSync(QA_DIR, { recursive: true });
 /** Screenshots, measurements and raw traces of the Ghost Chase / arcade review. */
 export const QA_CHASE_DIR = fileURLToPath(new URL('../../../docs/qa/2026-11-07-ghost-chase/', import.meta.url));
 mkdirSync(QA_CHASE_DIR, { recursive: true });
+/** Screenshots, measurements and raw traces of the Bumper Bash review. */
+export const QA_BASH_DIR = fileURLToPath(new URL('../../../docs/qa/2026-11-07-bumper-bash/', import.meta.url));
+mkdirSync(QA_BASH_DIR, { recursive: true });
 
-export type GameKey = 'slime-volley' | 'ghost-chase';
+export type GameKey = 'slime-volley' | 'ghost-chase' | 'bumper-bash';
 /** The PLAY button of each game card on the arcade home screen. */
-export const PLAY_BUTTON: Record<GameKey, string> = { 'slime-volley': 'btn-play', 'ghost-chase': 'btn-play-ghost-chase' };
+export const PLAY_BUTTON: Record<GameKey, string> = { 'slime-volley': 'btn-play', 'ghost-chase': 'btn-play-ghost-chase', 'bumper-bash': 'btn-play-bumper-bash' };
 
 export const PHONE_VIEWPORT = { width: 390, height: 844 } as const;
 export const NAMES = ['Mia', 'Leo', 'Zoe', 'Kai'] as const;
@@ -103,6 +108,33 @@ export interface ChaseEventLike {
   distance?: number;
   secondsLeft?: number;
 }
+/** The Bumper Bash arena as sent in bash:layout. */
+export interface BashArenaLike {
+  rects: { playerId: string; x: number; y: number; w: number; h: number }[];
+  width: number;
+  height: number;
+  gapMm: number;
+  line: { x0: number; y0: number; x1: number; y1: number; r: number };
+}
+/** A bash:events entry: every field of the bash-sim BashEvent union, optional. */
+export interface BashEventLike {
+  type: string;
+  playerId?: string;
+  by?: string | null;
+  a?: string;
+  b?: string;
+  x?: number;
+  y?: number;
+  vx?: number;
+  vy?: number;
+  impulse?: number;
+  livesLeft?: number;
+  place?: number;
+  secondsLeft?: number;
+  players?: string[];
+  winner?: string | null;
+  ranking?: string[];
+}
 export interface StoredSession {
   code: string;
   playerId: string;
@@ -132,7 +164,7 @@ export interface RoomStateLike {
 export interface PhoneOpts {
   dpr?: number;
   /** 'short' = the server with HOLD_MS=6000 and POINTS_TO_WIN=3. Default: production rules (first to 5). */
-  server?: 'prod' | 'short' | 'long';
+  server?: 'prod' | 'short' | 'long' | 'bash-short';
   /** Install the websocket timing probe (support/probe.ts) before the page loads. */
   probe?: boolean;
   /** Which game's card the helpers click: createRoom, startJoinByTyping, assemble, reachGame. Default Slime Volley. */
@@ -153,6 +185,10 @@ export class Phone {
   /** Ghost Chase: the track from the last chase:layout, and chase:snap payloads (stored only while `recordSnaps`). */
   track: ChaseTrackLike | null = null;
   readonly chaseSnaps: WsEvent[] = [];
+  /** Bumper Bash: the arena from the last bash:layout, and bash:snap payloads (stored only while 
+ecordSnaps). */
+  arena: BashArenaLike | null = null;
+  readonly bashSnaps: WsEvent[] = [];
   private cdpSession: CDPSession | null = null;
   readonly pageErrors: string[] = [];
   /** The same errors with the time they happened and the stack (for the bug reports). */
@@ -179,7 +215,7 @@ export class Phone {
     });
     if (opts.probe) await ctx.addInitScript(WS_PROBE_SCRIPT);
     if (opts.lagMs) await ctx.addInitScript(lagScript(opts.lagMs));
-    const phone = new Phone(NAMES[index - 1] ?? `P${index}`, index, ctx, opts.server === 'short' ? BASE_SHORT : opts.server === 'long' ? BASE_LONG : BASE);
+    const phone = new Phone(NAMES[index - 1] ?? `P${index}`, index, ctx, opts.server === 'short' ? BASE_SHORT : opts.server === 'long' ? BASE_LONG : opts.server === 'bash-short' ? BASE_BASH_SHORT : BASE);
     phone.page = await ctx.newPage();
     phone.attach(phone.page);
     return phone;
@@ -216,6 +252,11 @@ export class Phone {
         if (!m) return;
         if (m.event === 'game:layout') this.court = (m.payload as { court: Court }).court;
         if (m.event === 'chase:layout') this.track = (m.payload as { track: ChaseTrackLike }).track;
+        if (m.event === 'bash:layout') this.arena = (m.payload as { arena: BashArenaLike }).arena;
+        if (m.event === 'bash:snap') {
+          if (this.recordSnaps) this.bashSnaps.push({ t: Date.now(), event: m.event, payload: m.payload });
+          return; // 30 Hz, not stored otherwise
+        }
         if (m.event === 'game:snap') {
           if (this.recordSnaps) this.snaps.push({ t: Date.now(), event: m.event, payload: m.payload });
           return; // 30 Hz, not stored otherwise
@@ -245,6 +286,14 @@ export class Phone {
     });
   }
 
+  /** All Bumper Bash events (bash:events payloads flattened) with the arrival time (test process clock). */
+  bashEvents(): { t: number; tick: number; ev: BashEventLike }[] {
+    return this.eventsOf('bash:events').flatMap((e) => {
+      const p = e.payload as { tick: number; events: BashEventLike[] };
+      return p.events.map((ev) => ({ t: e.t, tick: p.tick, ev }));
+    });
+  }
+
   /** All Ghost Chase events (chase:events payloads flattened) with the arrival time (test process clock). */
   chaseEvents(): { t: number; tick: number; ev: ChaseEventLike }[] {
     return this.eventsOf('chase:events').flatMap((e) => {
@@ -260,6 +309,14 @@ export class Phone {
   /** Screenshot into docs/qa/2026-11-07-ghost-chase/<name>.png (no phone suffix: the caller names it). */
   async shotChase(name: string): Promise<string> {
     const file = path.join(QA_CHASE_DIR, `${name}.png`);
+    await this.page.evaluate(() => document.fonts.ready);
+    await this.page.screenshot({ path: file });
+    return file;
+  }
+
+  /** Screenshot into docs/qa/2026-11-07-bumper-bash/<name>.png. */
+  async shotBash(name: string): Promise<string> {
+    const file = path.join(QA_BASH_DIR, `${name}.png`);
     await this.page.evaluate(() => document.fonts.ready);
     await this.page.screenshot({ path: file });
     return file;

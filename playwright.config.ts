@@ -8,6 +8,8 @@ export const E2E_BASE_URL = `http://127.0.0.1:${E2E_PORT}`;
 export const E2E_SHORT_PORT = 3918;
 /** Third server: first to 99, for specs that need many swipes in one match. */
 export const E2E_LONG_PORT = 3919;
+/** Fourth server: Bumper Bash matches of 15 s before overtime (BASH_SECONDS=15). */
+export const E2E_BASH_SHORT_PORT = 3920;
 
 /** Playwright's pinned chromium, or else the newest chromium / headless shell installed locally. */
 function chromiumExecutable(): string | undefined {
@@ -83,6 +85,16 @@ export default defineConfig({
       stdout: 'pipe',
       stderr: 'pipe',
       env: { PORT: String(E2E_LONG_PORT), HOST: '127.0.0.1', CLIENT_DIST: 'tests/e2e/.dist', POINTS_TO_WIN: '99' },
+    },
+    {
+      // Bumper Bash short match: 15 s before overtime (timer, most-lives and overtime specs). Two lives (sim default).
+      command: 'node node_modules/tsx/dist/cli.mjs apps/server/src/main.ts',
+      url: `http://127.0.0.1:${E2E_BASH_SHORT_PORT}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      env: { PORT: String(E2E_BASH_SHORT_PORT), HOST: '127.0.0.1', CLIENT_DIST: 'tests/e2e/.dist', BASH_SECONDS: '15' },
     },
   ],
 });
