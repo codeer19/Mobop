@@ -83,7 +83,7 @@ flowchart LR
 ## Play it
 
 **Online:** open **https://mobop.vercel.app** on every phone, pick a game, one phone creates a room, and the others scan its QR code with their camera (or the in-app scanner) or type the 4-letter code.
-> The online game server is being set up (see [Deployment](#deployment)). Until then, use LAN play.
+> The game server runs on Render's free plan: after 15 minutes without players it sleeps, so the first room of a session can take about 50 seconds to open.
 
 **LAN party (no internet needed):**
 ```bash
@@ -225,7 +225,7 @@ The orchestrator wrote a small lab script that fed human-like finger swipes thro
 | `docs/` | Decision records, QA reports, deploy and Android notes |
 | `.kiro/` | Steering, specs and custom agents |
 
-About 45 000 lines of TypeScript across the simulations, server, client, tests and art generator.
+About 42 000 lines of TypeScript across the simulations, server, client, tests and art generator.
 
 ---
 
@@ -258,7 +258,7 @@ Requires Node 22+. Android builds need JDK 21 and the Android SDK (`docs/android
 | Part | Where | Why |
 |---|---|---|
 | Web client | **Vercel**: https://mobop.vercel.app (`vercel.json`) | Static files, SPA rewrites for `/j/CODE` join links |
-| Game server | **Render** (`render.yaml`), or Fly.io / Railway | It holds live WebSocket connections and runs a 60 Hz loop, which serverless functions can't do |
+| Game server | **Render**: https://mobop-server.onrender.com (`render.yaml`) | It holds live WebSocket connections and runs a 60 Hz loop, which serverless functions can't do |
 
 Step-by-step instructions: [`docs/deploy.md`](docs/deploy.md).
 
