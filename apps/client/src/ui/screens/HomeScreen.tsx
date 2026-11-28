@@ -36,7 +36,7 @@ export interface HomeScreenProps {
   rejoining?: boolean;
   /** The room this player is in, if any. */
   room?: HomeRoomChip | null;
-  /** Compact header's QR button: join a room by code. */
+  /** Compact header's QR button: join a room by scanning its QR code (the scanner links to code entry). */
   onJoinCode: () => void;
   onSettings: () => void;
   onHowTo: () => void;
@@ -94,7 +94,7 @@ export function HomeScreen({ games, onPlay, rejoining = false, room, onJoinCode,
             <img className="art" src={ASSETS.brand.wordmark.url} alt="MOBOP" />
           </Box>
           <Box x={W - 18 - 56} y={54}>
-            <IconButton icon="qr" kind="brand" size={56} ariaLabel="Join a room by code" onClick={onJoinCode} testId="btn-join-code" />
+            <IconButton icon="qr" kind="brand" size={56} ariaLabel="Scan a room QR code" onClick={onJoinCode} testId="btn-join-code" />
           </Box>
         </>
       ) : null}

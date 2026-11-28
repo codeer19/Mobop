@@ -1,6 +1,6 @@
 import { useMemo, type CSSProperties } from 'react';
-import QRCode from 'qrcode';
 import { ASSETS } from '../../assets/manifest.js';
+import { qrModules } from '../qr-matrix.js';
 import { paint } from './Surfaces.js';
 
 export interface CodeTilesProps {
@@ -34,13 +34,7 @@ export function CodeTiles({ code, length = 4, width = 56, height = 66, gap = 10,
   );
 }
 
-/** QR module matrix for `text` (error correction H, so the Bloop badge in the middle stays readable). */
-export function qrModules(text: string): boolean[][] {
-  const q = QRCode.create(text, { errorCorrectionLevel: 'H' });
-  const n = q.modules.size;
-  const d = q.modules.data;
-  return Array.from({ length: n }, (_, j) => Array.from({ length: n }, (_, i) => Boolean(d[j * n + i])));
-}
+export { qrModules };
 
 export interface QrCardProps {
   text: string;

@@ -31,6 +31,8 @@ export interface PlaySheetProps {
   mode?: 'full' | 'join';
   /** Art peeking over the sheet (default: Bloop's mischievous face). */
   peek?: ReactNode;
+  /** The QR button: opens the camera scanner (without it, the button focuses the code field). */
+  onScan?: () => void;
 }
 
 /** Bloop face cell from the approved ball-faces sheet as a CSS sprite. */
@@ -56,10 +58,10 @@ export function FaceSprite({ mood, size, style }: { mood: Parameters<typeof mood
 const JOIN_SHIFT = 140;
 
 /**
- * Approved screen 02: create a room for this game, or type a 4-letter code (QR scan opens the code entry
- * for now). `mode: 'join'` drops CREATE ROOM: the room's game is only known once joined.
+ * Approved screen 02: create a room for this game, or type a 4-letter code, or scan the room's QR code.
+ * `mode: 'join'` drops CREATE ROOM: the room's game is only known once joined.
  */
-export function PlaySheet({ code, onCodeChange, onCreate, onJoin, onDismiss, busy, autoFocus, title = 'Play Slime Volley', mode = 'full', peek }: PlaySheetProps) {
+export function PlaySheet({ code, onCodeChange, onCreate, onJoin, onDismiss, busy, autoFocus, title = 'Play Slime Volley', mode = 'full', peek, onScan }: PlaySheetProps) {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (autoFocus) input.current?.focus();
@@ -113,7 +115,7 @@ export function PlaySheet({ code, onCodeChange, onCreate, onJoin, onDismiss, bus
         />
       </Box>
       <Box x={W - 61 - 32} y={287 - 32 + dy}>
-        <IconButton icon="qr" kind="brand" size={64} ariaLabel="Scan QR code" onClick={focus} />
+        <IconButton icon="qr" kind="brand" size={64} ariaLabel="Scan QR code" onClick={onScan ?? focus} disabled={busy} testId="btn-scan" />
       </Box>
       <Box x={28} y={346 + dy} w={W - 56}>
         <Button kind="brand" icon="link" onClick={onJoin} disabled={!complete || busy} testId="btn-join">

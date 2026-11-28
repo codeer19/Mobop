@@ -30,6 +30,7 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', storage);
   vi.stubGlobal('history', { state: null, replaceState: (_s: unknown, _t: string, url: string) => replaced.push(url) });
   vi.stubEnv('VITE_SERVER_URL', '');
+  vi.stubEnv('VITE_PUBLIC_WEB_URL', '');
 });
 
 afterEach(() => {
@@ -140,14 +141,61 @@ describe('setServerUrl / onServerUrlChange', () => {
 });
 
 describe('joinLinkFor', () => {
-  it('points at the game server web client', () => {
+  it('native without VITE_PUBLIC_WEB_URL: the game server web client, no server= (it is the base)', () => {
     page('http://localhost/', { native: true });
     setServerUrl('http://192.168.1.20:3001');
     expect(joinLinkFor('KZPW')).toBe('http://192.168.1.20:3001/?join=KZPW');
   });
-  it('falls back to the page origin', () => {
+  it('native with nothing configured falls back to the page origin', () => {
     page('http://localhost/', { native: true });
     expect(joinLinkFor('KZPW')).toBe('http://localhost/?join=KZPW');
+  });
+  it('LAN mode: a page served by the game server links to itself, no server=', () => {
+    page('http://192.168.1.20:3001/room/KZPW');
+    expect(joinLinkFor('KZPW')).toBe('http://192.168.1.20:3001/?join=KZPW');
+  });
+  it('static https host + separate game server: page origin plus an encoded server=', () => {
+    storage.setItem(SERVER_URL_STORAGE_KEY, 'https://mobop-server.example.net');
+    page('https://mobop.vercel.app/');
+    expect(joinLinkFor('KZPW')).toBe('https://mobop.vercel.app/?join=KZPW&server=https%3A%2F%2Fmobop-server.example.net');
+  });
+  it('VITE_PUBLIC_WEB_URL wins over the page origin, also inside the APK', () => {
+    vi.stubEnv('VITE_PUBLIC_WEB_URL', 'https://mobop.vercel.app/');
+    vi.stubEnv('VITE_SERVER_URL', 'http://192.168.1.20:3001');
+    page('http://localhost/', { native: true });
+    expect(joinLinkFor('KZPW')).toBe('https://mobop.vercel.app/?join=KZPW&server=http%3A%2F%2F192.168.1.20%3A3001');
+    page('http://192.168.1.20:5173/');
+    expect(joinLinkFor('KZPW')).toBe('https://mobop.vercel.app/?join=KZPW&server=http%3A%2F%2F192.168.1.20%3A3001');
+  });
+  it('VITE_PUBLIC_WEB_URL equal to the game server: no server=', () => {
+    vi.stubEnv('VITE_PUBLIC_WEB_URL', 'https://play.example.com');
+    page('https://play.example.com/');
+    expect(joinLinkFor('KZPW')).toBe('https://play.example.com/?join=KZPW');
+  });
+  it('Vite dev page: dev origin plus the :3001 server', () => {
+    page('http://192.168.1.20:5173/');
+    expect(joinLinkFor('KZPW')).toBe('http://192.168.1.20:5173/?join=KZPW&server=http%3A%2F%2F192.168.1.20%3A3001');
+  });
+  it('a server with a path is kept whole', () => {
+    storage.setItem(SERVER_URL_STORAGE_KEY, 'https://games.example.net/mobop');
+    page('https://mobop.vercel.app/');
+    expect(joinLinkFor('KZPW')).toBe('https://mobop.vercel.app/?join=KZPW&server=https%3A%2F%2Fgames.example.net%2Fmobop');
+  });
+});
+
+describe('opening a join link with join= and server=', () => {
+  it('stores the server before the join code is read, and the join code survives the strip', async () => {
+    const { parseJoinCode } = await import('../../src/ui/deep-link.js');
+    const link = 'https://mobop.vercel.app/?join=KZPW&server=https%3A%2F%2Fmobop-server.example.net';
+    page(link);
+    // App.tsx order: getNetClient() → getServerUrl() consumes server=, then parseJoinCode(location.href).
+    expect(getServerUrl()).toBe('https://mobop-server.example.net');
+    expect(storage.getItem(SERVER_URL_STORAGE_KEY)).toBe('https://mobop-server.example.net');
+    expect(replaced).toEqual(['/?join=KZPW']);
+    expect(parseJoinCode(`https://mobop.vercel.app${replaced[0]}`)).toBe('KZPW');
+    // later reads (another render, a new page) keep the stored server
+    page(`https://mobop.vercel.app${replaced[0]}`);
+    expect(getServerUrl()).toBe('https://mobop-server.example.net');
   });
 });
 

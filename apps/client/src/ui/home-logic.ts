@@ -34,6 +34,26 @@ export async function roomAction(net: Pick<NetClient, 'createRoom' | 'joinRoom'>
   return action === 'create' ? net.createRoom(who, createGameId(target)) : net.joinRoom(code, who);
 }
 
+/** What to do after a room QR was scanned. */
+export type ScanPlan =
+  /** Join `code`; first switch to `switchTo` (already checked) unless it is null. */
+  | { kind: 'join'; code: string; switchTo: string | null }
+  /** The QR names a server that does not answer. `fallback`: another server is configured to try with the code. */
+  | { kind: 'unreachable'; code: string; url: string; fallback: boolean }
+  /** No server in the QR and none configured: ask for one. */
+  | { kind: 'no_server'; code: string };
+
+/**
+ * A scanned QR that names a different game server is checked (`GET /health`) before the app switches to
+ * it, as the Settings field does; a QR without a server joins on the current one.
+ */
+export async function planScannedJoin(qr: { code: string; serverUrl: string | null }, current: string | null, check: (url: string) => Promise<boolean>): Promise<ScanPlan> {
+  const { code, serverUrl } = qr;
+  if (serverUrl === null || serverUrl === current) return current === null ? { kind: 'no_server', code } : { kind: 'join', code, switchTo: null };
+  if (await check(serverUrl)) return { kind: 'join', code, switchTo: serverUrl };
+  return { kind: 'unreachable', code, url: serverUrl, fallback: current !== null };
+}
+
 /** Sheet title for the play sheet. */
 export function playSheetTitle(games: readonly GameDefinition[], target: PlayTarget): string {
   const def = target.gameId !== null ? games.find((g) => g.id === target.gameId) : undefined;

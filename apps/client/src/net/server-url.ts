@@ -130,10 +130,31 @@ export function getServerUrl(): string | null {
   return normalizeServerUrl(loc.origin);
 }
 
-/** The URL a room QR code encodes: the server's web client with `?join=CODE`. */
+/**
+ * The web app a join link opens: VITE_PUBLIC_WEB_URL (e.g. the https static host) if set, else this page's
+ * origin when it is an http(s) browser page, else null (native app: the link must open the server's client).
+ */
+function publicWebBase(): string | null {
+  const configured = import.meta.env.VITE_PUBLIC_WEB_URL as string | undefined;
+  const fromEnv = configured ? normalizeServerUrl(configured) : null;
+  if (fromEnv) return fromEnv;
+  if (isNative()) return null;
+  const loc = env().location;
+  if (!loc || (loc.protocol !== 'http:' && loc.protocol !== 'https:')) return null;
+  return normalizeServerUrl(loc.origin);
+}
+
+/**
+ * The URL a room QR code (and the share link) encodes, so a phone's normal camera app can open it:
+ * `<web app>/?join=CODE`, plus `&server=<game server>` whenever the game server is not the web app's own
+ * origin (static web host + separate game server, Vite dev). In LAN mode, where the game server serves the
+ * client, this stays `http://<lan>:3001/?join=CODE`.
+ */
 export function joinLinkFor(code: string): string {
-  const base = getServerUrl() ?? env().location?.origin ?? `http://localhost:${DEFAULT_SERVER_PORT}`;
-  return `${base}/?join=${encodeURIComponent(code)}`;
+  const server = getServerUrl();
+  const base = publicWebBase() ?? server ?? normalizeServerUrl(env().location?.origin ?? '') ?? `http://localhost:${DEFAULT_SERVER_PORT}`;
+  const join = `${base}/?join=${encodeURIComponent(code)}`;
+  return server !== null && server !== base ? `${join}&${SERVER_URL_PARAM}=${encodeURIComponent(server)}` : join;
 }
 
 /** True iff `GET <url>/health` answers 200 with body "ok" within 3 s. */

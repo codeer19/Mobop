@@ -1,0 +1,16 @@
+# Render Blueprint for the MOBOP game server (Socket.IO, authoritative 60 Hz rooms).
+# Vercel hosts the static web client; it cannot host this long-lived WebSocket server (docs/deploy.md).
+services:
+  - type: web
+    name: mobop-server
+    runtime: node
+    plan: free
+    buildCommand: npm ci --no-audit --no-fund
+    startCommand: npm run start -w @mobop/server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Allow the Vercel web client (comma-separated list). Set to the real production URL.
+      - key: CORS_ORIGIN
+        value: https://mobop.vercel.app

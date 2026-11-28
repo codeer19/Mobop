@@ -16,7 +16,10 @@ import { useStageLayout } from './components/Stage.js';
 import { SERVER_URL_PARAM, checkServer, getServerUrl, joinLinkFor, normalizeServerUrl } from '../net/index.js';
 import { parseJoinCode, parsePractice } from './deep-link.js';
 import { canUseDetected, clearPxPerMm, computeMetrics, effectivePxPerMm, readStoredPxPerMm, writePxPerMm } from './device-metrics.js';
-import { playSheetTitle, roomAction, routeFor, type PlayTarget } from './home-logic.js';
+import { planScannedJoin, playSheetTitle, roomAction, routeFor, type PlayTarget } from './home-logic.js';
+import type { JoinQr } from './join-qr.js';
+import { SCAN_ERROR_TEXT } from './qr-scanner.js';
+import { QrScanner } from './screens/QrScanner.js';
 import { hasTeams, rosterChanges, rosterToastsAllowed, type ScreenKey } from './lobby-logic.js';
 import { useNativePxPerMm } from './native-metrics.js';
 import { GhostFrame } from './components/ChaseArt.js';
@@ -70,7 +73,7 @@ const JOIN_ERRORS: Record<string, string> = {
   invalid: 'Check the code and your name.',
 };
 
-type SheetId = 'none' | 'play' | 'name' | 'settings' | 'howto';
+type SheetId = 'none' | 'play' | 'name' | 'settings' | 'howto' | 'scan';
 
 /** Art peeking over a game's play sheet: Bloop for Slime Volley (default), the ghost for Ghost Chase. */
 function sheetPeek(gameId: string | null): ReactNode | undefined {
@@ -90,6 +93,10 @@ function OnlineApp() {
   /** Settings was opened because no server is known: focus the server field, then continue to PLAY. */
   const [serverPrompt, setServerPrompt] = useState(() => Boolean(deepCode) && !net);
   const [code, setCode] = useState(deepCode ?? '');
+  /** Where CANCEL in the QR scanner goes back to (the play sheet or the home screen). */
+  const [scanFrom, setScanFrom] = useState<'none' | 'play'>('none');
+  /** "Enter code instead" (or a camera error): the play sheet focuses its code field. */
+  const [focusCode, setFocusCode] = useState(false);
   const [name, setName] = useState(readName);
   const [pending, setPending] = useState<'create' | 'join' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -195,8 +202,10 @@ function OnlineApp() {
   useEffect(() => (debugHookEnabled() && net ? installDebugHook(net.game) : undefined), [net]);
 
   const run = useCallback(
-    async (action: 'create' | 'join', who: string) => {
-      if (!net) {
+    async (action: 'create' | 'join', who: string, codeArg?: string) => {
+      // Read the client now, not from this render: a scanned QR may have just switched the server.
+      const client = getNetClient();
+      if (!client) {
         askForServer();
         return;
       }
@@ -206,7 +215,7 @@ function OnlineApp() {
       inFlight.current = true;
       setBusy(true);
       try {
-        await roomAction(net, action, who, code, target);
+        await roomAction(client, action, who, codeArg ?? code, target);
         setSheet('none');
       } catch (e) {
         const key = e instanceof JoinError ? e.code : 'offline';
@@ -216,14 +225,61 @@ function OnlineApp() {
         setBusy(false);
       }
     },
-    [net, code, target, push, askForServer],
+    [code, target, push, askForServer],
   );
 
-  const withName = (action: 'create' | 'join') => {
+  const withName = (action: 'create' | 'join', codeArg?: string) => {
     if (!name) {
+      // the name sheet's LET'S GO runs later, with `code` state already set
       setPending(action);
       setSheet('name');
-    } else void run(action, name);
+    } else void run(action, name, codeArg);
+  };
+
+  const openScanner = (from: 'none' | 'play') => {
+    setScanFrom(from);
+    setFocusCode(false);
+    setSheet('scan');
+  };
+
+  /** Code entry instead of the camera (link, or the camera could not start). */
+  const enterCode = () => {
+    if (scanFrom === 'none') setTarget({ gameId: null });
+    setFocusCode(true);
+    if (getServerUrl() === null) askForServer();
+    else setSheet('play');
+  };
+
+  const onScanned = async (qr: JoinQr) => {
+    setCode(qr.code);
+    if (scanFrom === 'none') setTarget({ gameId: null });
+    setFocusCode(false);
+    setSheet('play');
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    let plan;
+    try {
+      plan = await planScannedJoin(qr, getServerUrl(), checkServer);
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+    if (plan.kind === 'no_server') {
+      askForServer();
+      return;
+    }
+    if (plan.kind === 'unreachable') {
+      push({ text: `Can't reach ${plan.url.replace(/^https?:\/\//, '')}`, error: true });
+      // Leave the code in the play sheet: JOIN ROOM tries the configured server, or Settings asks for one.
+      if (!plan.fallback) askForServer();
+      return;
+    }
+    if (plan.switchTo !== null) {
+      changeServer(plan.switchTo);
+      push({ text: `Game server: ${plan.switchTo.replace(/^https?:\/\//, '')}` });
+    }
+    withName('join', plan.code);
   };
 
   const leave = useCallback(() => {
@@ -276,10 +332,23 @@ function OnlineApp() {
           onJoin={() => withName('join')}
           onDismiss={() => setSheet('none')}
           busy={busy}
-          autoFocus={Boolean(deepCode) || target.gameId === null}
+          autoFocus={focusCode || Boolean(deepCode) || target.gameId === null}
           title={playSheetTitle(GAMES, target)}
           mode={target.gameId === null ? 'join' : 'full'}
           peek={sheetPeek(target.gameId)}
+          onScan={() => openScanner('play')}
+        />
+      );
+    } else if (sheet === 'scan') {
+      overlay = (
+        <QrScanner
+          onResult={(qr) => void onScanned(qr)}
+          onError={(e) => {
+            push({ text: SCAN_ERROR_TEXT[e], error: true });
+            enterCode();
+          }}
+          onCancel={() => setSheet(scanFrom)}
+          onEnterCode={enterCode}
         />
       );
     } else if (sheet === 'name') {
@@ -343,7 +412,11 @@ function OnlineApp() {
       <HomeScreen
         games={GAMES}
         onPlay={(id) => openPlay(id)}
-        onJoinCode={() => openPlay(null)}
+        onJoinCode={() => {
+          // A room QR can name its own game server, so the scanner opens even before one is configured.
+          setTarget({ gameId: null });
+          openScanner('none');
+        }}
         rejoining={restoring}
         room={room && session ? { code: room.code, phones: room.players.length } : null}
         onSettings={() => setSheet('settings')}

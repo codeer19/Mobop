@@ -217,6 +217,28 @@ img.art {
   touch-action: manipulation;
 }
 
+/* ---------- QR scanner ---------- */
+.scan-frame {
+  overflow: hidden;
+  border-radius: var(--r-panel);
+  border: var(--line) solid var(--ink);
+  background: var(--grape-900);
+  box-shadow: 0 6px 0 0 var(--ink);
+}
+.scan-frame__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scan-frame__finder {
+  position: absolute;
+  left: calc(var(--line) * -1);
+  top: calc(var(--line) * -1);
+  pointer-events: none;
+}
+
 /* ---------- arrange ---------- */
 .arrange-stripe {
   position: absolute;
